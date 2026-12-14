@@ -3,9 +3,7 @@ package tech.jarno.sleep_in_darkness.forge;
 import net.blay09.mods.balm.api.Balm;
 import net.blay09.mods.balm.api.client.BalmClient;
 import net.blay09.mods.balm.forge.ForgeLoadContext;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.PlayerSleepInBedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLEnvironment;
@@ -17,7 +15,7 @@ import tech.jarno.sleep_in_darkness.forge.client.ForgeSleepInDarknessClient;
 public class ForgeSleepInDarkness {
 
     public ForgeSleepInDarkness(FMLJavaModLoadingContext context) {
-        final var loadContext = new ForgeLoadContext(context.getModEventBus());
+        final var loadContext = new ForgeLoadContext(context.getModBusGroup());
 
         Balm.initializeMod(SleepInDarkness.MOD_ID, loadContext, new SleepInDarkness());
 
@@ -25,11 +23,10 @@ public class ForgeSleepInDarkness {
             BalmClient.initializeMod(SleepInDarkness.MOD_ID, loadContext, ForgeSleepInDarknessClient::initialize);
         }
 
-        MinecraftForge.EVENT_BUS.register(this);
+        PlayerSleepInBedEvent.BUS.addListener(this::onAttemptSleep);
     }
 
-    @SubscribeEvent
-    public void onAttemptSleep(PlayerSleepInBedEvent event) {
+    private void onAttemptSleep(PlayerSleepInBedEvent event) {
         if (event.getResultStatus() != null) {
             return;
         }
