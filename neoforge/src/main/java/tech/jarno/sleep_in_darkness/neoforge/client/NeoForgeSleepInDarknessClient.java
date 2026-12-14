@@ -1,7 +1,7 @@
 package tech.jarno.sleep_in_darkness.neoforge.client;
 
-import net.blay09.mods.balm.api.client.BalmClient;
-import net.blay09.mods.balm.neoforge.NeoForgeLoadContext;
+import net.blay09.mods.balm.client.BalmClient;
+import net.blay09.mods.balm.neoforge.platform.runtime.NeoForgeLoadContext;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -13,7 +13,6 @@ public class NeoForgeSleepInDarknessClient {
 
     public NeoForgeSleepInDarknessClient(IEventBus modEventBus) {
         final var context = new NeoForgeLoadContext(modEventBus);
-
-        BalmClient.initializeMod(SleepInDarkness.MOD_ID, context, new SleepInDarknessClient());
+        BalmClient.initializeMod(SleepInDarkness.MOD_ID, context, SleepInDarknessClient::initialize);
     }
 }

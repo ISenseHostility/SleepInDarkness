@@ -1,5 +1,5 @@
 dependencies {
-    modImplementation("net.blay09.mods:balm-fabric:${findProperty('balm_fabric_version') ?: balm_version}") {
-        changing = balm_version.contains("SNAPSHOT")
+    modImplementation(libs.balmFabric) {
+        changing = libs.versions.balm.get().contains("SNAPSHOT")
     }
 }
