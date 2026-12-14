@@ -1,5 +1,0 @@
-dependencies {
-    implementation("net.blay09.mods:balm-forge:${findProperty('balm_forge_version') ?: balm_version}") {
-        changing = balm_version.contains("SNAPSHOT")
-    }
-}
