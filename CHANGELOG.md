@@ -2,6 +2,10 @@
 
 ---
 
+## 26.1.2.0
+
+- ⬆️ Updated to Minecraft 26.1.2.
+
 ## 21.5.0
 
 - ⬆️ Updated to Minecraft 1.21.5.
