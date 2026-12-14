@@ -1,15 +1,15 @@
 [versions]
 # See https://maven.twelveiterations.com/service/rest/repository/browse/maven-public/net/blay09/mods/balm-common/
-balm = "26.1.2.16"
-minecraft = "26.1.2"
+balm = "26.1.0.7"
+minecraft = "26.1"
 # See https://projects.neoforged.net/neoforged/neoform
-neoForm = "26.1.2-1"
+neoForm = "26.1-1"
 # See https://projects.neoforged.net/neoforged/neoforge
-neoForge = "26.1.2.130"
+neoForge = "26.1.0.19-beta"
 # See https://files.minecraftforge.net
-forge = "64.1.6"
+forge = "62.0.9"
 # See https://fabricmc.net/develop/
-fabricApi = "0.155.5+26.1.2"
+fabricApi = "0.145.1+26.1"
 fabricLoader = "0.19.3"
 
 [libraries]
