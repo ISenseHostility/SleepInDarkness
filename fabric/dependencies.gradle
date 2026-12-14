@@ -1,7 +1,5 @@
 dependencies {
-    modImplementation("net.blay09.mods:balm-fabric:${balm_version}") {
+    modImplementation("net.blay09.mods:balm-fabric:${findProperty('balm_fabric_version') ?: balm_version}") {
         changing = balm_version.contains("SNAPSHOT")
     }
-//    modImplementation("net.blay09.mods:kuma-api-fabric:${kuma_version}")
-    modCompileOnly "com.terraformersmc:modmenu:$modmenu_version"
 }
