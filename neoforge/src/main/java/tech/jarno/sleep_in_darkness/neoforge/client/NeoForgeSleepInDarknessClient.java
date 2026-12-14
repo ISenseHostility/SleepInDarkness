@@ -13,7 +13,6 @@ public class NeoForgeSleepInDarknessClient {
 
     public NeoForgeSleepInDarknessClient(IEventBus modEventBus) {
         final var context = new NeoForgeLoadContext(modEventBus);
-
-        BalmClient.initializeMod(SleepInDarkness.MOD_ID, context, new SleepInDarknessClient());
+        BalmClient.initialize(SleepInDarkness.MOD_ID, context, SleepInDarknessClient::initialize);
     }
 }

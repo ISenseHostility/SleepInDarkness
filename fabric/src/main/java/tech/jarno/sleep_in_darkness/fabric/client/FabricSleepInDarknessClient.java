@@ -9,6 +9,6 @@ import tech.jarno.sleep_in_darkness.client.SleepInDarknessClient;
 public class FabricSleepInDarknessClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        BalmClient.initializeMod(SleepInDarkness.MOD_ID, EmptyLoadContext.INSTANCE, new SleepInDarknessClient());
+        BalmClient.initialize(SleepInDarkness.MOD_ID, EmptyLoadContext.INSTANCE, SleepInDarknessClient::initialize);
     }
 }

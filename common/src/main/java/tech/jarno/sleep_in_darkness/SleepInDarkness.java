@@ -1,13 +1,11 @@
 package tech.jarno.sleep_in_darkness;
 
 import net.blay09.mods.balm.api.Balm;
-import net.blay09.mods.balm.api.config.BalmConfig;
-import net.blay09.mods.balm.api.module.BalmModule;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class SleepInDarkness implements BalmModule {
+public class SleepInDarkness {
 
     public static final Logger logger = LoggerFactory.getLogger(SleepInDarkness.class);
 
@@ -18,16 +16,11 @@ public class SleepInDarkness implements BalmModule {
     }
 
     public static SleepInDarknessConfig config() {
-        return Balm.getConfig().getActiveConfig(SleepInDarknessConfig.class);
+        return Balm.getConfig().getActive(SleepInDarknessConfig.class);
     }
 
-    @Override
-    public void registerConfig(BalmConfig config) {
-        config.registerConfig(SleepInDarknessConfig.class);
-    }
-
-    @Override
-    public ResourceLocation getId() {
-        return id("common");
+    public static void initialize() {
+        // No sync message: the light level is only checked on the server.
+        Balm.getConfig().registerConfig(SleepInDarknessConfig.class, null);
     }
 }
