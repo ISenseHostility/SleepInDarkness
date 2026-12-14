@@ -121,7 +121,6 @@ processResources {
             "group": project.group, //Else we target the task's group.
             "minecraft_version_range": "[${minecraftMajorMinor}-,${nextMinecraftMinor})",
             "fabric_minecraft_version_range": "~${minecraftMajorMinor}-",
-            "forge_version": libs.forge.get().version,
             "fabric_api_version": libs.fabricApi.get().version,
             "fabric_loader_version": libs.fabricLoader.get().version,
             "mod_name": mod_name,
