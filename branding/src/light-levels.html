@@ -1,0 +1,103 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Sleep in Darkness: light level diagram</title>
+<link rel="stylesheet" href="lib/base.css">
+<script src="lib/pixel.js"></script>
+<style>
+  #art { width: 1600px; height: 400px; }
+  .t { position: absolute; white-space: nowrap; }
+  .num {
+    font: 64px/1 'Jersey 10', sans-serif;
+    width: 80px; text-align: center;
+  }
+  .label {
+    font: 60px/1 'Jersey 10', sans-serif;
+    text-shadow: 0 5px 0 var(--ink), 5px 0 0 var(--ink), -5px 0 0 var(--ink), 0 -5px 0 var(--ink), 5px 5px 0 var(--ink), -5px 5px 0 var(--ink);
+  }
+  .note {
+    font: 500 30px/1 'Pixelify Sans', sans-serif;
+    color: var(--mist-dim);
+    text-shadow: 0 4px 0 var(--ink);
+  }
+  .note b { color: var(--moon); font-weight: 500; }
+  .caption { font: 700 20px/1 'Silkscreen', monospace; color: var(--haze); letter-spacing: 2px; }
+  .msg { font: 500 36px/1 'Pixelify Sans', sans-serif; color: #ff5555; text-shadow: 4px 4px 0 #3f1515; }
+</style>
+</head>
+<body>
+<div id="art"><div class="layer" id="text"></div></div>
+<script>
+  const { C, canvas, px, vGradient, draw, S, bevel, frame, scaled, ready } = PX;
+  const W = 200, H = 50, SCALE = 8;
+  const art = canvas(W, H);
+  const c = art.getContext('2d');
+  const text = document.getElementById('text');
+  const put = (cls, html, x, y, style = '') => {
+    const el = document.createElement('div');
+    el.className = 't ' + cls;
+    el.innerHTML = html;
+    el.style.cssText = `left:${x}px;top:${y}px;${style}`;
+    text.appendChild(el);
+    return el;
+  };
+
+  vGradient(c, 0, 0, W, H, [C.n3, C.n2, C.n1, C.n1]);
+  frame(c, W, H, 3, C.ink, null);
+  for (let x = 2; x < W - 2; x++) { px(c, x, 1, C.n5); px(c, x, H - 2, C.n0); }
+
+  // Sixteen light levels, from pitch black to torch-bright.
+  const ramp = [
+    '#0f0d26', '#151236', '#1c1846', '#241f57', '#2d2769', '#372f7c', '#42398f', '#4e44a3',
+    '#7c5b55', '#94654e', '#ad7345', '#c5843c', '#db9838', '#eeb142', '#f9cc63', '#ffe9a3',
+  ];
+  const shade = (hex, f) => {
+    const n = parseInt(hex.slice(1), 16);
+    const ch = (v) => Math.max(0, Math.min(255, Math.round(v * f)));
+    return '#' + [n >> 16, (n >> 8) & 255, n & 255].map((v) => ch(v).toString(16).padStart(2, '0')).join('');
+  };
+  const X0 = 12, BW = 10, GAP = 1, BY = 16, BH = 10;
+  const bx = (i) => X0 + i * (BW + GAP);
+  ramp.forEach((col, i) => {
+    const b = bevel(BW - 2, BH - 2, () => true, { fill: col, light: shade(col, 1.25), dark: shade(col, 0.72), outline: C.ink });
+    draw(c, b, bx(i), BY);
+    put('num', i, bx(i) * SCALE, BY * SCALE + 12, `color:${i >= 11 ? C.ink : C.mist}`);
+  });
+
+  // Brackets over the two halves of the scale.
+  function bracket(x0, x1, y, col) {
+    for (let x = x0; x <= x1; x++) px(c, x, y, col);
+    px(c, x0, y + 1, col); px(c, x1, y + 1, col);
+    for (let x = x0; x <= x1; x++) px(c, x, y - 1, C.ink);
+  }
+  // Labels with their icons.
+  const moon = S.moon(9);
+  draw(c, moon, bx(0) + 4, 3);
+  put('label', 'Dark enough: sweet dreams', (bx(0) + 16) * SCALE, 3 * SCALE, `color:${C.lilacLight}`);
+  const torch = S.torch();
+  draw(c, torch, bx(8) + 3, 2);
+  put('label', 'Too bright to sleep', (bx(8) + 13) * SCALE, 3 * SCALE, `color:${C.amber}`);
+
+  bracket(bx(0), bx(7) + BW - 1, 13, C.lilac);
+  bracket(bx(8), bx(15) + BW - 1, 13, C.amber);
+
+  // Threshold marker under level 7.
+  const arrowX = bx(7) + 1;
+  const up = PX.mask(['...#...', '..###..', '.#####.', '#######', '..###..', '..###..'], { fill: C.moon, light: C.moonLight, dark: C.moonDark, outline: C.ink });
+  draw(c, up, arrowX - 1, BY + BH);
+  put('note', '<b>maxLightLevel = 7</b> &nbsp;by default', (arrowX + 9) * SCALE, (BY + BH + 2) * SCALE + 4);
+
+  // What the player sees when it's too bright.
+  const barY = 37, barH = 9;
+  for (let y = barY; y < barY + barH; y++) for (let x = 12; x < W - 12; x++) px(c, x, y, (x + y) % 2 ? C.n0 : C.ink);
+  for (let x = 12; x < W - 12; x++) { px(c, x, barY, C.ink); px(c, x, barY + barH - 1, C.ink); }
+  put('caption', 'In game', 15 * SCALE, barY * SCALE + 28);
+  put('msg', 'It’s too bright to fall asleep here', 0, barY * SCALE + 20, 'width:1600px;text-align:center');
+
+  frame(c, W, H, 3, C.ink, null);
+  document.getElementById('art').prepend(scaled(art, SCALE));
+  ready();
+</script>
+</body>
+</html>

@@ -28,3 +28,6 @@ logs
 common/src/generated/resources/.cache
 
 .env
+# branding
+node_modules
+package-lock.json

@@ -1,0 +1,11 @@
+{
+  "name": "sleep-in-darkness-branding",
+  "private": true,
+  "description": "Renders the Sleep in Darkness logo, banners, section headers and badges.",
+  "scripts": {
+    "render": "node render.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.50.0"
+  }
+}
