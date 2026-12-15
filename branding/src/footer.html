@@ -1,0 +1,58 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Sleep in Darkness: footer</title>
+<link rel="stylesheet" href="lib/base.css">
+<script src="lib/pixel.js"></script>
+<style>
+  #art { width: 1600px; height: 208px; }
+  .center { position: absolute; left: 0; width: 1600px; top: 36px; text-align: center; }
+  .wordmark { font-size: 96px; --o: 6px; }
+  .sub {
+    position: absolute; left: 0; width: 1600px; top: 136px; text-align: center;
+    font: 500 28px/1 'Pixelify Sans', sans-serif; color: var(--mist-dim);
+    text-shadow: 0 4px 0 var(--ink), 4px 0 0 var(--ink), -4px 0 0 var(--ink), 0 -4px 0 var(--ink);
+  }
+</style>
+</head>
+<body>
+<div id="art">
+  <div class="layer">
+    <div class="center"><div class="wordmark">
+      <span class="back">Sweet dreams</span>
+      <span class="front"><i class="moonlit">Sweet dreams</i></span>
+    </div></div>
+    <div class="sub">Don&rsquo;t forget to turn off the lights.</div>
+  </div>
+</div>
+<script>
+  const { C, canvas, px, vGradient, glow, draw, S, frame, scaled, starfield, rng, ready } = PX;
+  const W = 200, H = 26, SCALE = 8;
+  const art = canvas(W, H);
+  const c = art.getContext('2d');
+  vGradient(c, 0, 0, W, H, [C.n1, C.n2, C.n3, C.n4]);
+  const inside = frame(c, W, H, 3, C.ink, null);
+  const inner = (x, y) => inside(x, y) && x > 0 && y > 0 && x < W - 1 && y < H - 1;
+
+  starfield(c, 2, 2, W - 4, H - 8, 70, 99, (x) => x > 52 && x < 148);
+  glow(c, 20.5, 10.5, 10, [C.n2, C.n3], inner);
+  draw(c, S.moon(11), 14, 4);
+
+  // Rolling ground with a sleeping bed on the right.
+  const rand = rng(5);
+  let h = 22;
+  for (let x = 1; x < W - 1; x++) {
+    if (x % 6 === 0 && !(x > 160 && x < 192)) h = Math.max(21, Math.min(23, h + Math.round((rand() - 0.5) * 2)));
+    const g = x > 160 && x < 192 ? 22 : h;
+    for (let y = g; y < H - 1; y++) if (inner(x, y)) px(c, x, y, y === g ? C.n4 : C.n1);
+  }
+  draw(c, S.bed(), 164, 22 - 13);
+  draw(c, S.z1(), 167, 3);
+
+  frame(c, W, H, 3, C.ink, null);
+  document.getElementById('art').prepend(scaled(art, SCALE));
+  ready();
+</script>
+</body>
+</html>

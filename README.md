@@ -1,27 +1,119 @@
-# Sleep in Darkness
+<div align="center">
 
-[![CurseForge](https://img.shields.io/curseforge/dt/630952?label=CurseForge)](https://www.curseforge.com/minecraft/mc-mods/sleep-in-darkness) [![Modrinth](https://img.shields.io/modrinth/dt/wldOCaX5?label=Modrinth)](https://modrinth.com/mod/sleep-in-darkness)
+<img src="branding/banner.png" alt="Sleep in Darkness" width="100%">
 
-**Sleep in Darkness** is a Minecraft mod that introduces a new survival challenge: players must be in a dark enough environment to sleep. This adds a new strategic element to base building and night-time survival.
+[![CurseForge downloads](https://img.shields.io/curseforge/dt/630952?style=for-the-badge&logo=curseforge&logoColor=white&label=CurseForge&labelColor=1a1642&color=f16436)](https://www.curseforge.com/minecraft/mc-mods/sleep-in-darkness)
+[![Modrinth downloads](https://img.shields.io/modrinth/dt/wldOCaX5?style=for-the-badge&logo=modrinth&logoColor=white&label=Modrinth&labelColor=1a1642&color=1bb35f)](https://modrinth.com/mod/sleep-in-darkness)
+[![Latest release](https://img.shields.io/github/v/tag/ISenseHostility/SleepInDarkness?style=for-the-badge&label=Release&labelColor=1a1642&color=8f80ff)](https://github.com/ISenseHostility/SleepInDarkness/tags)
+[![Minecraft 1.21.2+](https://img.shields.io/badge/Minecraft-1.21.2%2B-8f80ff?style=for-the-badge&labelColor=1a1642)](https://modrinth.com/mod/sleep-in-darkness/versions)
+[![License: All Rights Reserved](https://img.shields.io/badge/License-All%20Rights%20Reserved-8f80ff?style=for-the-badge&labelColor=1a1642)](LICENSE)
 
-The mod is designed with maximum compatibility in mind, using Balm for seamless multi-loader support (Fabric, Forge, NeoForge).
+<a href="https://www.curseforge.com/minecraft/mc-mods/sleep-in-darkness"><img src="branding/badges/curseforge.png" alt="Download on CurseForge" height="40"></a>
+<a href="https://modrinth.com/mod/sleep-in-darkness"><img src="branding/badges/modrinth.png" alt="Download on Modrinth" height="40"></a>
+<br>
+<a href="https://fabricmc.net/use/"><img src="branding/badges/fabric.png" alt="Runs on Fabric" height="40"></a>
+<a href="https://files.minecraftforge.net/"><img src="branding/badges/forge.png" alt="Runs on Forge" height="40"></a>
+<a href="https://neoforged.net/"><img src="branding/badges/neoforge.png" alt="Runs on NeoForge" height="40"></a>
+<a href="https://www.curseforge.com/minecraft/mc-mods/balm"><img src="branding/badges/requires-balm.png" alt="Requires Balm" height="40"></a>
 
-## ✨ Features
+[Features](#features) · [How it works](#how-it-works) · [Installation](#installation) · [Configuration](#configuration) · [Building](#building-from-source) · [Support](#support)
 
-- 🌌 **Sleep Restriction Based on Light Level**  
-  Players can only sleep when their current light level is below a configurable threshold. Torches, lanterns, and other light sources must be avoided to find suitable sleeping spots.
+</div>
 
-- 🔧 **Configurable Settings**  
-  The light level threshold can be easily customized through the mod's config file. Adjust the challenge to fit your gameplay style.
+<a name="about"></a>
+<img src="branding/headers/about.png" alt="About" width="100%">
 
-## 🛠️ Compatible Mods
+**Sleep in Darkness** is a small Minecraft mod with one rule: **you can only fall asleep where it's dark.** If the light level at your bed is above a configurable limit, you stay awake and get a message telling you it's too bright.
 
-Sleep in Darkness is designed to work well alongside many popular mods that modify sleeping mechanics, world generation, or survival difficulty.
+It's a light touch on survival that changes how you build. Your well-lit base suddenly needs a proper bedroom, and that bed you dropped next to a torch on the road won't do any more.
 
-It is fully compatible with:
+<a name="features"></a>
+<img src="branding/headers/features.png" alt="Features" width="100%">
 
-- 🔗 **Balm** - Used as the multi-loader foundation.
-- 🔦 **Mods that adjust world lighting** - Sleep in Darkness reads actual in-game light levels and should not conflict.
-- 🌌 **Mods that add new dimensions** - Light level checks work in any dimension, as long as beds are functional.
+- **🌑 Darkness-based sleeping:** the light level at your bed has to be at or below a limit (7 by default), otherwise you stay awake.
+- **🔦 Every light counts:** torches, lanterns, glowstone, lava and modded light sources all count, because the mod reads the game's real light level.
+- **💬 Clear feedback:** a red *"It's too bright to fall asleep here"* message tells you exactly why you can't sleep.
+- **⚙️ One simple setting:** choose any limit from 0 (pitch black) to 15 (sleep anywhere).
+- **🛏️ Plays fair with vanilla:** the usual rules still apply (it has to be night, no monsters nearby); this adds one more.
+- **🪶 Lightweight:** no new blocks, items or world generation, so it's safe to add to an existing world.
+- **🌐 Multi-loader:** one codebase for Fabric, Forge and NeoForge, built on [Balm](https://www.curseforge.com/minecraft/mc-mods/balm).
 
-If you encounter compatibility issues with a specific mod, please report it via the issue tracker.
+<a name="how-it-works"></a>
+<img src="branding/headers/how-it-works.png" alt="How it works" width="100%">
+
+When a player tries to sleep, the mod reads the light level at the bed: the brighter of the block light (torches, lamps, lava…) and the sky light at that spot. If it's above `maxLightLevel`, the attempt is cancelled with a message.
+
+<img src="branding/light-levels.png" alt="Light levels 0 to 7 let you sleep, 8 to 15 are too bright" width="100%">
+
+> [!TIP]
+> A torch gives off light level 14, and light drops by one for every block it travels. With the default limit, keep your bed at least **7 blocks** away from a torch (8 from a lantern or glowstone). The F3 debug screen shows the light level where you're standing.
+
+<a name="installation"></a>
+<img src="branding/headers/installation.png" alt="Installation" width="100%">
+
+Download the mod from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/sleep-in-darkness) or [Modrinth](https://modrinth.com/mod/sleep-in-darkness) and put it in your `mods` folder together with its dependencies:
+
+| Loader | Also needs |
+| --- | --- |
+| [Fabric](https://fabricmc.net/use/) | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm), [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) |
+| [Forge](https://files.minecraftforge.net/) | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) |
+| [NeoForge](https://neoforged.net/) | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) |
+
+For multiplayer, install it on the server and on every client.
+
+<a name="configuration"></a>
+<img src="branding/headers/configuration.png" alt="Configuration" width="100%">
+
+The config file is created the first time you start the game, at `config/sleep_in_darkness-common.toml`:
+
+```toml
+# Determines the maximum allowed light level the bed must be in (inclusive).
+maxLightLevel = 7
+```
+
+| Option | Default | Range | What it does |
+| --- | --- | --- | --- |
+| `maxLightLevel` | `7` | `0` to `15` | The brightest light level a bed may be in for you to fall asleep. Lower is stricter: `0` needs complete darkness, `15` turns the restriction off. |
+
+<a name="compatibility"></a>
+<img src="branding/headers/compatibility.png" alt="Compatibility" width="100%">
+
+- **Lighting mods:** the mod uses the game's own light values, so blocks from other mods that give off light count automatically.
+- **Dimensions:** the light check works in any dimension where beds work.
+- **Other sleep mods:** Sleep in Darkness only adds a check through each loader's sleep event and doesn't replace vanilla sleeping, so it generally gets along with mods that change what happens once you're asleep.
+
+Found a mod that doesn't get along? Please [open an issue](https://github.com/ISenseHostility/SleepInDarkness/issues).
+
+<a name="building-from-source"></a>
+<img src="branding/headers/building.png" alt="Building from source" width="100%">
+
+You'll need the JDK version set as `java_version` in [`gradle.properties`](gradle.properties) (25 for the current Minecraft versions).
+
+```bash
+git clone https://github.com/ISenseHostility/SleepInDarkness.git
+cd SleepInDarkness
+./gradlew build
+```
+
+The jars end up in `fabric/build/libs`, `forge/build/libs` and `neoforge/build/libs`.
+
+**Branches:** every Minecraft version has its own branch (`1.21.2` … `26.4`). The default branch, `latest`, follows the newest one.
+
+**Project layout**
+
+| Path | What's in it |
+| --- | --- |
+| [`common/`](common) | Shared code: the light check, the config and the translations |
+| [`fabric/`](fabric) | Fabric entrypoint, hooked into `EntitySleepEvents.ALLOW_SLEEPING` |
+| [`forge/`](forge) | Forge entrypoint, hooked into `PlayerSleepInBedEvent` |
+| [`neoforge/`](neoforge) | NeoForge entrypoint, hooked into `CanPlayerSleepEvent` |
+| [`branding/`](branding) | Logo, banners, headers and badges, rendered from code |
+
+<a name="support"></a>
+<img src="branding/headers/support.png" alt="Support" width="100%">
+
+Bugs, crashes and ideas go to the [issue tracker](https://github.com/ISenseHostility/SleepInDarkness/issues). Please include your Minecraft version, mod loader and a log if something crashed.
+
+Sleep in Darkness is © 2025 ISenseHostility, all rights reserved. See [LICENSE](LICENSE).
+
+<img src="branding/footer.png" alt="Sweet dreams" width="100%">

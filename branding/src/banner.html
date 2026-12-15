@@ -1,0 +1,116 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Sleep in Darkness: banner</title>
+<link rel="stylesheet" href="lib/base.css">
+<script src="lib/pixel.js"></script>
+<style>
+  #art { width: 1600px; height: 512px; }
+  .title { position: absolute; left: 560px; top: 64px; }
+  .wordmark { font-size: 150px; --o: 8px; }
+  .tagline {
+    position: absolute; left: 568px; top: 246px;
+    font: 500 34px/1.3 'Pixelify Sans', sans-serif;
+    color: var(--mist);
+    text-shadow: 0 4px 0 var(--ink), 4px 0 0 var(--ink), -4px 0 0 var(--ink), 0 -4px 0 var(--ink), 4px 4px 0 var(--ink), -4px 4px 0 var(--ink);
+  }
+  .tagline b { color: var(--moon); font-weight: 500; }
+  .chips { position: absolute; left: 568px; top: 362px; display: flex; gap: 16px; }
+  .chip { font-size: 22px; }
+</style>
+</head>
+<body>
+<div id="art">
+  <div class="layer">
+    <div class="title wordmark">
+      <span class="back">Sleep in Darkness</span>
+      <span class="front"><i class="moonlit">Sleep in</i> <i class="dusk">Darkness</i></span>
+    </div>
+    <div class="tagline">Sunlight? Torches? Forget it.<br><b>Only pure darkness lets you snooze!</b></div>
+    <div class="chips"><span class="chip">Fabric</span><span class="chip">Forge</span><span class="chip">NeoForge</span></div>
+  </div>
+</div>
+<script>
+  const { C, canvas, px, vGradient, glow, draw, S, frame, scaled, starfield, rng, ready } = PX;
+  const W = 200, H = 64, SCALE = 8;
+  const art = canvas(W, H);
+  const c = art.getContext('2d');
+
+  // Sky: darkest overhead, a faint glow on the horizon.
+  vGradient(c, 0, 0, W, 50, [C.n1, C.n1, C.n2, C.n3, C.n4, C.n5, C.n6]);
+  c.fillStyle = C.n6; c.fillRect(0, 50, W, H - 50);
+  const inside = frame(c, W, H, 4, C.ink, null);
+  const inner = (x, y) => inside(x, y) && x > 0 && y > 0 && x < W - 1 && y < H - 1;
+
+  // Moon and its halo (top left).
+  const moon = { x: 8, y: 3, d: 20 };
+  glow(c, moon.x + 11, moon.y + 11, 19, [C.n2, C.n3, C.n4], inner);
+
+  // Stars, kept out of the moon and away from the text block.
+  starfield(c, 2, 2, W - 4, 44, 150, 7, (x, y) =>
+    Math.hypot(x - (moon.x + 11), y - (moon.y + 11)) < 13 ||
+    (x > 66 && x < 196 && y > 7 && y < 50 && (x * 7 + y * 13) % 5 !== 0));
+  draw(c, S.moon(moon.d), moon.x, moon.y);
+
+  // Terrain heightmaps: blocky steps, flat where the bed and torch stand.
+  function heights(seed, base, spread, step, flats) {
+    const rand = rng(seed), h = [];
+    let cur = base, run = 0;
+    for (let x = 0; x < W; x++) {
+      const flat = flats.find(([a, b]) => x >= a && x <= b);
+      if (flat) { cur = flat[2]; run = 0; }
+      else if (run-- <= 0) {
+        cur = Math.max(base - spread, Math.min(base + spread, cur + Math.round((rand() - 0.5) * 2 * step)));
+        run = 2 + Math.floor(rand() * 6);
+      }
+      h.push(cur);
+    }
+    return h;
+  }
+  const far = heights(11, 46, 3, 2, []);
+  const near = heights(23, 56, 3, 2, [[27, 60, 55], [170, 186, 56]]);
+
+  // Torch light spills over the far hills.
+  const torch = { x: 176, y: 56 - 13 };
+  const warm = ['#2a2160', '#3b2a68', '#553366', '#7a4458'];
+
+  // Far hills with a few blocky trees.
+  function tree(x, ground, h, color) {
+    for (let j = 0; j < 4; j++) for (let i = -2; i <= 2; i++) {
+      if ((j === 0 || j === 3) && Math.abs(i) === 2) continue;
+      px(c, x + i, ground - h - j, color);
+    }
+    for (let j = 0; j < h; j++) px(c, x, ground - j - 1, color);
+  }
+  for (let x = 1; x < W - 1; x++) for (let y = far[x]; y < H - 1; y++) if (inner(x, y)) px(c, x, y, C.n3);
+  [[74, 3], [83, 2], [118, 3], [131, 2], [150, 2], [159, 3]].forEach(([x, h]) => tree(x, far[x], h, C.n3));
+  glow(c, torch.x + 3.5, torch.y + 4, 18, warm, (x, y) => inner(x, y) && y < near[x]);
+
+  // Near ground, rim-lit by the moon on the left and the torch on the right.
+  for (let x = 1; x < W - 1; x++) {
+    for (let y = near[x]; y < H - 1; y++) {
+      if (!inner(x, y)) continue;
+      let col = y === near[x] ? C.n4 : (y === near[x] + 1 ? C.n2 : (y === near[x] + 2 ? C.n1 : C.n0));
+      const d = Math.hypot(x - (torch.x + 3), y - (torch.y + 12));
+      if (y === near[x] && d < 14) col = d < 7 ? '#a4603e' : '#6a3f4a';
+      px(c, x, y, col);
+    }
+  }
+  [[7, 3], [14, 2], [66, 2], [193, 3]].forEach(([x, h]) => tree(x, near[x], h, C.n1));
+
+  // The bed, deep in the dark, snoring towards the moon.
+  draw(c, S.bed(), 30, 55 - 13);
+  draw(c, S.z2(), 33, 34);
+  draw(c, S.z3(), 37, 26);
+  draw(c, S.z4(), 42, 17);
+
+  // A lone torch: much too bright to sleep near.
+  draw(c, S.torch(), torch.x, torch.y);
+
+  frame(c, W, H, 4, C.ink, null);
+  document.getElementById('art').prepend(scaled(art, SCALE));
+  ready();
+</script>
+</body>
+</html>
