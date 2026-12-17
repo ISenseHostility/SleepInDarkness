@@ -1,0 +1,37 @@
+{
+  "parent": "minecraft:adventure/sleep_in_bed",
+  "criteria": {
+    "slept_in_complete_darkness": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "light": {
+                "light": 0
+              }
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:slept_in_bed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.sleep_in_darkness.lights_out.description"
+    },
+    "icon": {
+      "id": "minecraft:black_bed"
+    },
+    "title": {
+      "translate": "advancements.sleep_in_darkness.lights_out.title"
+    }
+  },
+  "requirements": [
+    [
+      "slept_in_complete_darkness"
+    ]
+  ]
+}
