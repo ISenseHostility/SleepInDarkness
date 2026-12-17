@@ -2,6 +2,10 @@
 
 ---
 
+## 20.1.2
+
+- 📦 Forge only: re-release of 20.1.1, whose Forge file did not reach CurseForge. Nothing changes in game.
+
 ## 20.1.1
 
 - ⬆️ Ported the multi-loader version to Minecraft 1.20.1, for Fabric and Forge.
