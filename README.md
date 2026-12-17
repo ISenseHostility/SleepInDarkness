@@ -81,6 +81,8 @@ maxLightLevel = 7
 - **Lighting mods:** the mod uses the game's own light values, so blocks from other mods that give off light count automatically.
 - **Dimensions:** the light check works in any dimension where beds work.
 - **Other sleep mods:** Sleep in Darkness only adds a check through each loader's sleep event and doesn't replace vanilla sleeping, so it generally gets along with mods that change what happens once you're asleep.
+- **Hammocks from Comforts and Sleep Tight:** hammocks are for napping during the day, so they skip the light check. Sleeping bags and ordinary beds still need darkness. The beds that skip the check are listed in the `sleep_in_darkness:ignores_light` block tag, so a data pack can add beds from other mods or take the hammocks out.
+- **Bad Dreams:** works alongside it, but Bad Dreams only gives good dreams in beds at light level 8 or brighter, which Sleep in Darkness doesn't allow by default, so you'd only get nightmares. To get both, set `good.minLight=6` in `config/BadDreams.properties` (on the older NeoForge 1.21.1 build of Bad Dreams, set `GoodDreamLightLevel` to `6` in `config/BadDreamsConfig.toml`), or raise `maxLightLevel` to 8 or more.
 
 Found a mod that doesn't get along? Please [open an issue](https://github.com/ISenseHostility/SleepInDarkness/issues).
 
