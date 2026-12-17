@@ -318,6 +318,22 @@
     '..##...',
   ], { fill: C.moon, light: C.moonLight, dark: C.moonDark, outline: C.ink });
 
+  // A shield with a check mark, for the supported versions.
+  S.shield = () => mask([
+    '.#########.',
+    '###########',
+    '#######..##',
+    '##..##..###',
+    '###....####',
+    '####..#####',
+    '###########',
+    '.#########.',
+    '..#######..',
+    '...#####...',
+    '....###....',
+    '.....#.....',
+  ], { fill: C.moon, light: C.moonLight, dark: C.moonDark, outline: C.ink });
+
   S.gear = (d = 13) => {
     const c = d / 2;
     const inside = (x, y) => {
