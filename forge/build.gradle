@@ -59,6 +59,23 @@ minecraft {
             }
         }
 
+        // Runs the GameTests in common/src/gametest and forge/src/gametest, then stops the server.
+        gameTestServer {
+            workingDirectory file('runs/gameTestServer')
+            ideaModule "${rootProject.name}.${project.name}.gametest"
+
+            property 'forge.enabledGameTestNamespaces', mod_id
+
+            mods {
+                modGameTestRun {
+                    source sourceSets.main
+                }
+                modGameTestRunTests {
+                    source sourceSets.gametest
+                }
+            }
+        }
+
         data {
             workingDirectory file('runs/data')
             ideaModule "${rootProject.name}.${project.name}.main"

@@ -38,12 +38,5 @@
     "balm-fabric": ">=${minimum_balm_version}"
   },
   "suggests": {
-  },
-  "custom": {
-    "modmenu": {
-      "links": {
-        "modmenu.discord": "${discord}"
-      }
-    }
   }
 }

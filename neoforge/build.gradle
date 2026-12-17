@@ -35,11 +35,17 @@ neoForge {
         server {
             server()
         }
+
+        gameTestServer {
+            type = "gameTestServer"
+            sourceSet = sourceSets.gametest
+        }
     }
 
     mods {
         "${mod_id}" {
             sourceSet sourceSets.main
+            sourceSet sourceSets.gametest
         }
     }
 }

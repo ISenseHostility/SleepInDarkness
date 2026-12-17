@@ -1,0 +1,69 @@
+package tech.jarno.sleep_in_darkness.neoforge.gametest;
+
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import tech.jarno.sleep_in_darkness.SleepInDarkness;
+import tech.jarno.sleep_in_darkness.gametest.SleepInDarknessGameTests;
+
+/**
+ * Registers the shared game tests on NeoForge. Only part of the gametest source set, so never shipped. The holder's
+ * namespace and the unprefixed template name make the structure sleep_in_darkness:empty.
+ */
+@GameTestHolder(SleepInDarkness.MOD_ID)
+@PrefixGameTestTemplate(false)
+@EventBusSubscriber(modid = SleepInDarkness.MOD_ID)
+public class NeoForgeSleepInDarknessGameTests {
+
+    private static final String STRUCTURE = "empty";
+    private static final int MAX_TICKS = SleepInDarknessGameTests.MAX_TICKS;
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void sleepsInTheDark(GameTestHelper helper) {
+        SleepInDarknessGameTests.sleepsInTheDark(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void brightBedKeepsYouAwake(GameTestHelper helper) {
+        SleepInDarknessGameTests.brightBedKeepsYouAwake(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void lightLimitIsInclusive(GameTestHelper helper) {
+        SleepInDarknessGameTests.lightLimitIsInclusive(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void blockLightLimit(GameTestHelper helper) {
+        SleepInDarknessGameTests.blockLightLimit(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS, skyAccess = true)
+    public static void skyLightLimit(GameTestHelper helper) {
+        SleepInDarknessGameTests.skyLightLimit(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void outOfRangeLimitsAreClamped(GameTestHelper helper) {
+        SleepInDarknessGameTests.outOfRangeLimitsAreClamped(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void otherModsCanStillRefuse(GameTestHelper helper) {
+        SleepInDarknessGameTests.otherModsCanStillRefuse(helper);
+    }
+
+    /** Stands in for another mod that refuses sleep, for the other_mods_can_still_refuse test. */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void refuseLikeAnotherMod(CanPlayerSleepEvent event) {
+        if (SleepInDarknessGameTests.otherModRefuses) {
+            event.setProblem(Player.BedSleepingProblem.OTHER_PROBLEM);
+        }
+    }
+}

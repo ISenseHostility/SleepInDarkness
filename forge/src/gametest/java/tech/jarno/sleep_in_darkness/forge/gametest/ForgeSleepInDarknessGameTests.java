@@ -1,0 +1,80 @@
+package tech.jarno.sleep_in_darkness.forge.gametest;
+
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.RegisterGameTestsEvent;
+import net.minecraftforge.event.entity.player.PlayerSleepInBedEvent;
+import net.minecraftforge.event.server.ServerAboutToStartEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.gametest.GameTestPrefix;
+import net.minecraftforge.server.ServerLifecycleHooks;
+import tech.jarno.sleep_in_darkness.SleepInDarkness;
+import tech.jarno.sleep_in_darkness.gametest.SleepInDarknessGameTests;
+
+/**
+ * A test-only mod that registers the shared game tests on Forge. Only part of the gametest source set, so never
+ * shipped. Templates with a namespace, like sleep_in_darkness:empty, are used as they are. The prefix makes the test
+ * names start with sleep_in_darkness, which is what forge.enabledGameTestNamespaces lets through.
+ */
+@Mod(ForgeSleepInDarknessGameTests.MOD_ID)
+@GameTestPrefix(SleepInDarkness.MOD_ID)
+public class ForgeSleepInDarknessGameTests {
+
+    public static final String MOD_ID = "sleep_in_darkness_gametest";
+    private static final String STRUCTURE = SleepInDarknessGameTests.STRUCTURE;
+    private static final int MAX_TICKS = SleepInDarknessGameTests.MAX_TICKS;
+
+    public ForgeSleepInDarknessGameTests(FMLJavaModLoadingContext context) {
+        context.getModEventBus().addListener((RegisterGameTestsEvent event) -> event.register(ForgeSleepInDarknessGameTests.class));
+
+        // Forge's game test server skips the server starting step, which sets up Forge's permission API. Balm checks
+        // command permissions through that API when a mock player joins, so run the step like a normal server would.
+        MinecraftForge.EVENT_BUS.addListener((ServerAboutToStartEvent event) -> ServerLifecycleHooks.handleServerStarting(event.getServer()));
+
+        // Stands in for another mod that refuses sleep, for the other_mods_can_still_refuse test.
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (PlayerSleepInBedEvent event) -> {
+            if (SleepInDarknessGameTests.otherModRefuses) {
+                event.setResult(Player.BedSleepingProblem.OTHER_PROBLEM);
+            }
+        });
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void sleepsInTheDark(GameTestHelper helper) {
+        SleepInDarknessGameTests.sleepsInTheDark(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void brightBedKeepsYouAwake(GameTestHelper helper) {
+        SleepInDarknessGameTests.brightBedKeepsYouAwake(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void lightLimitIsInclusive(GameTestHelper helper) {
+        SleepInDarknessGameTests.lightLimitIsInclusive(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void blockLightLimit(GameTestHelper helper) {
+        SleepInDarknessGameTests.blockLightLimit(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS, skyAccess = true)
+    public static void skyLightLimit(GameTestHelper helper) {
+        SleepInDarknessGameTests.skyLightLimit(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void outOfRangeLimitsAreClamped(GameTestHelper helper) {
+        SleepInDarknessGameTests.outOfRangeLimitsAreClamped(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void otherModsCanStillRefuse(GameTestHelper helper) {
+        SleepInDarknessGameTests.otherModsCanStillRefuse(helper);
+    }
+}
