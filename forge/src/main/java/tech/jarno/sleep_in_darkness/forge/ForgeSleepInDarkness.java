@@ -18,8 +18,9 @@ import tech.jarno.sleep_in_darkness.event.GameEvents;
 @Mod(SleepInDarkness.MOD_ID)
 public class ForgeSleepInDarkness {
 
-    public ForgeSleepInDarkness(FMLJavaModLoadingContext context) {
-        final var loadContext = new ForgeLoadContext(context.getModEventBus());
+    public ForgeSleepInDarkness() {
+        // Early Forge 47 builds don't pass the loading context to the mod constructor, so it is fetched here instead.
+        final var loadContext = new ForgeLoadContext(FMLJavaModLoadingContext.get().getModEventBus());
         Balm.initialize(SleepInDarkness.MOD_ID, loadContext, SleepInDarkness::initialize);
 
         if (FMLEnvironment.dist.isClient()) {

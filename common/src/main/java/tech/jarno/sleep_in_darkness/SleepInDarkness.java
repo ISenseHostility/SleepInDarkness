@@ -21,7 +21,7 @@ public class SleepInDarkness {
     public static final TagKey<Block> IGNORES_LIGHT = TagKey.create(Registries.BLOCK, id("ignores_light"));
 
     public static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+        return new ResourceLocation(MOD_ID, path);
     }
 
     public static SleepInDarknessConfig config() {

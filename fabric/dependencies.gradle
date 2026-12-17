@@ -1,5 +1,7 @@
 dependencies {
     modImplementation("net.blay09.mods:balm-fabric:${findProperty('balm_fabric_version') ?: balm_version}") {
         changing = balm_version.contains("SNAPSHOT")
+        // The 1.20.1 Balm POM lists an unpublished shared-bridge artifact. The Balm jar already holds the API we use.
+        transitive = false
     }
 }
