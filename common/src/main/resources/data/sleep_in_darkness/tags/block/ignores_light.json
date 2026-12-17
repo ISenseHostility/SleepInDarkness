@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#comforts:hammocks",
+      "required": false
+    },
+    {
+      "id": "#sleep_tight:hammocks",
+      "required": false
+    }
+  ]
+}
