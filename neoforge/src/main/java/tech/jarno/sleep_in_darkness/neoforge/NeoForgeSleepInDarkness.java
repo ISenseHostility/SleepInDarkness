@@ -2,6 +2,8 @@ package tech.jarno.sleep_in_darkness.neoforge;
 
 import net.blay09.mods.balm.api.Balm;
 import net.blay09.mods.balm.neoforge.NeoForgeLoadContext;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
@@ -20,12 +22,16 @@ public class NeoForgeSleepInDarkness {
         NeoForge.EVENT_BUS.register(this);
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onAttemptSleep(CanPlayerSleepEvent event) {
-        if (event.getVanillaProblem() != null) {
+        // Never replace or clear a problem that vanilla or another mod has set.
+        if (event.getProblem() != null) {
             return;
         }
 
-        event.setProblem(GameEvents.onAttemptSleep(event.getEntity(), event.getPos()));
+        Player.BedSleepingProblem problem = GameEvents.onAttemptSleep(event.getEntity(), event.getPos());
+        if (problem != null) {
+            event.setProblem(problem);
+        }
     }
 }
