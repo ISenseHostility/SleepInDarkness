@@ -23,5 +23,7 @@ It is fully compatible with:
 - 🔗 **Balm** - Used as the multi-loader foundation.
 - 🔦 **Mods that adjust world lighting** - Sleep in Darkness reads actual in-game light levels and should not conflict.
 - 🌌 **Mods that add new dimensions** - Light level checks work in any dimension, as long as beds are functional.
+- 🛏️ **Comforts and Sleep Tight** - Their hammocks skip the light check, so you can nap in them during the day. The `sleep_in_darkness:ignores_light` block tag lists the beds that skip it, and data packs can change it.
+- 💭 **Bad Dreams** - Good dreams need light level 8 or brighter, so set `good.minLight=6` in `config/BadDreams.properties` (or raise `maxLightLevel` to 8 or more) to get them alongside this mod.
 
 If you encounter compatibility issues with a specific mod, please report it via the issue tracker.
