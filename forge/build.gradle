@@ -32,6 +32,12 @@ legacyForge {
             server()
             gameDirectory = file('runs/server')
         }
+        // Runs the GameTests in common/src/gametest and forge/src/gametest, then stops the server.
+        gameTestServer {
+            type = "gameTestServer"
+            sourceSet = sourceSets.gametest
+            gameDirectory = file('runs/gameTestServer')
+        }
         data {
             data()
             gameDirectory = file('runs/data')
@@ -42,11 +48,29 @@ legacyForge {
     mods {
         "${mod_id}" {
             sourceSet sourceSets.main
+            sourceSet sourceSets.gametest
         }
     }
 }
 
 sourceSets.main.resources.srcDir 'src/generated/resources'
+
+// Forge 1.20.1 runs the game tests in the world from server.properties, a normal world by default, where they end up
+// underground. Start each run in a fresh flat world instead, like the vanilla game test server.
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    def runDir = file('runs/gameTestServer')
+    doFirst {
+        project.delete(new File(runDir, 'world'))
+        def propertiesFile = new File(runDir, 'server.properties')
+        def properties = new Properties()
+        if (propertiesFile.exists()) {
+            propertiesFile.withInputStream { properties.load(it) }
+        }
+        properties.setProperty('level-type', 'minecraft:flat')
+        runDir.mkdirs()
+        propertiesFile.withOutputStream { properties.store(it, null) }
+    }
+}
 
 // The mod has no mixins yet, so the mixin refmap setup is left out: reobfJar fails when the annotation processor has
 // nothing to write. The mixin configs are still listed in the jar manifest by multiloader-common.
