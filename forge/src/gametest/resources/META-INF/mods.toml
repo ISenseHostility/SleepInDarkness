@@ -1,0 +1,14 @@
+modLoader="javafml"
+loaderVersion="*"
+license="All Rights Reserved"
+[[mods]]
+modId="sleep_in_darkness_gametest"
+version="1.0.0"
+displayName="Sleep In Darkness Game Tests"
+description='''The game tests for Sleep In Darkness. Only used by the runGameTestServer task, never shipped.'''
+[[dependencies.sleep_in_darkness_gametest]]
+modId="sleep_in_darkness"
+mandatory=true
+versionRange="*"
+ordering="AFTER"
+side="BOTH"

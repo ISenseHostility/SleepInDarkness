@@ -134,7 +134,6 @@ processResources {
             "credits": credits,
             "java_version": java_version,
             "homepage": homepage,
-            "discord": discord,
             "issues": issues,
             "sources": sources,
             "balm_version": libs.versions.balm.get().split('\\+')[0],

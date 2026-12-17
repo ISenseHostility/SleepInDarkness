@@ -1,3 +1,5 @@
 {
-  "notification.sleep_in_darkness.too_bright": "It's too bright to fall asleep here"
+  "notification.sleep_in_darkness.too_bright": "It's too bright to fall asleep here",
+  "advancements.sleep_in_darkness.lights_out.title": "Lights Out",
+  "advancements.sleep_in_darkness.lights_out.description": "Fall asleep in complete darkness"
 }
