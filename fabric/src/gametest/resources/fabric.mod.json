@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "sleep_in_darkness_gametest",
+  "version": "1.0.0",
+  "name": "Sleep In Darkness Game Tests",
+  "description": "The game tests for Sleep In Darkness. Only used by the runGameTestServer task, never shipped.",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "tech.jarno.sleep_in_darkness.fabric.gametest.FabricSleepInDarknessGameTests"
+    ],
+    "fabric-gametest": [
+      "tech.jarno.sleep_in_darkness.fabric.gametest.FabricSleepInDarknessGameTests"
+    ]
+  },
+  "depends": {
+    "sleep_in_darkness": "*",
+    "fabric-gametest-api-v1": "*"
+  }
+}
