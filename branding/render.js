@@ -19,6 +19,7 @@ const headers = [
   ['features', 'Features', 'star'],
   ['how-it-works', 'How it works', 'torch'],
   ['installation', 'Installation', 'arrow'],
+  ['supported-versions', 'Supported versions', 'shield'],
   ['configuration', 'Configuration', 'gear'],
   ['compatibility', 'Compatibility', 'puzzle'],
   ['faq', 'FAQ', 'question'],

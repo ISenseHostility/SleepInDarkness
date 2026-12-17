@@ -18,7 +18,8 @@
 <li><strong>🌑 Darkness-based sleeping:</strong> the light level at your bed has to be at or below a limit (7 by default), otherwise you stay awake.</li>
 <li><strong>🔦 Every light counts:</strong> torches, lanterns, glowstone, lava and modded light sources all count, because the mod reads the game's real light level.</li>
 <li><strong>💬 Clear feedback:</strong> a red <em>"It's too bright to fall asleep here"</em> message tells you exactly why you can't sleep.</li>
-<li><strong>⚙️ One simple setting:</strong> choose any limit from 0 (pitch black) to 15 (sleep anywhere).</li>
+<li><strong>⚙️ Your rules:</strong> one light limit for everything, plus optional separate limits for block light and sky light, each from 0 (pitch black) to 15 (sleep anywhere).</li>
+<li><strong>🏆 Lights Out:</strong> fall asleep in complete darkness, at light level 0, to earn a new advancement.</li>
 <li><strong>🛏️ Plays fair with vanilla:</strong> the usual rules still apply (it has to be night, no monsters nearby); this adds one more.</li>
 <li><strong>🪶 Lightweight:</strong> no new blocks, items or world generation, so it's safe to add to an existing world.</li>
 <li><strong>🌐 Multi-loader:</strong> available for Fabric, Forge and NeoForge, powered by Balm.</li>
@@ -26,7 +27,7 @@
 
 <p style="text-align: center;"><img src="https://raw.githubusercontent.com/ISenseHostility/SleepInDarkness/latest/branding/headers/how-it-works.png" alt="How it works" width="800" /></p>
 
-<p>When you try to sleep, the mod looks up the light level at your bed: the brighter of the block light (torches, lamps, lava…) and the sky light at that spot. If it's above the configured limit, you won't fall asleep.</p>
+<p>When you try to sleep, the mod looks up the light level at your bed: the brighter of the block light (torches, lamps, lava…) and the sky light at that spot. If it's above the configured limit, you won't fall asleep. Block light and sky light can also get limits of their own, so you can, for example, allow moonlight but not torches.</p>
 
 <p style="text-align: center;"><img src="https://raw.githubusercontent.com/ISenseHostility/SleepInDarkness/latest/branding/light-levels.png" alt="Light levels 0 to 7 let you sleep, 8 to 15 are too bright" width="800" /></p>
 
@@ -46,21 +47,53 @@
 <li>Playing multiplayer? Install it on the server and on every client.</li>
 </ol>
 
+<p style="text-align: center;"><img src="https://raw.githubusercontent.com/ISenseHostility/SleepInDarkness/latest/branding/headers/supported-versions.png" alt="Supported versions" width="800" /></p>
+
+<p>These Minecraft versions get long-term support (<strong>LTS</strong>): new features and bug fixes come out for all of them.</p>
+
+<table>
+<thead>
+<tr><th>Minecraft</th><th>Fabric</th><th>Forge</th><th>NeoForge</th><th>Support</th></tr>
+</thead>
+<tbody>
+<tr><td>26.4</td><td>✅</td><td>✅</td><td>✅</td><td>LTS</td></tr>
+<tr><td>26.1.2</td><td>✅</td><td>✅</td><td>✅</td><td>LTS</td></tr>
+<tr><td>1.21.1</td><td>✅</td><td>✅</td><td>✅</td><td>LTS</td></tr>
+<tr><td>1.20.1</td><td>✅</td><td>✅</td><td></td><td>LTS</td></tr>
+</tbody>
+</table>
+
+<p>Files for other Minecraft versions stay available, but they don't get updates anymore.</p>
+
 <p style="text-align: center;"><img src="https://raw.githubusercontent.com/ISenseHostility/SleepInDarkness/latest/branding/headers/configuration.png" alt="Configuration" width="800" /></p>
 
 <p>The config file is created the first time you start the game, at <code>config/sleep_in_darkness-common.toml</code>.</p>
 
-<pre><code># Determines the maximum allowed light level the bed must be in (inclusive).
-maxLightLevel = 7</code></pre>
+<pre><code># The brightest light level a bed may be in for you to fall asleep, from 0 to 15. This counts block light and sky light, whichever is brighter. 0 needs complete darkness and 15 turns this limit off.
+maxLightLevel = 7
+# The brightest block light (torches, lanterns, lava...) a bed may be in, from 0 to 15. It applies on top of maxLightLevel. 15 turns this limit off.
+maxBlockLightLevel = 15
+# The brightest sky light (sunlight and moonlight) a bed may be in, from 0 to 15. It applies on top of maxLightLevel. 15 turns this limit off.
+maxSkyLightLevel = 15</code></pre>
 
 <table>
 <thead>
 <tr><th>Option</th><th>Default</th><th>Range</th><th>What it does</th></tr>
 </thead>
 <tbody>
-<tr><td><code>maxLightLevel</code></td><td>7</td><td>0 to 15</td><td>The brightest light level a bed may be in for you to fall asleep. Lower is stricter: <code>0</code> needs complete darkness, <code>15</code> turns the restriction off.</td></tr>
+<tr><td><code>maxLightLevel</code></td><td>7</td><td>0 to 15</td><td>The brightest light level a bed may be in for you to fall asleep, counting block light and sky light, whichever is brighter. Lower is stricter: <code>0</code> needs complete darkness, <code>15</code> turns this limit off.</td></tr>
+<tr><td><code>maxBlockLightLevel</code></td><td>15</td><td>0 to 15</td><td>The brightest block light (torches, lanterns, lava, glowing blocks from other mods) a bed may be in. <code>15</code> turns this limit off.</td></tr>
+<tr><td><code>maxSkyLightLevel</code></td><td>15</td><td>0 to 15</td><td>The brightest sky light a bed may be in. It's dimmed for the time of day and the weather, so under the open sky at night it's about 4. <code>15</code> turns this limit off.</td></tr>
 </tbody>
 </table>
+
+<p>A bed has to stay within all three limits. A value outside 0 to 15 counts as the nearest end, so <code>-1</code> works like <code>0</code> and <code>20</code> like <code>15</code>.</p>
+
+<p><strong>Examples</strong></p>
+<ul>
+<li><strong>Moonlight is fine, torches aren't:</strong> set <code>maxBlockLightLevel = 0</code>. You can sleep under the stars, but no torchlight may reach your bed.</li>
+<li><strong>Torches are fine, the open sky isn't:</strong> set <code>maxLightLevel = 15</code> and <code>maxSkyLightLevel = 0</code>. You have to sleep indoors, away from open windows and doors, but a lit bedroom is fine. Sky light shines through glass, so a glass roof counts as open sky.</li>
+</ul>
 
 <p style="text-align: center;"><img src="https://raw.githubusercontent.com/ISenseHostility/SleepInDarkness/latest/branding/headers/compatibility.png" alt="Compatibility" width="800" /></p>
 
@@ -78,7 +111,11 @@ maxLightLevel = 7</code></pre>
 
 <p><strong>Does this replace the vanilla sleeping rules?</strong><br />No. It still has to be night (or a thunderstorm) and there can't be monsters nearby. Sleep in Darkness only adds the light check on top.</p>
 
-<p><strong>Can I make it stricter, or turn it off?</strong><br />Yes. Set <code>maxLightLevel</code> to <code>0</code> to require pitch-black darkness, or to <code>15</code> to allow sleeping anywhere.</p>
+<p><strong>Can I make it stricter, or turn it off?</strong><br />Yes. Set <code>maxLightLevel</code> to <code>0</code> to require pitch-black darkness, or to <code>15</code> to allow sleeping anywhere (as long as <code>maxBlockLightLevel</code> and <code>maxSkyLightLevel</code> are left at <code>15</code>).</p>
+
+<p><strong>Can torches and moonlight count differently?</strong><br />Yes. <code>maxBlockLightLevel</code> limits the light from torches, lamps and other blocks, and <code>maxSkyLightLevel</code> limits the light from the sky. See the examples under Configuration.</p>
+
+<p><strong>How do I get the Lights Out advancement?</strong><br />Fall asleep in a bed at light level 0. Moonlight alone is about 4 under the open sky, so you'll need a roof over your head and no lights nearby.</p>
 
 <p><strong>Can I add it to an existing world?</strong><br />Yes. It doesn't add any blocks, items or world generation.</p>
 

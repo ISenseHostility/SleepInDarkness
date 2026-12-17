@@ -5,7 +5,7 @@
 [![CurseForge downloads](https://img.shields.io/curseforge/dt/630952?style=for-the-badge&logo=curseforge&logoColor=white&label=CurseForge&labelColor=1a1642&color=f16436)](https://www.curseforge.com/minecraft/mc-mods/sleep-in-darkness)
 [![Modrinth downloads](https://img.shields.io/modrinth/dt/wldOCaX5?style=for-the-badge&logo=modrinth&logoColor=white&label=Modrinth&labelColor=1a1642&color=1bb35f)](https://modrinth.com/mod/sleep-in-darkness)
 [![Latest release](https://img.shields.io/github/v/tag/ISenseHostility/SleepInDarkness?style=for-the-badge&label=Release&labelColor=1a1642&color=8f80ff)](https://github.com/ISenseHostility/SleepInDarkness/tags)
-[![Minecraft 1.21.2+](https://img.shields.io/badge/Minecraft-1.21.2%2B-8f80ff?style=for-the-badge&labelColor=1a1642)](https://modrinth.com/mod/sleep-in-darkness/versions)
+[![Minecraft LTS: 1.20.1, 1.21.1, 26.1.2, 26.4](https://img.shields.io/badge/Minecraft%20LTS-1.20.1%20%7C%201.21.1%20%7C%2026.1.2%20%7C%2026.4-8f80ff?style=for-the-badge&labelColor=1a1642)](#supported-versions)
 [![License: All Rights Reserved](https://img.shields.io/badge/License-All%20Rights%20Reserved-8f80ff?style=for-the-badge&labelColor=1a1642)](LICENSE)
 
 <a href="https://www.curseforge.com/minecraft/mc-mods/sleep-in-darkness"><img src="branding/badges/curseforge.png" alt="Download on CurseForge" height="40"></a>
@@ -16,7 +16,7 @@
 <a href="https://neoforged.net/"><img src="branding/badges/neoforge.png" alt="Runs on NeoForge" height="40"></a>
 <a href="https://www.curseforge.com/minecraft/mc-mods/balm"><img src="branding/badges/requires-balm.png" alt="Requires Balm" height="40"></a>
 
-[Features](#features) · [How it works](#how-it-works) · [Installation](#installation) · [Configuration](#configuration) · [Building](#building-from-source) · [Support](#support)
+[Features](#features) · [How it works](#how-it-works) · [Installation](#installation) · [Supported versions](#supported-versions) · [Configuration](#configuration) · [Building](#building-from-source) · [Support](#support)
 
 </div>
 
@@ -33,7 +33,8 @@ It's a light touch on survival that changes how you build. Your well-lit base su
 - **🌑 Darkness-based sleeping:** the light level at your bed has to be at or below a limit (7 by default), otherwise you stay awake.
 - **🔦 Every light counts:** torches, lanterns, glowstone, lava and modded light sources all count, because the mod reads the game's real light level.
 - **💬 Clear feedback:** a red *"It's too bright to fall asleep here"* message tells you exactly why you can't sleep.
-- **⚙️ One simple setting:** choose any limit from 0 (pitch black) to 15 (sleep anywhere).
+- **⚙️ Your rules:** one light limit for everything, plus optional separate limits for block light and sky light, each from 0 (pitch black) to 15 (sleep anywhere).
+- **🏆 Lights Out:** fall asleep in complete darkness, at light level 0, to earn a new advancement.
 - **🛏️ Plays fair with vanilla:** the usual rules still apply (it has to be night, no monsters nearby); this adds one more.
 - **🪶 Lightweight:** no new blocks, items or world generation, so it's safe to add to an existing world.
 - **🌐 Multi-loader:** one codebase for Fabric, Forge and NeoForge, built on [Balm](https://www.curseforge.com/minecraft/mc-mods/balm).
@@ -41,7 +42,7 @@ It's a light touch on survival that changes how you build. Your well-lit base su
 <a name="how-it-works"></a>
 <img src="branding/headers/how-it-works.png" alt="How it works" width="100%">
 
-When a player tries to sleep, the mod reads the light level at the bed: the brighter of the block light (torches, lamps, lava…) and the sky light at that spot. If it's above `maxLightLevel`, the attempt is cancelled with a message.
+When a player tries to sleep, the mod reads the light level at the bed: the brighter of the block light (torches, lamps, lava…) and the sky light at that spot. If it's above `maxLightLevel`, the attempt is cancelled with a message. Block light and sky light can also get limits of their own (`maxBlockLightLevel` and `maxSkyLightLevel`), so a server can, for example, allow moonlight but not torches.
 
 <img src="branding/light-levels.png" alt="Light levels 0 to 7 let you sleep, 8 to 15 are too bright" width="100%">
 
@@ -61,19 +62,44 @@ Download the mod from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/
 
 For multiplayer, install it on the server and on every client.
 
+<a name="supported-versions"></a>
+<img src="branding/headers/supported-versions.png" alt="Supported versions" width="100%">
+
+These Minecraft versions get long-term support (**LTS**): new features and bug fixes come out for all of them.
+
+| Minecraft | Branch | Fabric | Forge | NeoForge | Support |
+| --- | --- | :---: | :---: | :---: | --- |
+| 26.4 | [`26.4`](https://github.com/ISenseHostility/SleepInDarkness/tree/26.4) | ✅ | ✅ | ✅ | LTS |
+| 26.1.2 | [`26.1.2`](https://github.com/ISenseHostility/SleepInDarkness/tree/26.1.2) | ✅ | ✅ | ✅ | LTS |
+| 1.21.1 | [`1.21.1`](https://github.com/ISenseHostility/SleepInDarkness/tree/1.21.1) | ✅ | ✅ | ✅ | LTS |
+| 1.20.1 | [`1.20.1`](https://github.com/ISenseHostility/SleepInDarkness/tree/1.20.1) | ✅ | ✅ | | LTS |
+
+Files for other Minecraft versions stay available, but they don't get updates anymore.
+
 <a name="configuration"></a>
 <img src="branding/headers/configuration.png" alt="Configuration" width="100%">
 
 The config file is created the first time you start the game, at `config/sleep_in_darkness-common.toml`:
 
 ```toml
-# Determines the maximum allowed light level the bed must be in (inclusive).
+# The brightest light level a bed may be in for you to fall asleep, from 0 to 15. This counts block light and sky light, whichever is brighter. 0 needs complete darkness and 15 turns this limit off.
 maxLightLevel = 7
+# The brightest block light (torches, lanterns, lava...) a bed may be in, from 0 to 15. It applies on top of maxLightLevel. 15 turns this limit off.
+maxBlockLightLevel = 15
+# The brightest sky light (sunlight and moonlight) a bed may be in, from 0 to 15. It applies on top of maxLightLevel. 15 turns this limit off.
+maxSkyLightLevel = 15
 ```
 
 | Option | Default | Range | What it does |
 | --- | --- | --- | --- |
-| `maxLightLevel` | `7` | `0` to `15` | The brightest light level a bed may be in for you to fall asleep. Lower is stricter: `0` needs complete darkness, `15` turns the restriction off. |
+| `maxLightLevel` | `7` | `0` to `15` | The brightest light level a bed may be in for you to fall asleep, counting block light and sky light, whichever is brighter. Lower is stricter: `0` needs complete darkness, `15` turns this limit off. |
+| `maxBlockLightLevel` | `15` | `0` to `15` | The brightest block light (torches, lanterns, lava, glowing blocks from other mods) a bed may be in. `15` turns this limit off. |
+| `maxSkyLightLevel` | `15` | `0` to `15` | The brightest sky light a bed may be in. It's dimmed for the time of day and the weather, so under the open sky at night it's about 4. `15` turns this limit off. |
+
+A bed has to stay within all three limits. A value outside 0 to 15 counts as the nearest end, so `-1` works like `0` and `20` like `15`.
+
+- **Moonlight is fine, torches aren't:** set `maxBlockLightLevel = 0`. You can sleep under the stars, but no torchlight may reach your bed.
+- **Torches are fine, the open sky isn't:** set `maxLightLevel = 15` and `maxSkyLightLevel = 0`. You have to sleep indoors, away from open windows and doors, but a lit bedroom is fine. Sky light shines through glass, so a glass roof counts as open sky.
 
 <a name="compatibility"></a>
 <img src="branding/headers/compatibility.png" alt="Compatibility" width="100%">
@@ -89,7 +115,7 @@ Found a mod that doesn't get along? Please [open an issue](https://github.com/IS
 <a name="building-from-source"></a>
 <img src="branding/headers/building.png" alt="Building from source" width="100%">
 
-You'll need the JDK version set as `java_version` in [`gradle.properties`](gradle.properties) (25 for the current Minecraft versions).
+You'll need the JDK version set as `java_version` in [`gradle.properties`](gradle.properties): 25 for 26.x, 21 for 1.21.1 and 17 for 1.20.1.
 
 ```bash
 git clone https://github.com/ISenseHostility/SleepInDarkness.git
@@ -99,7 +125,15 @@ cd SleepInDarkness
 
 The jars end up in `fabric/build/libs`, `forge/build/libs` and `neoforge/build/libs`.
 
-**Branches:** every Minecraft version has its own branch (`1.21.2` … `26.4`). The default branch, `latest`, follows the newest one.
+**Branches:** every Minecraft version has its own branch (`1.20.1` … `26.4`). The default branch, `latest`, follows the newest one. The LTS branches are listed under [Supported versions](#supported-versions).
+
+**Tests:** the light rules are covered by GameTests, Minecraft's built-in automated tests. Run them on a game test server for one loader:
+
+```bash
+./gradlew :fabric:runGameTestServer
+```
+
+Swap `fabric` for `forge` or `neoforge`. The server starts, runs every test and stops, and the task fails if a test does. The [`gametest`](.github/workflows/gametest.yml) workflow runs them for every loader on each push and pull request.
 
 **Project layout**
 
@@ -109,6 +143,8 @@ The jars end up in `fabric/build/libs`, `forge/build/libs` and `neoforge/build/l
 | [`fabric/`](fabric) | Fabric entrypoint, hooked into `EntitySleepEvents.ALLOW_SLEEPING` |
 | [`forge/`](forge) | Forge entrypoint, hooked into `PlayerSleepInBedEvent` |
 | [`neoforge/`](neoforge) | NeoForge entrypoint, hooked into `CanPlayerSleepEvent` |
+| [`common/src/gametest/`](common/src/gametest) | The GameTests, shared by every loader |
+| `<loader>/src/gametest/` | Registers the GameTests with each loader |
 | [`branding/`](branding) | Logo, banners, headers and badges, rendered from code |
 
 <a name="support"></a>
