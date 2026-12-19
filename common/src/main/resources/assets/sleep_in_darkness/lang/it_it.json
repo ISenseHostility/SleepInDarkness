@@ -1,0 +1,21 @@
+{
+  "notification.sleep_in_darkness.too_bright": "C'è troppa luce per addormentarsi qui",
+  "notification.sleep_in_darkness.holding_light": "Metti via la tua luce per addormentarti",
+  "tooltip.sleep_in_darkness.dark_enough": "Abbastanza buio per dormire (%s/%s)",
+  "tooltip.sleep_in_darkness.too_bright": "Troppa luce (%s/%s)",
+  "tooltip.sleep_in_darkness.too_much_block_light": "Troppa luce dei blocchi (%s/%s)",
+  "tooltip.sleep_in_darkness.too_much_sky_light": "Troppa luce del cielo (%s/%s)",
+  "tooltip.sleep_in_darkness.holding_light": "Troppa luce per ciò che tieni in mano (%s/%s)",
+  "tooltip.sleep_in_darkness.any_light": "Qui la luce non conta",
+  "advancements.sleep_in_darkness.lights_out.title": "Luci spente",
+  "advancements.sleep_in_darkness.lights_out.description": "Addormentati nel buio più completo",
+  "sleep_in_darkness.configuration": "Generale",
+  "sleep_in_darkness.configuration.maxLightLevel": "Livello di luce massimo",
+  "sleep_in_darkness.configuration.maxLightLevel.tooltip": "Il livello di luce più alto in cui può trovarsi un letto per addormentarti, contando la luce dei blocchi o quella del cielo, la più intensa. 0 richiede il buio completo, 15 disattiva questo limite.",
+  "sleep_in_darkness.configuration.maxBlockLightLevel": "Luce dei blocchi massima",
+  "sleep_in_darkness.configuration.maxBlockLightLevel.tooltip": "La luce dei blocchi più intensa (torce, lanterne, lava...) in cui può trovarsi un letto. 15 disattiva questo limite.",
+  "sleep_in_darkness.configuration.maxSkyLightLevel": "Luce del cielo massima",
+  "sleep_in_darkness.configuration.maxSkyLightLevel.tooltip": "La luce del cielo più intensa (sole e luna) in cui può trovarsi un letto. 15 disattiva questo limite.",
+  "sleep_in_darkness.configuration.heldLightKeepsYouAwake": "Una luce in mano ti tiene sveglio",
+  "sleep_in_darkness.configuration.heldLightKeepsYouAwake.tooltip": "Se una luce che tieni in mano, come una torcia o una lanterna, conta per il livello di luce del tuo letto, come fa una mod di luci dinamiche con l'ambiente circostante."
+}

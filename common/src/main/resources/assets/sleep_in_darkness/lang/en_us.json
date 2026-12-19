@@ -1,5 +1,23 @@
 {
   "notification.sleep_in_darkness.too_bright": "It's too bright to fall asleep here",
+  "notification.sleep_in_darkness.holding_light": "Put your light away to fall asleep",
+  "tooltip.sleep_in_darkness.dark_enough": "Dark enough to sleep (%s/%s)",
+  "tooltip.sleep_in_darkness.too_bright": "Too bright (%s/%s)",
+  "tooltip.sleep_in_darkness.too_much_block_light": "Too much block light (%s/%s)",
+  "tooltip.sleep_in_darkness.too_much_sky_light": "Too much sky light (%s/%s)",
+  "tooltip.sleep_in_darkness.holding_light": "Too bright with a light in hand (%s/%s)",
+  "tooltip.sleep_in_darkness.any_light": "Light doesn't matter here",
   "advancements.sleep_in_darkness.lights_out.title": "Lights Out",
-  "advancements.sleep_in_darkness.lights_out.description": "Fall asleep in complete darkness"
+  "advancements.sleep_in_darkness.lights_out.description": "Fall asleep in complete darkness",
+  "sleep_in_darkness.configuration.title": "Sleep in Darkness",
+  "sleep_in_darkness.configuration.common.title": "Sleep in Darkness",
+  "sleep_in_darkness.configuration": "General",
+  "sleep_in_darkness.configuration.maxLightLevel": "Max light level",
+  "sleep_in_darkness.configuration.maxLightLevel.tooltip": "The brightest light level a bed may be in for you to fall asleep, counting block light and sky light, whichever is brighter. 0 needs complete darkness, 15 turns this limit off.",
+  "sleep_in_darkness.configuration.maxBlockLightLevel": "Max block light level",
+  "sleep_in_darkness.configuration.maxBlockLightLevel.tooltip": "The brightest block light (torches, lanterns, lava...) a bed may be in. 15 turns this limit off.",
+  "sleep_in_darkness.configuration.maxSkyLightLevel": "Max sky light level",
+  "sleep_in_darkness.configuration.maxSkyLightLevel.tooltip": "The brightest sky light (sunlight and moonlight) a bed may be in. 15 turns this limit off.",
+  "sleep_in_darkness.configuration.heldLightKeepsYouAwake": "Held light keeps you awake",
+  "sleep_in_darkness.configuration.heldLightKeepsYouAwake.tooltip": "Whether a light you hold, like a torch or a lantern, counts toward the light level at your bed, the way a dynamic lights mod lights up your surroundings."
 }
