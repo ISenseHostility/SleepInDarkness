@@ -18,7 +18,11 @@
 - **🔦 Every light counts:** torches, lanterns, glowstone, lava and modded light sources all count, because the mod reads the game's real light level.
 - **💬 Clear feedback:** a red *"It's too bright to fall asleep here"* message tells you exactly why you can't sleep.
 - **⚙️ Your rules:** one light limit for everything, plus optional separate limits for block light and sky light, each from 0 (pitch black) to 15 (sleep anywhere).
+- **🔍 Bed tooltip:** with Jade or WTHIT, look at a bed to see whether it's dark enough to sleep in, like *Dark enough to sleep (4/7)*.
+- **🔦 Held lights (optional):** turn on `heldLightKeepsYouAwake` and a torch or lantern in your hand keeps you awake too, just like with a dynamic lights mod.
+- **🌍 Per-dimension rules:** a dimension type tag turns the light check off in the dimensions you choose, modded ones included.
 - **🏆 Lights Out:** fall asleep in complete darkness, at light level 0, to earn a new advancement.
+- **🌐 Translated:** English, German, Spanish, French, Italian, Japanese, Korean, Dutch, Polish, Brazilian Portuguese, Russian, Turkish, Ukrainian and Chinese.
 - **🛏️ Plays fair with vanilla:** the usual rules still apply (it has to be night, no monsters nearby); this adds one more.
 - **🪶 Lightweight:** no new blocks, items or world generation, so it's safe to add to an existing world.
 - **🌐 Multi-loader:** available for Fabric, Forge and NeoForge, powered by Balm.
@@ -26,6 +30,8 @@
 ![How it works](https://raw.githubusercontent.com/ISenseHostility/SleepInDarkness/latest/branding/headers/how-it-works.png)
 
 When you try to sleep, the mod looks up the light level at your bed: the brighter of the block light (torches, lamps, lava…) and the sky light at that spot. If it's above the configured limit, you won't fall asleep. Block light and sky light can also get limits of their own, so you can, for example, allow moonlight but not torches.
+
+With Jade or WTHIT installed, looking at a bed shows the same check: *Dark enough to sleep (4/7)* or *Too bright (11/7)*, with the light at the bed first and the limit second.
 
 ![Light levels 0 to 7 let you sleep, 8 to 15 are too bright](https://raw.githubusercontent.com/ISenseHostility/SleepInDarkness/latest/branding/light-levels.png)
 
@@ -66,6 +72,8 @@ maxLightLevel = 7
 maxBlockLightLevel = 15
 # The brightest sky light (sunlight and moonlight) a bed may be in, from 0 to 15. It applies on top of maxLightLevel. 15 turns this limit off.
 maxSkyLightLevel = 15
+# Whether a light you hold in either hand, like a torch or a lantern, counts toward the light level at your bed, the way a dynamic lights mod lights up your surroundings.
+heldLightKeepsYouAwake = false
 ```
 
 | Option | Default | Range | What it does |
@@ -73,8 +81,11 @@ maxSkyLightLevel = 15
 | `maxLightLevel` | 7 | 0 to 15 | The brightest light level a bed may be in for you to fall asleep, counting block light and sky light, whichever is brighter. Lower is stricter: `0` needs complete darkness, `15` turns this limit off. |
 | `maxBlockLightLevel` | 15 | 0 to 15 | The brightest block light (torches, lanterns, lava, glowing blocks from other mods) a bed may be in. `15` turns this limit off. |
 | `maxSkyLightLevel` | 15 | 0 to 15 | The brightest sky light a bed may be in. It's dimmed for the time of day and the weather, so under the open sky at night it's about 4. `15` turns this limit off. |
+| `heldLightKeepsYouAwake` | false | true or false | Whether a light in either hand counts toward the light at your bed, as block light as bright as the held block would give off (14 for a torch, 15 for a lantern). Turn it on in packs with a dynamic lights mod, or if your shaders light up a held torch. |
 
 A bed has to stay within all three limits. A value outside 0 to 15 counts as the nearest end, so `-1` works like `0` and `20` like `15`.
+
+On a server, the server's config applies, and the server sends it to every player so their bed tooltip shows the same limits.
 
 **Examples**
 
@@ -84,8 +95,14 @@ A bed has to stay within all three limits. A value outside 0 to 15 counts as the
 ![Compatibility](https://raw.githubusercontent.com/ISenseHostility/SleepInDarkness/latest/branding/headers/compatibility.png)
 
 - **Lighting mods:** the mod uses the game's own light values, so blocks from other mods that give off light count automatically.
-- **Dimensions:** the light check works in any dimension where beds work.
+- **Dimensions:** the light check works in any dimension where beds work. To turn it off in a dimension, add its dimension type to the `sleep_in_darkness:ignores_light` dimension type tag with a data pack (`data/sleep_in_darkness/tags/dimension_type/ignores_light.json`). It's empty by default and takes modded dimension types too.
+- **Jade and WTHIT:** their tooltip on a bed shows whether it's dark enough to sleep in. So does The One Probe on Forge 1.20.1 and NeoForge 1.21.1. On Forge 1.21.1, Balm doesn't connect to Jade, so Jade doesn't show the line there.
+- **Dynamic lights mods:** turn on `heldLightKeepsYouAwake` so the torch in your hand keeps you awake, the same way it lights up the room.
 - **Other sleep mods:** Sleep in Darkness only adds a check, it doesn't replace vanilla sleeping, so it generally gets along with mods that change what happens once you're asleep.
+- **Vampirism** (Forge 1.20.1, NeoForge 1.21.1 and 26.1.2): a closed coffin is dark inside, so coffins skip the light check and vampires can sleep in them by day.
+- **Traveler's Backpack:** its sleeping bags still need darkness, like any bed.
+- **Hourglass** (Forge 1.20.1): it changes how the night passes once players are asleep, so the two work together. If you allow daytime naps in Hourglass, they still need a dark bed.
+- **Enhanced Celestials:** blood moons and other events that keep you awake still do; both mods' rules apply.
 - **Hammocks from Comforts and Sleep Tight:** hammocks are for napping during the day, so they skip the light check. Sleeping bags and ordinary beds still need darkness. The beds that skip the check are listed in the `sleep_in_darkness:ignores_light` block tag, so a data pack can add beds from other mods or take the hammocks out.
 - **Bad Dreams:** works alongside it, but Bad Dreams only gives good dreams in beds at light level 8 or brighter, which Sleep in Darkness doesn't allow by default, so you'd only get nightmares. To get both, set `good.minLight=6` in `config/BadDreams.properties` (on the older NeoForge 1.21.1 build of Bad Dreams, set `GoodDreamLightLevel` to `6` in `config/BadDreamsConfig.toml`), or raise `maxLightLevel` to 8 or more.
 
@@ -102,6 +119,12 @@ Yes. Set `maxLightLevel` to `0` to require pitch-black darkness, or to `15` to a
 **Can torches and moonlight count differently?**<br>
 Yes. `maxBlockLightLevel` limits the light from torches, lamps and other blocks, and `maxSkyLightLevel` limits the light from the sky. See the examples under Configuration.
 
+**What do the numbers in the bed tooltip mean?**<br>
+The first is the light at the bed, the second the limit it has to stay within. *Dark enough to sleep (4/7)* means light level 4 with a limit of 7. If you set separate block or sky light limits, the tooltip shows whichever is closest to being too bright.
+
+**Can I turn the light check off in one dimension?**<br>
+Yes. Add the dimension's type to the `sleep_in_darkness:ignores_light` dimension type tag in a data pack.
+
 **How do I get the Lights Out advancement?**<br>
 Fall asleep in a bed at light level 0. Moonlight alone is about 4 under the open sky, so you'll need a roof over your head and no lights nearby.
 
@@ -110,6 +133,9 @@ Yes. It doesn't add any blocks, items or world generation.
 
 **Does it need to be on the server?**<br>
 Yes. In multiplayer, install it on the server and on every client.
+
+**My language is missing or a translation is off. Can I help?**<br>
+Please do. Native speakers haven't checked the translations yet. The texts are in `common/src/main/resources/assets/sleep_in_darkness/lang` on [GitHub](https://github.com/ISenseHostility/SleepInDarkness); open an issue or a pull request with your changes.
 
 ![Support](https://raw.githubusercontent.com/ISenseHostility/SleepInDarkness/latest/branding/headers/support.png)
 

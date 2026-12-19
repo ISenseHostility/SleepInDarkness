@@ -12,7 +12,16 @@ The mod is designed with maximum compatibility in mind, using Balm for seamless 
   Players can only sleep when their current light level is below a configurable threshold. Torches, lanterns, and other light sources must be avoided to find suitable sleeping spots.
 
 - 🔧 **Configurable Settings**  
-  Set the light level threshold in `config/sleep_in_darkness-common.toml` (`maxLightLevel`, 0 to 15). Block light and sky light can also get their own limits (`maxBlockLightLevel` and `maxSkyLightLevel`), for example to allow moonlight but not torches.
+  Set the light level threshold in `config/sleep_in_darkness-common.toml` (`maxLightLevel`, 0 to 15). Block light and sky light can also get their own limits (`maxBlockLightLevel` and `maxSkyLightLevel`), for example to allow moonlight but not torches. In multiplayer, the server sends its config to every player.
+
+- 🔍 **Bed Tooltip in Jade and WTHIT**  
+  Look at a bed to see whether it's dark enough to sleep in, like *Dark enough to sleep (4/7)* or *Too bright (11/7)*: the light at the bed, then the limit.
+
+- 🔦 **Held Lights (optional)**  
+  With `heldLightKeepsYouAwake = true`, a torch, lantern or other light in either hand counts toward the light at your bed. It's off by default; turn it on to match a dynamic lights mod or shaders that light up a held torch.
+
+- 🌍 **Per-Dimension Rules**  
+  Beds in the dimensions listed in the `sleep_in_darkness:ignores_light` dimension type tag skip the light check. The tag is empty by default, and a data pack can add vanilla or modded dimensions.
 
 - 🏆 **Lights Out Advancement**  
   Fall asleep in complete darkness, at light level 0, to earn it.
@@ -38,11 +47,40 @@ It is fully compatible with:
 
 - 🔗 **Balm** - Used as the multi-loader foundation.
 - 🔦 **Mods that adjust world lighting** - Sleep in Darkness reads actual in-game light levels and should not conflict.
-- 🌌 **Mods that add new dimensions** - Light level checks work in any dimension, as long as beds are functional.
+- 🌌 **Mods that add new dimensions** - Light level checks work in any dimension, as long as beds are functional. To turn the check off in a dimension, add its dimension type to the `sleep_in_darkness:ignores_light` dimension type tag with a data pack.
+- 🔍 **Jade and WTHIT** - Their tooltip on a bed shows whether it's dark enough to sleep in. So does The One Probe on Forge 1.20.1 and NeoForge 1.21.1. On Forge 1.21.1, Balm doesn't connect to Jade, so Jade doesn't show the line there.
+- 🧛 **Vampirism** (Forge 1.20.1, NeoForge 1.21.1 and 26.1.2) - A closed coffin is dark inside, so coffins skip the light check and vampires can sleep in them by day.
+- 🔦 **Dynamic lights mods** - Turn on `heldLightKeepsYouAwake` so a torch in your hand keeps you awake, the way it lights up your surroundings.
 - 🛏️ **Comforts and Sleep Tight** - Their hammocks skip the light check, so you can nap in them during the day. The `sleep_in_darkness:ignores_light` block tag lists the beds that skip it, and data packs can change it.
+- 🎒 **Traveler's Backpack** - Its sleeping bags still need darkness, like the sleeping bags from Comforts.
+- ⏳ **Hourglass** (Forge 1.20.1) - It changes how the night passes once players are asleep, so the two work together. Daytime naps, if you allow them in Hourglass, still need a dark bed.
+- 🌕 **Enhanced Celestials** - Blood moons and other events that keep you awake still do; both mods' rules apply.
 - 💭 **Bad Dreams** - Good dreams need light level 8 or brighter, so set `good.minLight=6` in `config/BadDreams.properties` (or raise `maxLightLevel` to 8 or more) to get them alongside this mod.
 
 If you encounter compatibility issues with a specific mod, please report it via the issue tracker.
+
+## 🗂️ Data Packs
+
+Two tags decide where the light check is skipped:
+
+- `data/sleep_in_darkness/tags/blocks/ignores_light.json` lists beds that skip it, like hammocks.
+- `data/sleep_in_darkness/tags/dimension_type/ignores_light.json` lists dimension types where beds skip it. Empty by default.
+
+For example, to skip the check in a modded dimension whose dimension type is `examplemod:sunny_realm` (usually the same id as the dimension), without breaking the tag when that mod isn't installed:
+
+```json
+{
+  "values": [
+    { "id": "examplemod:sunny_realm", "required": false }
+  ]
+}
+```
+
+## 🌐 Translations
+
+The texts are in `common/src/main/resources/assets/sleep_in_darkness/lang`. To add a language, copy `en_us.json` to the game's code for it (like `sv_se.json`), translate the values and open a pull request. Keep every `%s`: the first is the light at the bed, the second the limit. Native speakers haven't checked the current translations, so corrections are welcome too.
+
+The messages also carry their English text as a fallback, so a player whose game doesn't have these files reads English instead of a translation key.
 
 ## 🧪 Tests
 
