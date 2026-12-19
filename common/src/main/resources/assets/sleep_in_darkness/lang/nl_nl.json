@@ -1,0 +1,21 @@
+{
+  "notification.sleep_in_darkness.too_bright": "Het is hier te licht om in slaap te vallen",
+  "notification.sleep_in_darkness.holding_light": "Leg je licht weg om in slaap te vallen",
+  "tooltip.sleep_in_darkness.dark_enough": "Donker genoeg om te slapen (%s/%s)",
+  "tooltip.sleep_in_darkness.too_bright": "Te licht (%s/%s)",
+  "tooltip.sleep_in_darkness.too_much_block_light": "Te veel bloklicht (%s/%s)",
+  "tooltip.sleep_in_darkness.too_much_sky_light": "Te veel hemellicht (%s/%s)",
+  "tooltip.sleep_in_darkness.holding_light": "Te licht met een licht in je hand (%s/%s)",
+  "tooltip.sleep_in_darkness.any_light": "Licht maakt hier niet uit",
+  "advancements.sleep_in_darkness.lights_out.title": "Lichten uit",
+  "advancements.sleep_in_darkness.lights_out.description": "Val in slaap in volledige duisternis",
+  "sleep_in_darkness.configuration": "Algemeen",
+  "sleep_in_darkness.configuration.maxLightLevel": "Maximaal lichtniveau",
+  "sleep_in_darkness.configuration.maxLightLevel.tooltip": "Het hoogste lichtniveau waarin een bed mag staan om in slaap te vallen. Bloklicht of hemellicht telt mee, welke van de twee het felst is. 0 vereist volledige duisternis, 15 schakelt deze grens uit.",
+  "sleep_in_darkness.configuration.maxBlockLightLevel": "Maximaal bloklicht",
+  "sleep_in_darkness.configuration.maxBlockLightLevel.tooltip": "Het felste bloklicht (fakkels, lantaarns, lava...) waarin een bed mag staan. 15 schakelt deze grens uit.",
+  "sleep_in_darkness.configuration.maxSkyLightLevel": "Maximaal hemellicht",
+  "sleep_in_darkness.configuration.maxSkyLightLevel.tooltip": "Het felste hemellicht (zon- en maanlicht) waarin een bed mag staan. 15 schakelt deze grens uit.",
+  "sleep_in_darkness.configuration.heldLightKeepsYouAwake": "Licht in je hand houdt je wakker",
+  "sleep_in_darkness.configuration.heldLightKeepsYouAwake.tooltip": "Of een licht dat je vasthoudt, zoals een fakkel of lantaarn, meetelt voor het lichtniveau bij je bed, zoals een mod voor dynamisch licht je omgeving verlicht."
+}

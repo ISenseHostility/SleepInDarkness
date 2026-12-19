@@ -6,6 +6,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.dimension.DimensionType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -16,10 +17,17 @@ public class SleepInDarkness {
     public static final String MOD_ID = "sleep_in_darkness";
 
     /**
-     * Beds in this block tag skip the light check. It holds the hammocks from Comforts and Sleep Tight by default, and
-     * data packs can add or remove entries.
+     * Beds in this block tag skip the light check. It holds the hammocks from Comforts and Sleep Tight and the coffins
+     * from Vampirism by default, and data packs can add or remove entries.
      */
     public static final TagKey<Block> IGNORES_LIGHT = TagKey.create(Registries.BLOCK, id("ignores_light"));
+
+    /**
+     * Dimensions whose dimension type is in this tag skip the light check. The mod doesn't add any: data packs fill it,
+     * for example with a modded dimension that never gets dark.
+     */
+    public static final TagKey<DimensionType> DIMENSION_IGNORES_LIGHT = TagKey.create(Registries.DIMENSION_TYPE,
+            id("ignores_light"));
 
     public static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath(MOD_ID, path);
