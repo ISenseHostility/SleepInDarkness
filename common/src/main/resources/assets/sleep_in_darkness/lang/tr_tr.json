@@ -1,0 +1,21 @@
+{
+  "notification.sleep_in_darkness.too_bright": "Burası uyumak için fazla aydınlık",
+  "notification.sleep_in_darkness.holding_light": "Uyumak için ışığını kaldır",
+  "tooltip.sleep_in_darkness.dark_enough": "Uyumak için yeterince karanlık (%s/%s)",
+  "tooltip.sleep_in_darkness.too_bright": "Fazla aydınlık (%s/%s)",
+  "tooltip.sleep_in_darkness.too_much_block_light": "Fazla blok ışığı (%s/%s)",
+  "tooltip.sleep_in_darkness.too_much_sky_light": "Fazla gökyüzü ışığı (%s/%s)",
+  "tooltip.sleep_in_darkness.holding_light": "Elindeki ışık yüzünden fazla aydınlık (%s/%s)",
+  "tooltip.sleep_in_darkness.any_light": "Burada ışık önemli değil",
+  "advancements.sleep_in_darkness.lights_out.title": "Işıklar Sönsün",
+  "advancements.sleep_in_darkness.lights_out.description": "Tam karanlıkta uykuya dal",
+  "sleep_in_darkness.configuration": "Genel",
+  "sleep_in_darkness.configuration.maxLightLevel": "En yüksek ışık seviyesi",
+  "sleep_in_darkness.configuration.maxLightLevel.tooltip": "Uyuyabilmen için yatağın bulunabileceği en yüksek ışık seviyesi. Blok ışığı ile gökyüzü ışığından hangisi daha parlaksa o sayılır. 0 tam karanlık ister, 15 bu sınırı kapatır.",
+  "sleep_in_darkness.configuration.maxBlockLightLevel": "En yüksek blok ışığı",
+  "sleep_in_darkness.configuration.maxBlockLightLevel.tooltip": "Yatağın bulunabileceği en parlak blok ışığı (meşaleler, fenerler, lav...). 15 bu sınırı kapatır.",
+  "sleep_in_darkness.configuration.maxSkyLightLevel": "En yüksek gökyüzü ışığı",
+  "sleep_in_darkness.configuration.maxSkyLightLevel.tooltip": "Yatağın bulunabileceği en parlak gökyüzü ışığı (güneş ve ay ışığı). 15 bu sınırı kapatır.",
+  "sleep_in_darkness.configuration.heldLightKeepsYouAwake": "Eldeki ışık uyutmaz",
+  "sleep_in_darkness.configuration.heldLightKeepsYouAwake.tooltip": "Meşale ya da fener gibi elinde tuttuğun bir ışığın yatağındaki ışık seviyesine sayılıp sayılmayacağı; tıpkı dinamik ışık modlarının çevreni aydınlatması gibi."
+}
