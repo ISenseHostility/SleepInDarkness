@@ -1,21 +1,20 @@
 package tech.jarno.sleep_in_darkness.event;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
-import tech.jarno.sleep_in_darkness.util.BedSleepingUtil;
+import tech.jarno.sleep_in_darkness.SleepInDarknessTexts;
+import tech.jarno.sleep_in_darkness.light.LightCheck;
 
 public class GameEvents {
 
     public static Player.BedSleepingProblem onAttemptSleep(Player player, BlockPos bedPos) {
-        boolean canSleep = BedSleepingUtil.canSleepInBed(player, bedPos);
-
-        if (canSleep) {
+        LightCheck.Result result = LightCheck.check(player, bedPos);
+        if (result.canSleep()) {
             return null;
         }
 
-        player.displayClientMessage(Component.translatable("notification.sleep_in_darkness.too_bright").withStyle(ChatFormatting.RED), true);
+        // The problems in this version carry no message of their own, so show it here.
+        player.displayClientMessage(SleepInDarknessTexts.sleepProblem(result.verdict()), true);
         return Player.BedSleepingProblem.NOT_POSSIBLE_HERE;
     }
 }

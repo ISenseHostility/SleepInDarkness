@@ -1,0 +1,21 @@
+{
+  "notification.sleep_in_darkness.too_bright": "Здесь слишком светло, чтобы уснуть",
+  "notification.sleep_in_darkness.holding_light": "Уберите источник света, чтобы уснуть",
+  "tooltip.sleep_in_darkness.dark_enough": "Достаточно темно для сна (%s/%s)",
+  "tooltip.sleep_in_darkness.too_bright": "Слишком светло (%s/%s)",
+  "tooltip.sleep_in_darkness.too_much_block_light": "Слишком много света от блоков (%s/%s)",
+  "tooltip.sleep_in_darkness.too_much_sky_light": "Слишком много света от неба (%s/%s)",
+  "tooltip.sleep_in_darkness.holding_light": "Слишком светло из-за света в руке (%s/%s)",
+  "tooltip.sleep_in_darkness.any_light": "Здесь свет не важен",
+  "advancements.sleep_in_darkness.lights_out.title": "Отбой",
+  "advancements.sleep_in_darkness.lights_out.description": "Уснуть в полной темноте",
+  "config.sleep_in_darkness": "Общие",
+  "config.sleep_in_darkness.maxLightLevel": "Максимальный уровень света",
+  "config.sleep_in_darkness.maxLightLevel.tooltip": "Наибольший уровень света у кровати, при котором можно уснуть. Учитывается свет от блоков или от неба, смотря какой ярче. 0 требует полной темноты, 15 отключает это ограничение.",
+  "config.sleep_in_darkness.maxBlockLightLevel": "Максимальный свет от блоков",
+  "config.sleep_in_darkness.maxBlockLightLevel.tooltip": "Наибольший свет от блоков (факелы, фонари, лава...) у кровати. 15 отключает это ограничение.",
+  "config.sleep_in_darkness.maxSkyLightLevel": "Максимальный свет от неба",
+  "config.sleep_in_darkness.maxSkyLightLevel.tooltip": "Наибольший свет от неба (солнце и луна) у кровати. 15 отключает это ограничение.",
+  "config.sleep_in_darkness.heldLightKeepsYouAwake": "Свет в руке не даёт уснуть",
+  "config.sleep_in_darkness.heldLightKeepsYouAwake.tooltip": "Учитывается ли свет в руке, например факел или фонарь, в уровне света у кровати — так же, как мод динамического освещения освещает всё вокруг."
+}

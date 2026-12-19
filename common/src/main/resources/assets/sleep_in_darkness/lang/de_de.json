@@ -1,0 +1,21 @@
+{
+  "notification.sleep_in_darkness.too_bright": "Es ist zu hell, um hier einzuschlafen",
+  "notification.sleep_in_darkness.holding_light": "Leg dein Licht weg, um einzuschlafen",
+  "tooltip.sleep_in_darkness.dark_enough": "Dunkel genug zum Schlafen (%s/%s)",
+  "tooltip.sleep_in_darkness.too_bright": "Zu hell (%s/%s)",
+  "tooltip.sleep_in_darkness.too_much_block_light": "Zu viel Blocklicht (%s/%s)",
+  "tooltip.sleep_in_darkness.too_much_sky_light": "Zu viel Himmelslicht (%s/%s)",
+  "tooltip.sleep_in_darkness.holding_light": "Zu hell mit einem Licht in der Hand (%s/%s)",
+  "tooltip.sleep_in_darkness.any_light": "Licht spielt hier keine Rolle",
+  "advancements.sleep_in_darkness.lights_out.title": "Licht aus",
+  "advancements.sleep_in_darkness.lights_out.description": "Schlafe in völliger Dunkelheit ein",
+  "config.sleep_in_darkness": "Allgemein",
+  "config.sleep_in_darkness.maxLightLevel": "Maximale Lichtstufe",
+  "config.sleep_in_darkness.maxLightLevel.tooltip": "Die höchste Lichtstufe, bei der du in einem Bett einschlafen kannst. Es zählt Block- oder Himmelslicht, je nachdem, was heller ist. 0 verlangt völlige Dunkelheit, 15 schaltet diese Grenze aus.",
+  "config.sleep_in_darkness.maxBlockLightLevel": "Maximales Blocklicht",
+  "config.sleep_in_darkness.maxBlockLightLevel.tooltip": "Das hellste Blocklicht (Fackeln, Laternen, Lava …), in dem ein Bett stehen darf. 15 schaltet diese Grenze aus.",
+  "config.sleep_in_darkness.maxSkyLightLevel": "Maximales Himmelslicht",
+  "config.sleep_in_darkness.maxSkyLightLevel.tooltip": "Das hellste Himmelslicht (Sonnen- und Mondlicht), in dem ein Bett stehen darf. 15 schaltet diese Grenze aus.",
+  "config.sleep_in_darkness.heldLightKeepsYouAwake": "Licht in der Hand hält wach",
+  "config.sleep_in_darkness.heldLightKeepsYouAwake.tooltip": "Ob ein Licht in deiner Hand, etwa eine Fackel oder Laterne, zur Lichtstufe an deinem Bett zählt, so wie ein Mod für dynamisches Licht deine Umgebung erhellt."
+}

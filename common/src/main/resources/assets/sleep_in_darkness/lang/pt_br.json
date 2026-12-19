@@ -1,0 +1,21 @@
+{
+  "notification.sleep_in_darkness.too_bright": "Está claro demais para dormir aqui",
+  "notification.sleep_in_darkness.holding_light": "Guarde sua luz para conseguir dormir",
+  "tooltip.sleep_in_darkness.dark_enough": "Escuro o bastante para dormir (%s/%s)",
+  "tooltip.sleep_in_darkness.too_bright": "Claro demais (%s/%s)",
+  "tooltip.sleep_in_darkness.too_much_block_light": "Luz de bloco demais (%s/%s)",
+  "tooltip.sleep_in_darkness.too_much_sky_light": "Luz do céu demais (%s/%s)",
+  "tooltip.sleep_in_darkness.holding_light": "Claro demais com uma luz na mão (%s/%s)",
+  "tooltip.sleep_in_darkness.any_light": "A luz não importa aqui",
+  "advancements.sleep_in_darkness.lights_out.title": "Luzes apagadas",
+  "advancements.sleep_in_darkness.lights_out.description": "Durma na escuridão total",
+  "config.sleep_in_darkness": "Geral",
+  "config.sleep_in_darkness.maxLightLevel": "Nível de luz máximo",
+  "config.sleep_in_darkness.maxLightLevel.tooltip": "O nível de luz mais alto em que uma cama pode estar para você dormir, contando a luz de blocos ou a do céu, a que for mais forte. 0 exige escuridão total, 15 desativa este limite.",
+  "config.sleep_in_darkness.maxBlockLightLevel": "Luz de bloco máxima",
+  "config.sleep_in_darkness.maxBlockLightLevel.tooltip": "A luz de bloco mais forte (tochas, lanternas, lava...) em que uma cama pode estar. 15 desativa este limite.",
+  "config.sleep_in_darkness.maxSkyLightLevel": "Luz do céu máxima",
+  "config.sleep_in_darkness.maxSkyLightLevel.tooltip": "A luz do céu mais forte (sol e lua) em que uma cama pode estar. 15 desativa este limite.",
+  "config.sleep_in_darkness.heldLightKeepsYouAwake": "Luz na mão impede o sono",
+  "config.sleep_in_darkness.heldLightKeepsYouAwake.tooltip": "Se uma luz que você segura, como uma tocha ou lanterna, conta para o nível de luz da sua cama, assim como um mod de luz dinâmica ilumina o ambiente."
+}

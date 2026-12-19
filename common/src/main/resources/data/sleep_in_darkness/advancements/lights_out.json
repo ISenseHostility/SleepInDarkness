@@ -22,13 +22,15 @@
   },
   "display": {
     "description": {
-      "translate": "advancements.sleep_in_darkness.lights_out.description"
+      "translate": "advancements.sleep_in_darkness.lights_out.description",
+      "fallback": "Fall asleep in complete darkness"
     },
     "icon": {
       "item": "minecraft:black_bed"
     },
     "title": {
-      "translate": "advancements.sleep_in_darkness.lights_out.title"
+      "translate": "advancements.sleep_in_darkness.lights_out.title",
+      "fallback": "Lights Out"
     }
   },
   "requirements": [
