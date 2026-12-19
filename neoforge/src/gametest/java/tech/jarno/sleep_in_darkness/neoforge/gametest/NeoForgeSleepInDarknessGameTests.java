@@ -59,6 +59,36 @@ public class NeoForgeSleepInDarknessGameTests {
         SleepInDarknessGameTests.otherModsCanStillRefuse(helper);
     }
 
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void heldLightKeepsYouAwake(GameTestHelper helper) {
+        SleepInDarknessGameTests.heldLightKeepsYouAwake(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void dimensionTagSkipsTheCheck(GameTestHelper helper) {
+        SleepInDarknessGameTests.dimensionTagSkipsTheCheck(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void bedTooltipShowsTheLight(GameTestHelper helper) {
+        SleepInDarknessGameTests.bedTooltipShowsTheLight(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void textsMatchTheTranslations(GameTestHelper helper) {
+        SleepInDarknessGameTests.textsMatchTheTranslations(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void configIsSyncedToPlayers(GameTestHelper helper) {
+        SleepInDarknessGameTests.configIsSyncedToPlayers(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS, batch = SleepInDarknessGameTests.SKY_DARKEN_BATCH)
+    public static void skyDarkenMatchesTheServer(GameTestHelper helper) {
+        SleepInDarknessGameTests.skyDarkenMatchesTheServer(helper);
+    }
+
     /** Stands in for another mod that refuses sleep, for the other_mods_can_still_refuse test. */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void refuseLikeAnotherMod(CanPlayerSleepEvent event) {

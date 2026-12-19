@@ -1,0 +1,21 @@
+{
+  "notification.sleep_in_darkness.too_bright": "Jest tu zbyt jasno, by zasnąć",
+  "notification.sleep_in_darkness.holding_light": "Odłóż źródło światła, aby zasnąć",
+  "tooltip.sleep_in_darkness.dark_enough": "Wystarczająco ciemno, by spać (%s/%s)",
+  "tooltip.sleep_in_darkness.too_bright": "Zbyt jasno (%s/%s)",
+  "tooltip.sleep_in_darkness.too_much_block_light": "Zbyt dużo światła bloków (%s/%s)",
+  "tooltip.sleep_in_darkness.too_much_sky_light": "Zbyt dużo światła nieba (%s/%s)",
+  "tooltip.sleep_in_darkness.holding_light": "Zbyt jasno przez światło w ręce (%s/%s)",
+  "tooltip.sleep_in_darkness.any_light": "Światło nie ma tu znaczenia",
+  "advancements.sleep_in_darkness.lights_out.title": "Gasimy światło",
+  "advancements.sleep_in_darkness.lights_out.description": "Zaśnij w całkowitej ciemności",
+  "config.sleep_in_darkness": "Ogólne",
+  "config.sleep_in_darkness.maxLightLevel": "Maksymalny poziom światła",
+  "config.sleep_in_darkness.maxLightLevel.tooltip": "Najwyższy poziom światła przy łóżku, przy którym możesz zasnąć. Liczy się światło bloków lub nieba, zależnie od tego, które jest jaśniejsze. 0 wymaga całkowitej ciemności, 15 wyłącza ten limit.",
+  "config.sleep_in_darkness.maxBlockLightLevel": "Maksymalne światło bloków",
+  "config.sleep_in_darkness.maxBlockLightLevel.tooltip": "Najjaśniejsze światło bloków (pochodnie, latarnie, lawa...) dozwolone przy łóżku. 15 wyłącza ten limit.",
+  "config.sleep_in_darkness.maxSkyLightLevel": "Maksymalne światło nieba",
+  "config.sleep_in_darkness.maxSkyLightLevel.tooltip": "Najjaśniejsze światło nieba (słońce i księżyc) dozwolone przy łóżku. 15 wyłącza ten limit.",
+  "config.sleep_in_darkness.heldLightKeepsYouAwake": "Światło w ręce nie pozwala zasnąć",
+  "config.sleep_in_darkness.heldLightKeepsYouAwake.tooltip": "Czy światło trzymane w ręce, np. pochodnia lub latarnia, liczy się do poziomu światła przy łóżku, tak jak mod z dynamicznym oświetleniem rozświetla otoczenie."
+}

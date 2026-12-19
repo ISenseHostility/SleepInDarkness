@@ -1,0 +1,21 @@
+{
+  "notification.sleep_in_darkness.too_bright": "여기는 너무 밝아서 잠들 수 없습니다",
+  "notification.sleep_in_darkness.holding_light": "잠들려면 들고 있는 광원을 치우세요",
+  "tooltip.sleep_in_darkness.dark_enough": "잠들기에 충분히 어둡습니다 (%s/%s)",
+  "tooltip.sleep_in_darkness.too_bright": "너무 밝습니다 (%s/%s)",
+  "tooltip.sleep_in_darkness.too_much_block_light": "블록 빛이 너무 밝습니다 (%s/%s)",
+  "tooltip.sleep_in_darkness.too_much_sky_light": "하늘 빛이 너무 밝습니다 (%s/%s)",
+  "tooltip.sleep_in_darkness.holding_light": "손에 든 광원이 너무 밝습니다 (%s/%s)",
+  "tooltip.sleep_in_darkness.any_light": "여기서는 빛이 상관없습니다",
+  "advancements.sleep_in_darkness.lights_out.title": "소등",
+  "advancements.sleep_in_darkness.lights_out.description": "완전한 어둠 속에서 잠들기",
+  "config.sleep_in_darkness": "일반",
+  "config.sleep_in_darkness.maxLightLevel": "최대 빛 레벨",
+  "config.sleep_in_darkness.maxLightLevel.tooltip": "침대에서 잠들 수 있는 최대 빛 레벨입니다. 블록 빛과 하늘 빛 중 더 밝은 쪽을 기준으로 합니다. 0은 완전한 어둠이 필요하고, 15는 이 제한을 끕니다.",
+  "config.sleep_in_darkness.maxBlockLightLevel": "최대 블록 빛 레벨",
+  "config.sleep_in_darkness.maxBlockLightLevel.tooltip": "침대에 허용되는 가장 밝은 블록 빛(횃불, 랜턴, 용암 등)입니다. 15는 이 제한을 끕니다.",
+  "config.sleep_in_darkness.maxSkyLightLevel": "최대 하늘 빛 레벨",
+  "config.sleep_in_darkness.maxSkyLightLevel.tooltip": "침대에 허용되는 가장 밝은 하늘 빛(햇빛과 달빛)입니다. 15는 이 제한을 끕니다.",
+  "config.sleep_in_darkness.heldLightKeepsYouAwake": "손에 든 광원 때문에 잠들 수 없음",
+  "config.sleep_in_darkness.heldLightKeepsYouAwake.tooltip": "횃불이나 랜턴처럼 손에 든 광원이 침대의 빛 레벨에 포함되는지 여부입니다. 동적 조명 모드가 주변을 밝히는 것과 같습니다."
+}

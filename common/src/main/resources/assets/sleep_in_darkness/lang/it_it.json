@@ -1,0 +1,21 @@
+{
+  "notification.sleep_in_darkness.too_bright": "C'è troppa luce per addormentarsi qui",
+  "notification.sleep_in_darkness.holding_light": "Metti via la tua luce per addormentarti",
+  "tooltip.sleep_in_darkness.dark_enough": "Abbastanza buio per dormire (%s/%s)",
+  "tooltip.sleep_in_darkness.too_bright": "Troppa luce (%s/%s)",
+  "tooltip.sleep_in_darkness.too_much_block_light": "Troppa luce dei blocchi (%s/%s)",
+  "tooltip.sleep_in_darkness.too_much_sky_light": "Troppa luce del cielo (%s/%s)",
+  "tooltip.sleep_in_darkness.holding_light": "Troppa luce per ciò che tieni in mano (%s/%s)",
+  "tooltip.sleep_in_darkness.any_light": "Qui la luce non conta",
+  "advancements.sleep_in_darkness.lights_out.title": "Luci spente",
+  "advancements.sleep_in_darkness.lights_out.description": "Addormentati nel buio più completo",
+  "config.sleep_in_darkness": "Generale",
+  "config.sleep_in_darkness.maxLightLevel": "Livello di luce massimo",
+  "config.sleep_in_darkness.maxLightLevel.tooltip": "Il livello di luce più alto in cui può trovarsi un letto per addormentarti, contando la luce dei blocchi o quella del cielo, la più intensa. 0 richiede il buio completo, 15 disattiva questo limite.",
+  "config.sleep_in_darkness.maxBlockLightLevel": "Luce dei blocchi massima",
+  "config.sleep_in_darkness.maxBlockLightLevel.tooltip": "La luce dei blocchi più intensa (torce, lanterne, lava...) in cui può trovarsi un letto. 15 disattiva questo limite.",
+  "config.sleep_in_darkness.maxSkyLightLevel": "Luce del cielo massima",
+  "config.sleep_in_darkness.maxSkyLightLevel.tooltip": "La luce del cielo più intensa (sole e luna) in cui può trovarsi un letto. 15 disattiva questo limite.",
+  "config.sleep_in_darkness.heldLightKeepsYouAwake": "Una luce in mano ti tiene sveglio",
+  "config.sleep_in_darkness.heldLightKeepsYouAwake.tooltip": "Se una luce che tieni in mano, come una torcia o una lanterna, conta per il livello di luce del tuo letto, come fa una mod di luci dinamiche con l'ambiente circostante."
+}

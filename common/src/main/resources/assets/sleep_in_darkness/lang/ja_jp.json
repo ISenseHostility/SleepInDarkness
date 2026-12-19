@@ -1,0 +1,21 @@
+{
+  "notification.sleep_in_darkness.too_bright": "ここは明るすぎて眠れません",
+  "notification.sleep_in_darkness.holding_light": "明かりをしまうと眠れます",
+  "tooltip.sleep_in_darkness.dark_enough": "眠れる暗さです (%s/%s)",
+  "tooltip.sleep_in_darkness.too_bright": "明るすぎます (%s/%s)",
+  "tooltip.sleep_in_darkness.too_much_block_light": "ブロック光が強すぎます (%s/%s)",
+  "tooltip.sleep_in_darkness.too_much_sky_light": "空の光が強すぎます (%s/%s)",
+  "tooltip.sleep_in_darkness.holding_light": "手に持った明かりが明るすぎます (%s/%s)",
+  "tooltip.sleep_in_darkness.any_light": "ここでは明るさは関係ありません",
+  "advancements.sleep_in_darkness.lights_out.title": "消灯",
+  "advancements.sleep_in_darkness.lights_out.description": "真っ暗闇の中で眠る",
+  "config.sleep_in_darkness": "一般",
+  "config.sleep_in_darkness.maxLightLevel": "最大明るさレベル",
+  "config.sleep_in_darkness.maxLightLevel.tooltip": "ベッドで眠るために許される最大の明るさレベルです。ブロック光と空の光のうち明るい方で数えます。0 は完全な暗闇が必要で、15 でこの制限が無効になります。",
+  "config.sleep_in_darkness.maxBlockLightLevel": "最大ブロック光レベル",
+  "config.sleep_in_darkness.maxBlockLightLevel.tooltip": "ベッドに許される最大のブロック光(松明、ランタン、溶岩など)です。15 でこの制限が無効になります。",
+  "config.sleep_in_darkness.maxSkyLightLevel": "最大空の光レベル",
+  "config.sleep_in_darkness.maxSkyLightLevel.tooltip": "ベッドに許される最大の空の光(日光と月光)です。15 でこの制限が無効になります。",
+  "config.sleep_in_darkness.heldLightKeepsYouAwake": "手に持った明かりで眠れなくなる",
+  "config.sleep_in_darkness.heldLightKeepsYouAwake.tooltip": "松明やランタンなど、手に持った明かりをベッドの明るさレベルに含めるかどうかです。動的ライトMODが周囲を照らすのと同じ考え方です。"
+}
