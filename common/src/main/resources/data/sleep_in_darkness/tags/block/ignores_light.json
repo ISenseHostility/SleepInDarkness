@@ -8,6 +8,10 @@
     {
       "id": "#sleep_tight:hammocks",
       "required": false
+    },
+    {
+      "id": "#vampirism:coffin",
+      "required": false
     }
   ]
 }
