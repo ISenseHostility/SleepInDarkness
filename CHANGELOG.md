@@ -2,6 +2,15 @@
 
 ---
 
+## 26.4.0.4
+
+- 🔍 Jade and WTHIT show on a bed whether it's dark enough to sleep in, like *Dark enough to sleep (4/7)* or *Too bright (11/7)*. The server sends its light limits to every player, so the tooltip uses the server's config.
+- 🔦 New option `heldLightKeepsYouAwake`, off by default: a torch, lantern or other light in either hand counts toward the light at your bed. Meant for packs with a dynamic lights mod, or players whose shaders light up a held torch.
+- 🌍 New `sleep_in_darkness:ignores_light` dimension type tag: beds in the dimensions it lists skip the light check. It's empty by default; data packs can add vanilla or modded dimensions.
+- 🌐 Translations for German, Spanish, French, Italian, Japanese, Korean, Dutch, Polish, Brazilian Portuguese, Russian, Turkish, Ukrainian and Chinese (Simplified and Traditional). Native speakers haven't checked them yet, so corrections are welcome.
+- 💬 The messages and the advancement carry their English text as a fallback, so a player whose game doesn't have the mod's translations reads English instead of a translation key.
+- ⚙️ The config screen has names and descriptions for every option.
+
 ## 26.4.0.3
 
 - 🌗 Block light and sky light can have their own limits: `maxBlockLightLevel` and `maxSkyLightLevel` in the config. For example, allow moonlight but not torches, or the other way round. Both default to 15, which turns them off, so nothing changes unless you set them.
