@@ -12,7 +12,7 @@ The mod is designed with maximum compatibility in mind, using Balm for seamless 
   Players can only sleep when their current light level is below a configurable threshold. Torches, lanterns, and other light sources must be avoided to find suitable sleeping spots.
 
 - 🔧 **Configurable Settings**  
-  Set the light level threshold in `config/sleep_in_darkness-common.toml` (`maxLightLevel`, 0 to 15). Block light and sky light can also get their own limits (`maxBlockLightLevel` and `maxSkyLightLevel`), for example to allow moonlight but not torches. In multiplayer, the server sends its config to every player.
+  Set the light level threshold in `config/sleep_in_darkness-common.toml` (`maxLightLevel`, 0 to 15). Block light and sky light can also get their own limits (`maxBlockLightLevel` and `maxSkyLightLevel`), for example to allow moonlight but not torches. In multiplayer, the server sends its config to every player who has the mod.
 
 - 🔍 **Bed Tooltip in Jade and WTHIT**  
   Look at a bed to see whether it's dark enough to sleep in, like *Dark enough to sleep (4/7)* or *Too bright (11/7)*: the light at the bed, then the limit.
@@ -25,6 +25,9 @@ The mod is designed with maximum compatibility in mind, using Balm for seamless 
 
 - 🏆 **Lights Out Advancement**  
   Fall asleep in complete darkness, at light level 0, to earn it.
+
+- 🖥️ **Server-Side**  
+  Only the server needs it. Players can join without the mod and get its messages and the Lights Out advancement in English; players who install it as well get the bed tooltip and the messages in their own language.
 
 ## 🗓️ Supported Versions
 
