@@ -23,6 +23,7 @@
 <li><strong>🔦 Held lights (optional):</strong> turn on <code>heldLightKeepsYouAwake</code> and a torch or lantern in your hand keeps you awake too, just like with a dynamic lights mod.</li>
 <li><strong>🌍 Per-dimension rules:</strong> a dimension type tag turns the light check off in the dimensions you choose, modded ones included.</li>
 <li><strong>🏆 Lights Out:</strong> fall asleep in complete darkness, at light level 0, to earn a new advancement.</li>
+<li><strong>🖥️ Server-side:</strong> only the server needs it. Players can join without it and get its messages in English.</li>
 <li><strong>🌐 Translated:</strong> English, German, Spanish, French, Italian, Japanese, Korean, Dutch, Polish, Brazilian Portuguese, Russian, Turkish, Ukrainian and Chinese.</li>
 <li><strong>🛏️ Plays fair with vanilla:</strong> the usual rules still apply (it has to be night, no monsters nearby); this adds one more.</li>
 <li><strong>🪶 Lightweight:</strong> no new blocks, items or world generation, so it's safe to add to an existing world.</li>
@@ -50,7 +51,7 @@
 <li>Install <a href="https://fabricmc.net/use/">Fabric</a>, <a href="https://files.minecraftforge.net/">Forge</a> or <a href="https://neoforged.net/">NeoForge</a> for your Minecraft version.</li>
 <li>Download <a href="https://www.curseforge.com/minecraft/mc-mods/balm"><strong>Balm</strong></a> (required on every loader) and, on Fabric, <a href="https://www.curseforge.com/minecraft/mc-mods/fabric-api"><strong>Fabric API</strong></a>.</li>
 <li>Put Sleep in Darkness and its dependencies in your <code>mods</code> folder.</li>
-<li>Playing multiplayer? Install it on the server and on every client.</li>
+<li>Playing multiplayer? Only the server needs it. Players can join without it, or install it too for the bed tooltip and messages in their own language.</li>
 </ol>
 
 <p style="text-align: center;"><img src="https://raw.githubusercontent.com/ISenseHostility/SleepInDarkness/latest/branding/headers/supported-versions.png" alt="Supported versions" width="800" /></p>
@@ -99,7 +100,7 @@ heldLightKeepsYouAwake = false</code></pre>
 
 <p>A bed has to stay within all three limits. A value outside 0 to 15 counts as the nearest end, so <code>-1</code> works like <code>0</code> and <code>20</code> like <code>15</code>.</p>
 
-<p>On a server, the server's config applies, and the server sends it to every player so their bed tooltip shows the same limits.</p>
+<p>On a server, the server's config applies, and the server sends it to every player who has the mod so their bed tooltip shows the same limits.</p>
 
 <p><strong>Examples</strong></p>
 <ul>
@@ -141,7 +142,7 @@ heldLightKeepsYouAwake = false</code></pre>
 
 <p><strong>Can I add it to an existing world?</strong><br />Yes. It doesn't add any blocks, items or world generation.</p>
 
-<p><strong>Does it need to be on the server?</strong><br />Yes. In multiplayer, install it on the server and on every client.</p>
+<p><strong>Does it need to be on the server?</strong><br />Yes, the server does the light check. Players don't need it: without it they can still join, and they get the messages and the Lights Out advancement in English. With it, they also get the Jade and WTHIT bed tooltip and the messages in their own language.</p>
 
 <p><strong>My language is missing or a translation is off. Can I help?</strong><br />Please do. Native speakers haven't checked the translations yet. The texts are in <code>common/src/main/resources/assets/sleep_in_darkness/lang</code> on <a href="https://github.com/ISenseHostility/SleepInDarkness">GitHub</a>; open an issue or a pull request with your changes.</p>
 
