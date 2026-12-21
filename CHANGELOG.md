@@ -2,6 +2,11 @@
 
 ---
 
+## 26.4.1.2
+
+- 🖥️ Only the server needs the mod. Players without it can join a server that has it: the server does the light check, and they get the messages and the Lights Out advancement in English. Players who install it as well get the Jade and WTHIT bed tooltip and the messages in their own language. Tested with an unmodded game joining Fabric, Forge and NeoForge servers.
+- 🏷️ On Forge, the server list no longer marks a server as incompatible because a player doesn't have Sleep in Darkness.
+
 ## 26.4.1.1
 
 - ⬆️ Updated to Minecraft 26.4.1.

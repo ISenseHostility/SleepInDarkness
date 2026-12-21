@@ -38,6 +38,7 @@ It's a light touch on survival that changes how you build. Your well-lit base su
 - **🔦 Held lights (optional):** turn on `heldLightKeepsYouAwake` and a torch or lantern in your hand keeps you awake too, just like with a dynamic lights mod.
 - **🌍 Per-dimension rules:** a dimension type tag turns the light check off in the dimensions you choose, modded ones included.
 - **🏆 Lights Out:** fall asleep in complete darkness, at light level 0, to earn a new advancement.
+- **🖥️ Server-side:** only the server needs it. Players can join without it and get its messages in English.
 - **🌐 Translated:** English, German, Spanish, French, Italian, Japanese, Korean, Dutch, Polish, Brazilian Portuguese, Russian, Turkish, Ukrainian and Chinese, with English fallback text for players who don't have the translations.
 - **🛏️ Plays fair with vanilla:** the usual rules still apply (it has to be night, no monsters nearby); this adds one more.
 - **🪶 Lightweight:** no new blocks, items or world generation, so it's safe to add to an existing world.
@@ -48,7 +49,7 @@ It's a light touch on survival that changes how you build. Your well-lit base su
 
 When a player tries to sleep, the mod reads the light level at the bed: the brighter of the block light (torches, lamps, lava…) and the sky light at that spot. If it's above `maxLightLevel`, the attempt is cancelled with a message. Block light and sky light can also get limits of their own (`maxBlockLightLevel` and `maxSkyLightLevel`), so a server can, for example, allow moonlight but not torches.
 
-With Jade or WTHIT installed, looking at a bed shows the same check: *Dark enough to sleep (4/7)* or *Too bright (11/7)*, with the light at the bed first and the limit second. The server sends its config to every player, so the tooltip uses the server's limits.
+With Jade or WTHIT installed, looking at a bed shows the same check: *Dark enough to sleep (4/7)* or *Too bright (11/7)*, with the light at the bed first and the limit second. The server sends its config to every player who has the mod, so the tooltip uses the server's limits.
 
 <img src="branding/light-levels.png" alt="Light levels 0 to 7 let you sleep, 8 to 15 are too bright" width="100%">
 
@@ -66,7 +67,7 @@ Download the mod from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/
 | [Forge](https://files.minecraftforge.net/) | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) |
 | [NeoForge](https://neoforged.net/) | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) |
 
-For multiplayer, install it on the server and on every client.
+For multiplayer, only the server needs it. Players without the mod can still join: the server does the light check, and they get its messages and the Lights Out advancement in English. Players who install it as well get the Jade and WTHIT bed tooltip and the messages in their own language.
 
 <a name="supported-versions"></a>
 <img src="branding/headers/supported-versions.png" alt="Supported versions" width="100%">
