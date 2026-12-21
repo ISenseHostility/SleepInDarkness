@@ -22,6 +22,7 @@
 - **🔦 Held lights (optional):** turn on `heldLightKeepsYouAwake` and a torch or lantern in your hand keeps you awake too, just like with a dynamic lights mod.
 - **🌍 Per-dimension rules:** a dimension type tag turns the light check off in the dimensions you choose, modded ones included.
 - **🏆 Lights Out:** fall asleep in complete darkness, at light level 0, to earn a new advancement.
+- **🖥️ Server-side:** only the server needs it. Players can join without it and get its messages in English.
 - **🌐 Translated:** English, German, Spanish, French, Italian, Japanese, Korean, Dutch, Polish, Brazilian Portuguese, Russian, Turkish, Ukrainian and Chinese.
 - **🛏️ Plays fair with vanilla:** the usual rules still apply (it has to be night, no monsters nearby); this adds one more.
 - **🪶 Lightweight:** no new blocks, items or world generation, so it's safe to add to an existing world.
@@ -46,7 +47,7 @@ With Jade or WTHIT installed, looking at a bed shows the same check: *Dark enoug
 1. Install [Fabric](https://fabricmc.net/use/), [Forge](https://files.minecraftforge.net/) or [NeoForge](https://neoforged.net/) for your Minecraft version.
 2. Download [**Balm**](https://modrinth.com/mod/balm) (required on every loader) and, on Fabric, [**Fabric API**](https://modrinth.com/mod/fabric-api).
 3. Put Sleep in Darkness and its dependencies in your `mods` folder.
-4. Playing multiplayer? Install it on the server and on every client.
+4. Playing multiplayer? Only the server needs it. Players can join without it, or install it too for the bed tooltip and messages in their own language.
 
 ![Supported versions](https://raw.githubusercontent.com/ISenseHostility/SleepInDarkness/latest/branding/headers/supported-versions.png)
 
@@ -86,7 +87,7 @@ heldLightKeepsYouAwake = false
 
 A bed has to stay within all three limits. A value outside 0 to 15 counts as the nearest end, so `-1` works like `0` and `20` like `15`.
 
-On a server, the server's config applies, and the server sends it to every player so their bed tooltip shows the same limits.
+On a server, the server's config applies, and the server sends it to every player who has the mod so their bed tooltip shows the same limits.
 
 **Examples**
 
@@ -133,7 +134,7 @@ Fall asleep in a bed at light level 0. Moonlight alone is about 4 under the open
 Yes. It doesn't add any blocks, items or world generation.
 
 **Does it need to be on the server?**<br>
-Yes. In multiplayer, install it on the server and on every client.
+Yes, the server does the light check. Players don't need it: without it they can still join, and they get the messages and the Lights Out advancement in English. With it, they also get the Jade and WTHIT bed tooltip and the messages in their own language.
 
 **My language is missing or a translation is off. Can I help?**<br>
 Please do. Native speakers haven't checked the translations yet. The texts are in `common/src/main/resources/assets/sleep_in_darkness/lang` on [GitHub](https://github.com/ISenseHostility/SleepInDarkness); open an issue or a pull request with your changes.
