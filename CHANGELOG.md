@@ -2,6 +2,10 @@
 
 ---
 
+## 26.4.1.1
+
+- ⬆️ Updated to Minecraft 26.4.1.
+
 ## 26.4.0.4
 
 - 🔍 Jade and WTHIT show on a bed whether it's dark enough to sleep in, like *Dark enough to sleep (4/7)* or *Too bright (11/7)*. The server sends its light limits to every player, so the tooltip uses the server's config.

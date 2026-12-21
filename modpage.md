@@ -50,10 +50,11 @@ With Jade or WTHIT installed, looking at a bed shows the same check: *Dark enoug
 
 ![Supported versions](https://raw.githubusercontent.com/ISenseHostility/SleepInDarkness/latest/branding/headers/supported-versions.png)
 
-These Minecraft versions get long-term support (**LTS**): new features and bug fixes come out for all of them.
+The newest Minecraft version and the long-term support (**LTS**) versions all get new features and bug fixes.
 
 | Minecraft | Fabric | Forge | NeoForge | Support |
 | --- | :---: | :---: | :---: | --- |
+| 26.4.1 | ✅ | ✅ | ✅ | Latest |
 | 26.4 | ✅ | ✅ | ✅ | LTS |
 | 26.1.2 | ✅ | ✅ | ✅ | LTS |
 | 1.21.1 | ✅ | ✅ | ✅ | LTS |

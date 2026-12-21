@@ -71,10 +71,11 @@ For multiplayer, install it on the server and on every client.
 <a name="supported-versions"></a>
 <img src="branding/headers/supported-versions.png" alt="Supported versions" width="100%">
 
-These Minecraft versions get long-term support (**LTS**): new features and bug fixes come out for all of them.
+The newest Minecraft version and the long-term support (**LTS**) versions all get new features and bug fixes.
 
 | Minecraft | Branch | Fabric | Forge | NeoForge | Support |
 | --- | --- | :---: | :---: | :---: | --- |
+| 26.4.1 | [`latest`](https://github.com/ISenseHostility/SleepInDarkness/tree/latest) | ✅ | ✅ | ✅ | Latest |
 | 26.4 | [`26.4`](https://github.com/ISenseHostility/SleepInDarkness/tree/26.4) | ✅ | ✅ | ✅ | LTS |
 | 26.1.2 | [`26.1.2`](https://github.com/ISenseHostility/SleepInDarkness/tree/26.1.2) | ✅ | ✅ | ✅ | LTS |
 | 1.21.1 | [`1.21.1`](https://github.com/ISenseHostility/SleepInDarkness/tree/1.21.1) | ✅ | ✅ | ✅ | LTS |
@@ -155,7 +156,7 @@ cd SleepInDarkness
 
 The jars end up in `fabric/build/libs`, `forge/build/libs` and `neoforge/build/libs`.
 
-**Branches:** every Minecraft version has its own branch (`1.20.1` … `26.4`). The default branch, `latest`, follows the newest one. The LTS branches are listed under [Supported versions](#supported-versions).
+**Branches:** older Minecraft versions each have their own branch (`1.20.1` … `26.4`). The default branch, `latest`, builds the newest one, 26.4.1. The LTS branches are listed under [Supported versions](#supported-versions).
 
 **Tests:** the light rules are covered by GameTests, Minecraft's built-in automated tests. Run them on a game test server for one loader:
 
