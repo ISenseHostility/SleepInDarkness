@@ -17,12 +17,14 @@
 <ul>
 <li><strong>🌑 Darkness-based sleeping:</strong> the light level at your bed has to be at or below a limit (7 by default), otherwise you stay awake.</li>
 <li><strong>🔦 Every light counts:</strong> torches, lanterns, glowstone, lava and modded light sources all count, because the mod reads the game's real light level.</li>
-<li><strong>💬 Clear feedback:</strong> a red <em>"It's too bright to fall asleep here"</em> message tells you exactly why you can't sleep.</li>
+<li><strong>💬 Clear feedback:</strong> a red <em>"It's too bright to fall asleep here"</em> message tells you exactly why you can't sleep. Turn on <code>showLightLevelInMessage</code> to see the light level in it too.</li>
 <li><strong>⚙️ Your rules:</strong> one light limit for everything, plus optional separate limits for block light and sky light, each from 0 (pitch black) to 15 (sleep anywhere).</li>
-<li><strong>🔍 Bed tooltip:</strong> with Jade or WTHIT, look at a bed to see whether it's dark enough to sleep in, like <em>Dark enough to sleep (4/7)</em>.</li>
+<li><strong>🔍 Bed tooltip:</strong> with Jade or WTHIT, look at a bed to see whether it's dark enough to sleep in, like <em>Dark enough to sleep (4/7)</em>. By day it tells you whether the bed will be dark enough at night.</li>
 <li><strong>🔦 Held lights (optional):</strong> turn on <code>heldLightKeepsYouAwake</code> and a torch or lantern in your hand keeps you awake too, just like with a dynamic lights mod.</li>
+<li><strong>💡 Light wakes you up (optional):</strong> turn on <code>lightWakesYouUp</code> and a torch or lamp that lights up your bed while you sleep wakes you.</li>
+<li><strong>🎃 Sleep masks:</strong> wear a carved pumpkin and you can sleep in any light. Data packs can turn other items into sleep masks.</li>
 <li><strong>🌍 Per-dimension rules:</strong> a dimension type tag turns the light check off in the dimensions you choose, modded ones included.</li>
-<li><strong>🏆 Lights Out:</strong> fall asleep in complete darkness, at light level 0, to earn a new advancement.</li>
+<li><strong>🏆 Two advancements:</strong> fall asleep in complete darkness, at light level 0, for <em>Lights Out</em>, and in bright light with a sleep mask on for <em>Beauty Sleep</em>.</li>
 <li><strong>🖥️ Server-side:</strong> only the server needs it. Players can join without it and get its messages in English.</li>
 <li><strong>🌐 Translated:</strong> English, German, Spanish, French, Italian, Japanese, Korean, Dutch, Polish, Brazilian Portuguese, Russian, Turkish, Ukrainian and Chinese.</li>
 <li><strong>🛏️ Plays fair with vanilla:</strong> the usual rules still apply (it has to be night, no monsters nearby); this adds one more.</li>
@@ -34,7 +36,9 @@
 
 <p>When you try to sleep, the mod looks up the light level at your bed: the brighter of the block light (torches, lamps, lava…) and the sky light at that spot. If it's above the configured limit, you won't fall asleep. Block light and sky light can also get limits of their own, so you can, for example, allow moonlight but not torches.</p>
 
-<p>With Jade or WTHIT installed, looking at a bed shows the same check: <em>Dark enough to sleep (4/7)</em> or <em>Too bright (11/7)</em>, with the light at the bed first and the limit second.</p>
+<p>With Jade or WTHIT installed, looking at a bed shows the same check: <em>Dark enough to sleep (4/7)</em> or <em>Too bright (11/7)</em>, with the light at the bed first and the limit second. By day, sunlight would make every bed with a window too bright, so the tooltip shows the light it will have at night instead: <em>Dark enough at night (4/7)</em>.</p>
+
+<p>The check only decides whether you fall asleep. Trying to sleep in a bright bed still makes it your respawn point.</p>
 
 <p style="text-align: center;"><img src="https://raw.githubusercontent.com/ISenseHostility/SleepInDarkness/latest/branding/light-levels.png" alt="Light levels 0 to 7 let you sleep, 8 to 15 are too bright" width="800" /></p>
 
@@ -84,7 +88,11 @@ maxBlockLightLevel = 15
 # The brightest sky light (sunlight and moonlight) a bed may be in, from 0 to 15. It applies on top of maxLightLevel. 15 turns this limit off.
 maxSkyLightLevel = 15
 # Whether a light you hold in either hand, like a torch or a lantern, counts toward the light level at your bed, the way a dynamic lights mod lights up your surroundings.
-heldLightKeepsYouAwake = false</code></pre>
+heldLightKeepsYouAwake = false
+# Whether light wakes you up: if block light (torches, lanterns, lava...) brightens your bed past the limits while you sleep, you wake up. Sunlight and moonlight don't wake you.
+lightWakesYouUp = false
+# Whether the message that says it's too bright also shows the light level at your bed and the limit, like "It's too bright to fall asleep here (11/7)".
+showLightLevelInMessage = false</code></pre>
 
 <table>
 <thead>
@@ -95,6 +103,8 @@ heldLightKeepsYouAwake = false</code></pre>
 <tr><td><code>maxBlockLightLevel</code></td><td>15</td><td>0 to 15</td><td>The brightest block light (torches, lanterns, lava, glowing blocks from other mods) a bed may be in. <code>15</code> turns this limit off.</td></tr>
 <tr><td><code>maxSkyLightLevel</code></td><td>15</td><td>0 to 15</td><td>The brightest sky light a bed may be in. It's dimmed for the time of day and the weather, so under the open sky at night it's about 4. <code>15</code> turns this limit off.</td></tr>
 <tr><td><code>heldLightKeepsYouAwake</code></td><td>false</td><td>true or false</td><td>Whether a light in either hand counts toward the light at your bed, as block light as bright as the held block would give off (14 for a torch, 15 for a lantern). Turn it on in packs with a dynamic lights mod, or if your shaders light up a held torch.</td></tr>
+<tr><td><code>lightWakesYouUp</code></td><td>false</td><td>true or false</td><td>Whether you wake up when block light brightens your bed past the limits while you sleep, for example because someone places a torch or switches on a lamp. Sunlight and moonlight don't wake you, and neither does any light while you wear a sleep mask.</td></tr>
+<tr><td><code>showLightLevelInMessage</code></td><td>false</td><td>true or false</td><td>Whether the message that says it's too bright also shows the light level at your bed and the limit, like <em>It's too bright to fall asleep here (11/7)</em>.</td></tr>
 </tbody>
 </table>
 
@@ -140,9 +150,13 @@ heldLightKeepsYouAwake = false</code></pre>
 
 <p><strong>How do I get the Lights Out advancement?</strong><br />Fall asleep in a bed at light level 0. Moonlight alone is about 4 under the open sky, so you'll need a roof over your head and no lights nearby.</p>
 
+<p><strong>What counts as a sleep mask?</strong><br />A carved pumpkin, worn on your head. A data pack can add other items to the <code>sleep_in_darkness:sleep_masks</code> item tag, or take the pumpkin out.</p>
+
+<p><strong>Can I still set my respawn point at a bright bed?</strong><br />Yes. Trying to sleep in it sets your respawn point, like in vanilla. You just don't fall asleep.</p>
+
 <p><strong>Can I add it to an existing world?</strong><br />Yes. It doesn't add any blocks, items or world generation.</p>
 
-<p><strong>Does it need to be on the server?</strong><br />Yes, the server does the light check. Players don't need it: without it they can still join, and they get the messages and the Lights Out advancement in English. With it, they also get the Jade and WTHIT bed tooltip and the messages in their own language.</p>
+<p><strong>Does it need to be on the server?</strong><br />Yes, the server does the light check. Players don't need it: without it they can still join, and they get the messages and the advancements in English. With it, they also get the Jade and WTHIT bed tooltip and the messages in their own language.</p>
 
 <p><strong>My language is missing or a translation is off. Can I help?</strong><br />Please do. Native speakers haven't checked the translations yet. The texts are in <code>common/src/main/resources/assets/sleep_in_darkness/lang</code> on <a href="https://github.com/ISenseHostility/SleepInDarkness">GitHub</a>; open an issue or a pull request with your changes.</p>
 
