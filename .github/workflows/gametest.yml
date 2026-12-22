@@ -2,10 +2,13 @@ name: gametest
 on:
   push:
     branches:
+      - latest
       - '[0-9]+.[0-9]+.[0-9]+'
       - '[0-9]+.[0-9]+'
   pull_request:
   workflow_dispatch:
+  # publish-release runs these tests before it publishes anything.
+  workflow_call:
 
 jobs:
   prepare-matrix:
