@@ -19,7 +19,11 @@ on:
         default: true
 
 jobs:
+  # Nothing is tagged or published unless the GameTests pass.
+  gametest:
+    uses: ./.github/workflows/gametest.yml
   create-release:
+    needs: gametest
     runs-on: ubuntu-latest
     outputs:
       ref: v${{ steps.bump-version.outputs.version }}
