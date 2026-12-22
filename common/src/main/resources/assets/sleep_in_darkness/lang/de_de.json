@@ -1,14 +1,19 @@
 {
   "notification.sleep_in_darkness.too_bright": "Es ist zu hell, um hier einzuschlafen",
   "notification.sleep_in_darkness.holding_light": "Leg dein Licht weg, um einzuschlafen",
+  "notification.sleep_in_darkness.woken_up": "Das Licht hat dich geweckt",
   "tooltip.sleep_in_darkness.dark_enough": "Dunkel genug zum Schlafen (%s/%s)",
+  "tooltip.sleep_in_darkness.dark_enough_at_night": "Nachts dunkel genug (%s/%s)",
   "tooltip.sleep_in_darkness.too_bright": "Zu hell (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_block_light": "Zu viel Blocklicht (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_sky_light": "Zu viel Himmelslicht (%s/%s)",
   "tooltip.sleep_in_darkness.holding_light": "Zu hell mit einem Licht in der Hand (%s/%s)",
+  "tooltip.sleep_in_darkness.sleep_mask": "Deine Schlafmaske hält das Licht ab",
   "tooltip.sleep_in_darkness.any_light": "Licht spielt hier keine Rolle",
   "advancements.sleep_in_darkness.lights_out.title": "Licht aus",
   "advancements.sleep_in_darkness.lights_out.description": "Schlafe in völliger Dunkelheit ein",
+  "advancements.sleep_in_darkness.beauty_sleep.title": "Schönheitsschlaf",
+  "advancements.sleep_in_darkness.beauty_sleep.description": "Schlafe bei hellem Licht mit einer Schlafmaske ein",
   "sleep_in_darkness.configuration": "Allgemein",
   "sleep_in_darkness.configuration.maxLightLevel": "Maximale Lichtstufe",
   "sleep_in_darkness.configuration.maxLightLevel.tooltip": "Die höchste Lichtstufe, bei der du in einem Bett einschlafen kannst. Es zählt Block- oder Himmelslicht, je nachdem, was heller ist. 0 verlangt völlige Dunkelheit, 15 schaltet diese Grenze aus.",
@@ -17,5 +22,9 @@
   "sleep_in_darkness.configuration.maxSkyLightLevel": "Maximales Himmelslicht",
   "sleep_in_darkness.configuration.maxSkyLightLevel.tooltip": "Das hellste Himmelslicht (Sonnen- und Mondlicht), in dem ein Bett stehen darf. 15 schaltet diese Grenze aus.",
   "sleep_in_darkness.configuration.heldLightKeepsYouAwake": "Licht in der Hand hält wach",
-  "sleep_in_darkness.configuration.heldLightKeepsYouAwake.tooltip": "Ob ein Licht in deiner Hand, etwa eine Fackel oder Laterne, zur Lichtstufe an deinem Bett zählt, so wie ein Mod für dynamisches Licht deine Umgebung erhellt."
+  "sleep_in_darkness.configuration.heldLightKeepsYouAwake.tooltip": "Ob ein Licht in deiner Hand, etwa eine Fackel oder Laterne, zur Lichtstufe an deinem Bett zählt, so wie ein Mod für dynamisches Licht deine Umgebung erhellt.",
+  "sleep_in_darkness.configuration.lightWakesYouUp": "Licht weckt dich auf",
+  "sleep_in_darkness.configuration.lightWakesYouUp.tooltip": "Ob du aufwachst, wenn Blocklicht (Fackeln, Laternen, Lava ...) dein Bett im Schlaf über die Grenzwerte hinaus erhellt. Sonnen- und Mondlicht wecken dich nicht.",
+  "sleep_in_darkness.configuration.showLightLevelInMessage": "Lichtstufe in der Meldung anzeigen",
+  "sleep_in_darkness.configuration.showLightLevelInMessage.tooltip": "Ob die Meldung, dass es zu hell ist, auch die Lichtstufe an deinem Bett und den Grenzwert zeigt, etwa (11/7)."
 }

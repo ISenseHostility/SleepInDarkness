@@ -1,0 +1,46 @@
+{
+  "parent": "minecraft:adventure/sleep_in_bed",
+  "criteria": {
+    "slept_with_a_sleep_mask": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "#sleep_in_darkness:sleep_masks"
+              }
+            },
+            "minecraft:location": {
+              "light": {
+                "light": {
+                  "min": 8
+                }
+              }
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:slept_in_bed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.sleep_in_darkness.beauty_sleep.description",
+      "fallback": "Fall asleep in bright light with a sleep mask on"
+    },
+    "icon": {
+      "id": "minecraft:carved_pumpkin"
+    },
+    "title": {
+      "translate": "advancements.sleep_in_darkness.beauty_sleep.title",
+      "fallback": "Beauty Sleep"
+    }
+  },
+  "requirements": [
+    [
+      "slept_with_a_sleep_mask"
+    ]
+  ]
+}

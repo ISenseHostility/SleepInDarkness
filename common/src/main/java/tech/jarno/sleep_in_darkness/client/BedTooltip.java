@@ -15,7 +15,8 @@ import tech.jarno.sleep_in_darkness.light.LightCheck;
 
 /**
  * Adds a line to the Jade and WTHIT tooltips of beds, saying whether the bed is dark enough to sleep in, like
- * "Dark enough to sleep (4/7)". Balm passes it on to whichever of the two is installed.
+ * "Dark enough to sleep (4/7)", or by day whether it will be tonight. Balm passes it on to whichever of the two is
+ * installed.
  */
 public final class BedTooltip {
 
@@ -26,7 +27,7 @@ public final class BedTooltip {
     private static void append(BlockInfoContext context, HudInfoOutput output) {
         BlockState state = context.state();
         if (isBed(state)) {
-            output.text(SleepInDarknessTexts.tooltip(LightCheck.check(context.player(), headOf(context.pos(), state))));
+            output.text(SleepInDarknessTexts.tooltip(LightCheck.preview(context.player(), headOf(context.pos(), state))));
         }
     }
 

@@ -14,6 +14,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -37,6 +38,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -61,14 +63,20 @@ public final class SleepInDarknessGameTests {
     public static final List<TestCase> TESTS = List.of(
             new TestCase("sleeps_in_the_dark", SleepInDarknessGameTests::sleepsInTheDark, false),
             new TestCase("bright_bed_keeps_you_awake", SleepInDarknessGameTests::brightBedKeepsYouAwake, false),
+            new TestCase("bright_bed_sets_your_spawn", SleepInDarknessGameTests::brightBedSetsYourSpawn, false),
             new TestCase("light_limit_is_inclusive", SleepInDarknessGameTests::lightLimitIsInclusive, false),
             new TestCase("block_light_limit", SleepInDarknessGameTests::blockLightLimit, false),
             new TestCase("sky_light_limit", SleepInDarknessGameTests::skyLightLimit, true),
             new TestCase("out_of_range_limits_are_clamped", SleepInDarknessGameTests::outOfRangeLimitsAreClamped, false),
             new TestCase("other_mods_can_still_refuse", SleepInDarknessGameTests::otherModsCanStillRefuse, false),
             new TestCase("held_light_keeps_you_awake", SleepInDarknessGameTests::heldLightKeepsYouAwake, false),
+            new TestCase("sleep_mask_lets_you_sleep", SleepInDarknessGameTests::sleepMaskLetsYouSleep, false),
+            new TestCase("light_wakes_you_up", SleepInDarknessGameTests::lightWakesYouUp, false),
+            new TestCase("moonlight_does_not_wake_you", SleepInDarknessGameTests::moonlightDoesNotWakeYou, true),
             new TestCase("dimension_tag_skips_the_check", SleepInDarknessGameTests::dimensionTagSkipsTheCheck, false),
             new TestCase("bed_tooltip_shows_the_light", SleepInDarknessGameTests::bedTooltipShowsTheLight, false),
+            new TestCase("bed_tooltip_by_day_shows_the_night", SleepInDarknessGameTests::bedTooltipByDayShowsTheNight, true),
+            new TestCase("message_shows_the_light_if_asked", SleepInDarknessGameTests::messageShowsTheLightIfAsked, false),
             new TestCase("texts_match_the_translations", SleepInDarknessGameTests::textsMatchTheTranslations, false),
             new TestCase("config_is_synced_to_players", SleepInDarknessGameTests::configIsSyncedToPlayers, false));
 
@@ -77,6 +85,13 @@ public final class SleepInDarknessGameTests {
             "pl_pl", "pt_br", "ru_ru", "tr_tr", "uk_ua", "zh_cn", "zh_tw");
 
     private static final long MIDNIGHT = 18000;
+
+    /**
+     * How long the test for lightWakesYouUp gives the light to wake a sleeper. The server doesn't tick mock players, so
+     * the test does, but it has to be over several real ticks: some versions of Balm on Fabric run the players' tick
+     * event with the level's tick instead.
+     */
+    private static final int SLEEP_TICKS = 3;
 
     // The room has stone walls from 0 to 4 on x and z, a floor at y 0 and a ceiling at y 3. The bed's head is next to a
     // spot for a light block, and the player stands in the opposite corner, within reach of the bed.
@@ -119,7 +134,7 @@ public final class SleepInDarknessGameTests {
         }
     }
 
-    private record Attempt(boolean slept, boolean gotLightsOut, Verdict verdict) {
+    private record Attempt(boolean slept, boolean gotLightsOut, boolean gotBeautySleep, boolean setSpawn, Verdict verdict) {
     }
 
     /** A bed in a pitch-black room lets you sleep, and falling asleep there earns Lights Out. */
@@ -148,6 +163,19 @@ public final class SleepInDarknessGameTests {
                 .thenWaitUntil(() -> roomIsReady(helper, Room.DARK, 0))
                 .thenExecute(() -> check(helper, trySleep(helper, Rules.DEFAULT).slept(),
                         "should fall asleep once the light is gone"))
+                .thenSucceed();
+    }
+
+    /** Trying to sleep in a bright bed still makes it your respawn point, like any other bed. */
+    public static void brightBedSetsYourSpawn(GameTestHelper helper) {
+        helper.setTime(MIDNIGHT);
+        helper.startSequence()
+                .thenWaitUntil(() -> roomIsReady(helper, Room.lit(15), 14))
+                .thenExecute(() -> {
+                    Attempt attempt = trySleep(helper, Rules.DEFAULT);
+                    check(helper, !attempt.slept(), "should stay awake at light level 14");
+                    check(helper, attempt.setSpawn(), "a bright bed should still become the respawn point");
+                })
                 .thenSucceed();
     }
 
@@ -189,15 +217,7 @@ public final class SleepInDarknessGameTests {
     public static void skyLightLimit(GameTestHelper helper) {
         helper.setTime(MIDNIGHT);
         helper.startSequence()
-                .thenWaitUntil(() -> {
-                    build(helper, new Room(false, 0));
-                    waitForNight(helper);
-                    check(helper, skyLight(helper) == 15, "waiting for the open sky to light the bed");
-                    // Light from outside the room, like the beacons older versions put on finished tests, is fine as
-                    // long as the moonlight is brighter.
-                    check(helper, light(helper) > blockLight(helper), "waiting for the moonlight to outshine block light "
-                            + blockLight(helper) + " at the bed");
-                })
+                .thenWaitUntil(() -> openRoomIsReady(helper))
                 .thenExecute(() -> {
                     // The light level at the bed is the brighter of block light and moonlight, so it's the moonlight.
                     int moonlight = light(helper);
@@ -267,6 +287,91 @@ public final class SleepInDarknessGameTests {
                 .thenSucceed();
     }
 
+    /** Someone wearing an item from the sleep_masks tag sleeps in any light, and earns Beauty Sleep for it. */
+    public static void sleepMaskLetsYouSleep(GameTestHelper helper) {
+        helper.setTime(MIDNIGHT);
+        helper.startSequence()
+                .thenWaitUntil(() -> roomIsReady(helper, Room.lit(15), 14))
+                .thenExecute(() -> {
+                    Attempt mask = trySleep(helper, Rules.DEFAULT, wearing(Items.CARVED_PUMPKIN));
+                    check(helper, mask.slept(), "should fall asleep at light level 14 with a carved pumpkin on");
+                    check(helper, mask.verdict() == Verdict.WEARING_SLEEP_MASK,
+                            "the sleep mask should be what lets you sleep, not " + mask.verdict());
+                    check(helper, mask.gotBeautySleep(), "sleeping at light level 14 with a sleep mask should grant Beauty Sleep");
+
+                    check(helper, trySleep(helper, Rules.DEFAULT.withHeldLight(), wearing(Items.CARVED_PUMPKIN)
+                            .andThen(holding(Items.TORCH, Items.AIR))).slept(), "a sleep mask should also keep out a held light");
+                    check(helper, !trySleep(helper, Rules.DEFAULT, wearing(Items.IRON_HELMET)).slept(),
+                            "a helmet isn't a sleep mask, so it should be too bright");
+                    check(helper, !trySleep(helper, Rules.DEFAULT, holding(Items.CARVED_PUMPKIN, Items.AIR)).slept(),
+                            "a carved pumpkin in hand isn't on your head, so it should be too bright");
+                })
+                .thenWaitUntil(() -> roomIsReady(helper, Room.DARK, 0))
+                .thenExecute(() -> {
+                    Attempt mask = trySleep(helper, Rules.DEFAULT, wearing(Items.CARVED_PUMPKIN));
+                    check(helper, mask.slept(), "should fall asleep in the dark with a sleep mask on");
+                    check(helper, !mask.gotBeautySleep(), "Beauty Sleep should need bright light");
+                })
+                .thenSucceed();
+    }
+
+    /** With lightWakesYouUp on, a light that goes on next to the bed wakes the sleeper, unless they wear a sleep mask. */
+    public static void lightWakesYouUp(GameTestHelper helper) {
+        SleepInDarknessConfig config = SleepInDarkness.config();
+        AtomicReference<ServerPlayer> sleeper = new AtomicReference<>();
+        Runnable tick = () -> sleeper.get().doTick();
+        helper.setTime(MIDNIGHT);
+        helper.startSequence()
+                .thenWaitUntil(() -> roomIsReady(helper, Room.DARK, 0))
+                .thenExecute(() -> {
+                    sleeper.set(putToSleep(helper));
+                    config.lightWakesYouUp = true;
+                })
+                .thenExecuteFor(SLEEP_TICKS, tick)
+                .thenExecute(() -> {
+                    check(helper, sleeper.get().isSleeping(), "should stay asleep in the dark");
+                    config.lightWakesYouUp = false;
+                })
+                .thenWaitUntil(() -> roomIsReady(helper, Room.lit(15), 14))
+                .thenExecuteFor(SLEEP_TICKS, tick)
+                .thenExecute(() -> {
+                    check(helper, sleeper.get().isSleeping(), "light shouldn't wake you while lightWakesYouUp is off");
+                    sleeper.get().setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.CARVED_PUMPKIN));
+                    config.lightWakesYouUp = true;
+                })
+                .thenExecuteFor(SLEEP_TICKS, tick)
+                .thenExecute(() -> {
+                    check(helper, sleeper.get().isSleeping(), "light shouldn't wake you with a sleep mask on");
+                    sleeper.get().setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+                })
+                .thenExecuteFor(SLEEP_TICKS, tick)
+                .thenExecute(() -> {
+                    config.lightWakesYouUp = false;
+                    check(helper, !sleeper.get().isSleeping(), "light level 14 should wake you with lightWakesYouUp on");
+                    helper.getLevel().getServer().getPlayerList().remove(sleeper.get());
+                })
+                .thenSucceed();
+    }
+
+    /** Only block light wakes a sleeper: the sky getting too bright for the limits, like at sunrise, doesn't. */
+    public static void moonlightDoesNotWakeYou(GameTestHelper helper) {
+        helper.setTime(MIDNIGHT);
+        helper.startSequence()
+                .thenWaitUntil(() -> openRoomIsReady(helper))
+                .thenExecute(() -> {
+                    SleepInDarknessConfig config = new SleepInDarknessConfig();
+                    config.maxLightLevel = light(helper) - 1;
+                    BlockPos bed = helper.absolutePos(BED_HEAD);
+                    LightCheck.Result awake = LightCheck.check(helper.getLevel(), bed, LightCheck.Sleeper.EMPTY_HANDED, config,
+                            helper.getLevel().getSkyDarken());
+                    check(helper, awake.verdict() == Verdict.TOO_BRIGHT,
+                            "the moonlight should be too bright to fall asleep in, not " + awake.verdict());
+                    LightCheck.Result asleep = LightCheck.checkAsleep(helper.getLevel(), bed, false, config);
+                    check(helper, asleep.canSleep(), "the moonlight shouldn't wake a sleeper, but it's " + asleep.verdict());
+                })
+                .thenSucceed();
+    }
+
     /**
      * Dimension types in the sleep_in_darkness:ignores_light tag skip the check. The gametest data adds the Nether to
      * it, and leaves the Overworld out.
@@ -275,7 +380,7 @@ public final class SleepInDarknessGameTests {
         SleepInDarknessConfig config = SleepInDarkness.config();
         ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
         check(helper, nether != null, "the Nether isn't loaded");
-        Verdict inTheNether = LightCheck.check(nether, BlockPos.ZERO, 15, config).verdict();
+        Verdict inTheNether = LightCheck.check(nether, BlockPos.ZERO, new LightCheck.Sleeper(15, false), config, 0).verdict();
         check(helper, inTheNether == Verdict.DIMENSION_IGNORES_LIGHT,
                 "the light shouldn't matter in a tagged dimension, but it's " + inTheNether);
 
@@ -307,6 +412,42 @@ public final class SleepInDarknessGameTests {
                 .thenSucceed();
     }
 
+    /** By day, the tooltip of a bed that's only too bright because of the sun shows the light it will have at night. */
+    public static void bedTooltipByDayShowsTheNight(GameTestHelper helper) {
+        helper.setTime(MIDNIGHT);
+        helper.startSequence()
+                .thenWaitUntil(() -> openRoomIsReady(helper))
+                .thenExecute(() -> {
+                    int moonlight = light(helper);
+                    checkTooltipByDay(helper, 7, false, "Dark enough at night (" + moonlight + "/7)");
+                    checkTooltipByDay(helper, moonlight - 1, false, "Too bright (" + moonlight + "/" + (moonlight - 1) + ")");
+                    checkTooltipByDay(helper, moonlight - 1, true, "Your sleep mask keeps the light out");
+                })
+                .thenWaitUntil(() -> roomIsReady(helper, Room.lit(5), 4))
+                .thenExecute(() -> {
+                    // No daylight gets in here, so night or day makes no difference.
+                    checkTooltipByDay(helper, 7, false, "Dark enough to sleep (4/7)");
+                    checkTooltipByDay(helper, 3, false, "Too bright (4/3)");
+                })
+                .thenSucceed();
+    }
+
+    /** The messages leave out the light level unless showLightLevelInMessage is on. */
+    public static void messageShowsTheLightIfAsked(GameTestHelper helper) {
+        LightCheck.Result tooBright = new LightCheck.Result(Verdict.TOO_BRIGHT, 11, 7);
+        LightCheck.Result holdingLight = new LightCheck.Result(Verdict.HOLDING_LIGHT, 14, 7);
+        SleepInDarknessConfig config = new SleepInDarknessConfig();
+        checkText(helper, SleepInDarknessTexts.sleepProblem(tooBright, config), "It's too bright to fall asleep here");
+        checkText(helper, SleepInDarknessTexts.sleepProblem(holdingLight, config), "Put your light away to fall asleep");
+        checkText(helper, SleepInDarknessTexts.wokenUp(tooBright, config), "The light woke you up");
+
+        config.showLightLevelInMessage = true;
+        checkText(helper, SleepInDarknessTexts.sleepProblem(tooBright, config), "It's too bright to fall asleep here (11/7)");
+        checkText(helper, SleepInDarknessTexts.sleepProblem(holdingLight, config), "Put your light away to fall asleep (14/7)");
+        checkText(helper, SleepInDarknessTexts.wokenUp(tooBright, config), "The light woke you up (11/7)");
+        helper.succeed();
+    }
+
     /**
      * The English fallback of every text matches en_us.json, and every translation is valid JSON with only known keys
      * and the same placeholders as the English text.
@@ -319,11 +460,13 @@ public final class SleepInDarknessGameTests {
                     "the fallback for " + fallback.getKey() + " doesn't match en_us.json");
         }
 
-        JsonObject display = readJson(helper, "/data/sleep_in_darkness/advancement/lights_out.json").getAsJsonObject("display");
-        for (String part : List.of("title", "description")) {
-            JsonObject text = display.getAsJsonObject(part);
-            check(helper, english.get(text.get("translate").getAsString()).getAsString().equals(text.get("fallback").getAsString()),
-                    "the fallback for the Lights Out " + part + " doesn't match en_us.json");
+        for (String advancement : List.of("lights_out", "beauty_sleep")) {
+            JsonObject display = readJson(helper, "/data/sleep_in_darkness/advancement/" + advancement + ".json").getAsJsonObject("display");
+            for (String part : List.of("title", "description")) {
+                JsonObject text = display.getAsJsonObject(part);
+                check(helper, english.get(text.get("translate").getAsString()).getAsString().equals(text.get("fallback").getAsString()),
+                        "the fallback for the " + advancement + " " + part + " doesn't match en_us.json");
+            }
         }
 
         for (String language : LANGUAGES) {
@@ -358,6 +501,17 @@ public final class SleepInDarknessGameTests {
         check(helper, skyLight(helper) == 0, "waiting for the ceiling to keep the sky light out");
         check(helper, blockLight(helper) == expectedLight,
                 "waiting for light level " + expectedLight + " at the bed, it's " + blockLight(helper));
+    }
+
+    /** Like {@link #roomIsReady}, for a room without a ceiling or lamp, where the moonlight is what lights the bed. */
+    private static void openRoomIsReady(GameTestHelper helper) {
+        build(helper, new Room(false, 0));
+        waitForNight(helper);
+        check(helper, skyLight(helper) == 15, "waiting for the open sky to light the bed");
+        // Light from outside the room, like the beacons older versions put on finished tests, is fine as long as the
+        // moonlight is brighter.
+        check(helper, light(helper) > blockLight(helper), "waiting for the moonlight to outshine block light "
+                + blockLight(helper) + " at the bed");
     }
 
     private static void build(GameTestHelper helper, Room room) {
@@ -401,7 +555,8 @@ public final class SleepInDarknessGameTests {
             setup.accept(player);
             Verdict verdict = LightCheck.check(player, helper.absolutePos(BED_HEAD)).verdict();
             helper.useBlock(BED_HEAD, player);
-            return new Attempt(player.isSleeping(), hasLightsOut(helper, player), verdict);
+            return new Attempt(player.isSleeping(), hasAdvancement(helper, player, "lights_out"),
+                    hasAdvancement(helper, player, "beauty_sleep"), hasSpawnAtBed(helper, player), verdict);
         } finally {
             saved.applyTo(config);
             if (player.isSleeping()) {
@@ -418,27 +573,59 @@ public final class SleepInDarknessGameTests {
         };
     }
 
+    private static Consumer<ServerPlayer> wearing(Item helmet) {
+        return player -> player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(helmet));
+    }
+
+    /** Puts a fresh mock player to sleep in the bed, which has to be dark enough. The test has to remove them. */
+    @SuppressWarnings("removal")
+    private static ServerPlayer putToSleep(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        BlockPos spot = helper.absolutePos(PLAYER);
+        player.setPos(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
+        helper.useBlock(BED_HEAD, player);
+        check(helper, player.isSleeping(), "should fall asleep in the dark");
+        return player;
+    }
+
     /** Runs the light check on the bed with the given rules and a light of {@code heldLight} in hand. */
     private static LightCheck.Result lightCheck(GameTestHelper helper, Rules rules, int heldLight) {
         SleepInDarknessConfig config = SleepInDarkness.config();
         Rules saved = Rules.of(config);
         try {
             rules.applyTo(config);
-            return LightCheck.check(helper.getLevel(), helper.absolutePos(BED_HEAD), rules.heldLight() ? heldLight : 0, config);
+            return LightCheck.check(helper.getLevel(), helper.absolutePos(BED_HEAD),
+                    new LightCheck.Sleeper(rules.heldLight() ? heldLight : 0, false), config, helper.getLevel().getSkyDarken());
         } finally {
             saved.applyTo(config);
         }
     }
 
     private static void checkTooltip(GameTestHelper helper, Rules rules, int heldLight, String expected) {
-        String tooltip = SleepInDarknessTexts.tooltip(lightCheck(helper, rules, heldLight)).getString();
-        check(helper, tooltip.equals(expected), "the tooltip should say \"" + expected + "\", not \"" + tooltip + "\"");
+        checkText(helper, SleepInDarknessTexts.tooltip(lightCheck(helper, rules, heldLight)), expected);
     }
 
-    private static boolean hasLightsOut(GameTestHelper helper, ServerPlayer player) {
-        AdvancementHolder lightsOut = helper.getLevel().getServer().getAdvancements().get(SleepInDarkness.id("lights_out"));
-        check(helper, lightsOut != null, "the Lights Out advancement isn't loaded");
-        return player.getAdvancements().getOrStartProgress(lightsOut).isDone();
+    /** Checks the tooltip at noon, without changing the time, which every running test shares. */
+    private static void checkTooltipByDay(GameTestHelper helper, int maxLightLevel, boolean sleepMask, String expected) {
+        SleepInDarknessConfig config = new SleepInDarknessConfig();
+        config.maxLightLevel = maxLightLevel;
+        checkText(helper, SleepInDarknessTexts.tooltip(LightCheck.preview(helper.getLevel(), helper.absolutePos(BED_HEAD),
+                new LightCheck.Sleeper(0, sleepMask), config, true, 0)), expected);
+    }
+
+    private static void checkText(GameTestHelper helper, Component text, String expected) {
+        check(helper, text.getString().equals(expected), "it should say \"" + expected + "\", not \"" + text.getString() + "\"");
+    }
+
+    private static boolean hasAdvancement(GameTestHelper helper, ServerPlayer player, String name) {
+        AdvancementHolder advancement = helper.getLevel().getServer().getAdvancements().get(SleepInDarkness.id(name));
+        check(helper, advancement != null, "the " + name + " advancement isn't loaded");
+        return player.getAdvancements().getOrStartProgress(advancement).isDone();
+    }
+
+    private static boolean hasSpawnAtBed(GameTestHelper helper, ServerPlayer player) {
+        ServerPlayer.RespawnConfig respawn = player.getRespawnConfig();
+        return respawn != null && respawn.respawnData().pos().equals(helper.absolutePos(BED_HEAD));
     }
 
     /** Reads a JSON file from the mod's resources. */

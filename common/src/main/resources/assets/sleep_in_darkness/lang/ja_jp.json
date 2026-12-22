@@ -1,14 +1,19 @@
 {
   "notification.sleep_in_darkness.too_bright": "ここは明るすぎて眠れません",
   "notification.sleep_in_darkness.holding_light": "明かりをしまうと眠れます",
+  "notification.sleep_in_darkness.woken_up": "明かりで目が覚めました",
   "tooltip.sleep_in_darkness.dark_enough": "眠れる暗さです (%s/%s)",
+  "tooltip.sleep_in_darkness.dark_enough_at_night": "夜なら眠れる暗さです (%s/%s)",
   "tooltip.sleep_in_darkness.too_bright": "明るすぎます (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_block_light": "ブロック光が強すぎます (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_sky_light": "空の光が強すぎます (%s/%s)",
   "tooltip.sleep_in_darkness.holding_light": "手に持った明かりが明るすぎます (%s/%s)",
+  "tooltip.sleep_in_darkness.sleep_mask": "アイマスクが光を遮っています",
   "tooltip.sleep_in_darkness.any_light": "ここでは明るさは関係ありません",
   "advancements.sleep_in_darkness.lights_out.title": "消灯",
   "advancements.sleep_in_darkness.lights_out.description": "真っ暗闇の中で眠る",
+  "advancements.sleep_in_darkness.beauty_sleep.title": "美容睡眠",
+  "advancements.sleep_in_darkness.beauty_sleep.description": "アイマスクを着けて明るい場所で眠る",
   "sleep_in_darkness.configuration": "一般",
   "sleep_in_darkness.configuration.maxLightLevel": "最大明るさレベル",
   "sleep_in_darkness.configuration.maxLightLevel.tooltip": "ベッドで眠るために許される最大の明るさレベルです。ブロック光と空の光のうち明るい方で数えます。0 は完全な暗闇が必要で、15 でこの制限が無効になります。",
@@ -17,5 +22,9 @@
   "sleep_in_darkness.configuration.maxSkyLightLevel": "最大空の光レベル",
   "sleep_in_darkness.configuration.maxSkyLightLevel.tooltip": "ベッドに許される最大の空の光(日光と月光)です。15 でこの制限が無効になります。",
   "sleep_in_darkness.configuration.heldLightKeepsYouAwake": "手に持った明かりで眠れなくなる",
-  "sleep_in_darkness.configuration.heldLightKeepsYouAwake.tooltip": "松明やランタンなど、手に持った明かりをベッドの明るさレベルに含めるかどうかです。動的ライトMODが周囲を照らすのと同じ考え方です。"
+  "sleep_in_darkness.configuration.heldLightKeepsYouAwake.tooltip": "松明やランタンなど、手に持った明かりをベッドの明るさレベルに含めるかどうかです。動的ライトMODが周囲を照らすのと同じ考え方です。",
+  "sleep_in_darkness.configuration.lightWakesYouUp": "明かりで目が覚める",
+  "sleep_in_darkness.configuration.lightWakesYouUp.tooltip": "眠っている間にブロック光（松明、ランタン、溶岩など）でベッドが上限より明るくなったとき、目が覚めるかどうかです。日光や月光では目が覚めません。",
+  "sleep_in_darkness.configuration.showLightLevelInMessage": "メッセージに明るさレベルを表示",
+  "sleep_in_darkness.configuration.showLightLevelInMessage.tooltip": "明るすぎることを伝えるメッセージに、ベッドの明るさレベルと上限を (11/7) のように表示するかどうかです。"
 }
