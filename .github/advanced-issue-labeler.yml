@@ -1,24 +1,26 @@
+# Labels bug reports by the options picked in .github/ISSUE_TEMPLATE/report-a-bug.yml.
 policy:
   - template: [report-a-bug.yml]
     section:
       - id: [minecraftVersion]
-        block-list: [other]
         label:
-          - name: Minecraft 1.21.5
-            keys: ['1.21.5']
-          - name: Minecraft 1.21.4
-            keys: ['1.21.4']
-          - name: Minecraft 1.21.1 
+          - name: Minecraft 26.4.1
+            keys: ['26.4.1']
+          - name: Minecraft 26.4
+            keys: ['26.4 (LTS)']
+          - name: Minecraft 26.1.2
+            keys: ['26.1.2 (LTS)']
+          - name: Minecraft 1.21.1
             keys: ['1.21.1 (LTS)']
           - name: Minecraft 1.20.1
             keys: ['1.20.1 (LTS)']
           - name: EOL
-            keys: ['Other (specify below)']
+            keys: ['Another version']
       - id: [modLoader]
         label:
           - name: NeoForge
             keys: ['NeoForge']
           - name: Fabric
             keys: ['Fabric']
-          - name: 'Forge'
+          - name: Forge
             keys: ['Forge']
