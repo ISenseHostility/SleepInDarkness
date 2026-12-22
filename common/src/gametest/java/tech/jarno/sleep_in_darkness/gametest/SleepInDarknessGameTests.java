@@ -86,6 +86,13 @@ public final class SleepInDarknessGameTests {
 
     private static final long MIDNIGHT = 18000;
 
+    /**
+     * How long the test for lightWakesYouUp gives the light to wake a sleeper. The server doesn't tick mock players, so
+     * the test does, but it has to be over several real ticks: some versions of Balm on Fabric run the players' tick
+     * event with the level's tick instead.
+     */
+    private static final int SLEEP_TICKS = 3;
+
     // The room has stone walls from 0 to 4 on x and z, a floor at y 0 and a ceiling at y 3. The bed's head is next to a
     // spot for a light block, and the player stands in the opposite corner, within reach of the bed.
     private static final BlockPos BED_HEAD = new BlockPos(2, 1, 1);
@@ -102,25 +109,21 @@ public final class SleepInDarknessGameTests {
         }
     }
 
-    /** The light rules from the config: the three limits, whether a held light counts and whether light wakes you up. */
-    private record Rules(int light, int blockLight, int skyLight, boolean heldLight, boolean lightWakes) {
-        static final Rules DEFAULT = new Rules(7, 15, 15, false, false);
+    /** The light rules from the config: the three limits and whether a held light counts. */
+    private record Rules(int light, int blockLight, int skyLight, boolean heldLight) {
+        static final Rules DEFAULT = new Rules(7, 15, 15, false);
 
         static Rules limits(int light, int blockLight, int skyLight) {
-            return new Rules(light, blockLight, skyLight, false, false);
+            return new Rules(light, blockLight, skyLight, false);
         }
 
         static Rules of(SleepInDarknessConfig config) {
             return new Rules(config.maxLightLevel, config.maxBlockLightLevel, config.maxSkyLightLevel,
-                    config.heldLightKeepsYouAwake, config.lightWakesYouUp);
+                    config.heldLightKeepsYouAwake);
         }
 
         Rules withHeldLight() {
-            return new Rules(light, blockLight, skyLight, true, lightWakes);
-        }
-
-        Rules withLightWaking() {
-            return new Rules(light, blockLight, skyLight, heldLight, true);
+            return new Rules(light, blockLight, skyLight, true);
         }
 
         void applyTo(SleepInDarknessConfig config) {
@@ -128,7 +131,6 @@ public final class SleepInDarknessGameTests {
             config.maxBlockLightLevel = blockLight;
             config.maxSkyLightLevel = skyLight;
             config.heldLightKeepsYouAwake = heldLight;
-            config.lightWakesYouUp = lightWakes;
         }
     }
 
@@ -315,26 +317,38 @@ public final class SleepInDarknessGameTests {
 
     /** With lightWakesYouUp on, a light that goes on next to the bed wakes the sleeper, unless they wear a sleep mask. */
     public static void lightWakesYouUp(GameTestHelper helper) {
-        Rules wakes = Rules.DEFAULT.withLightWaking();
+        SleepInDarknessConfig config = SleepInDarkness.config();
         AtomicReference<ServerPlayer> sleeper = new AtomicReference<>();
+        Runnable tick = () -> sleeper.get().doTick();
         helper.setTime(MIDNIGHT);
         helper.startSequence()
                 .thenWaitUntil(() -> roomIsReady(helper, Room.DARK, 0))
                 .thenExecute(() -> {
                     sleeper.set(putToSleep(helper));
-                    check(helper, staysAsleep(sleeper.get(), wakes), "should stay asleep in the dark");
+                    config.lightWakesYouUp = true;
+                })
+                .thenExecuteFor(SLEEP_TICKS, tick)
+                .thenExecute(() -> {
+                    check(helper, sleeper.get().isSleeping(), "should stay asleep in the dark");
+                    config.lightWakesYouUp = false;
                 })
                 .thenWaitUntil(() -> roomIsReady(helper, Room.lit(15), 14))
+                .thenExecuteFor(SLEEP_TICKS, tick)
                 .thenExecute(() -> {
-                    ServerPlayer player = sleeper.get();
-                    check(helper, staysAsleep(player, Rules.DEFAULT), "light shouldn't wake you while lightWakesYouUp is off");
-
-                    player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.CARVED_PUMPKIN));
-                    check(helper, staysAsleep(player, wakes), "light shouldn't wake you with a sleep mask on");
-
-                    player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
-                    check(helper, !staysAsleep(player, wakes), "light level 14 should wake you with lightWakesYouUp on");
-                    helper.getLevel().getServer().getPlayerList().remove(player);
+                    check(helper, sleeper.get().isSleeping(), "light shouldn't wake you while lightWakesYouUp is off");
+                    sleeper.get().setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.CARVED_PUMPKIN));
+                    config.lightWakesYouUp = true;
+                })
+                .thenExecuteFor(SLEEP_TICKS, tick)
+                .thenExecute(() -> {
+                    check(helper, sleeper.get().isSleeping(), "light shouldn't wake you with a sleep mask on");
+                    sleeper.get().setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+                })
+                .thenExecuteFor(SLEEP_TICKS, tick)
+                .thenExecute(() -> {
+                    config.lightWakesYouUp = false;
+                    check(helper, !sleeper.get().isSleeping(), "light level 14 should wake you with lightWakesYouUp on");
+                    helper.getLevel().getServer().getPlayerList().remove(sleeper.get());
                 })
                 .thenSucceed();
     }
@@ -572,19 +586,6 @@ public final class SleepInDarknessGameTests {
         helper.useBlock(BED_HEAD, player);
         check(helper, player.isSleeping(), "should fall asleep in the dark");
         return player;
-    }
-
-    /** Ticks a sleeping mock player once with the given rules and says whether they're still asleep. */
-    private static boolean staysAsleep(ServerPlayer player, Rules rules) {
-        SleepInDarknessConfig config = SleepInDarkness.config();
-        Rules saved = Rules.of(config);
-        try {
-            rules.applyTo(config);
-            player.doTick();
-            return player.isSleeping();
-        } finally {
-            saved.applyTo(config);
-        }
     }
 
     /** Runs the light check on the bed with the given rules and a light of {@code heldLight} in hand. */
