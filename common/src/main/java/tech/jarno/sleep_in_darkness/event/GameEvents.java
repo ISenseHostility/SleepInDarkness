@@ -1,23 +1,44 @@
 package tech.jarno.sleep_in_darkness.event;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
+import tech.jarno.sleep_in_darkness.SleepInDarkness;
+import tech.jarno.sleep_in_darkness.SleepInDarknessConfig;
 import tech.jarno.sleep_in_darkness.SleepInDarknessTexts;
 import tech.jarno.sleep_in_darkness.light.LightCheck;
 
 public class GameEvents {
-    // The game shows the problem's message to the player when the sleep attempt fails.
-    private static final Player.BedSleepingProblem TOO_BRIGHT = new Player.BedSleepingProblem(
-            SleepInDarknessTexts.sleepProblem(LightCheck.Verdict.TOO_BRIGHT));
-    private static final Player.BedSleepingProblem HOLDING_LIGHT = new Player.BedSleepingProblem(
-            SleepInDarknessTexts.sleepProblem(LightCheck.Verdict.HOLDING_LIGHT));
 
+    /**
+     * Runs once vanilla and other mods have allowed a sleep attempt. By then vanilla has made the bed the player's
+     * respawn point, so a bright bed still counts for that. The game shows the problem's message to the player.
+     */
     public static Player.@Nullable BedSleepingProblem onAttemptSleep(Player player, BlockPos bedPos) {
         LightCheck.Result result = LightCheck.check(player, bedPos);
-        if (result.canSleep()) {
-            return null;
+        return result.canSleep()
+                ? null
+                : new Player.BedSleepingProblem(SleepInDarknessTexts.sleepProblem(result, SleepInDarkness.config()));
+    }
+
+    /** With lightWakesYouUp on, wakes a sleeping player once block light brightens their bed past the limits. */
+    public static void onPlayerTick(ServerPlayer player) {
+        if (!player.isSleeping()) {
+            return;
         }
-        return result.verdict() == LightCheck.Verdict.HOLDING_LIGHT ? HOLDING_LIGHT : TOO_BRIGHT;
+        SleepInDarknessConfig config = SleepInDarkness.config();
+        if (!config.lightWakesYouUp) {
+            return;
+        }
+
+        player.getSleepingPos().ifPresent(bedPos -> {
+            LightCheck.Result result = LightCheck.checkAsleep(player, bedPos);
+            if (!result.canSleep()) {
+                player.stopSleepInBed(false, true);
+                // After waking, which can put the number of sleeping players on the same spot of the screen.
+                player.sendOverlayMessage(SleepInDarknessTexts.wokenUp(result, config));
+            }
+        });
     }
 }
