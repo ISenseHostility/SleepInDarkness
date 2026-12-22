@@ -122,7 +122,7 @@ A bed has to stay within all three limits. A value outside 0 to 15 counts as the
 - **Moonlight is fine, torches aren't:** set `maxBlockLightLevel = 0`. You can sleep under the stars, but no torchlight may reach your bed.
 - **Torches are fine, the open sky isn't:** set `maxLightLevel = 15` and `maxSkyLightLevel = 0`. You have to sleep indoors, away from open windows and doors, but a lit bedroom is fine. Sky light shines through glass, so a glass roof counts as open sky.
 
-**Data packs** decide where the light check is skipped, through three tags:
+**Data packs** can change where the light check is skipped and what counts as a sleep mask, through three tags:
 
 - `data/sleep_in_darkness/tags/block/ignores_light.json` lists beds that skip it, like hammocks and coffins (`tags/blocks/` on 1.20.1).
 - `data/sleep_in_darkness/tags/dimension_type/ignores_light.json` lists dimension types where beds skip it. It's empty by default.
