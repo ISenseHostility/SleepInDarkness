@@ -1,14 +1,19 @@
 {
   "notification.sleep_in_darkness.too_bright": "这里太亮了，无法入睡",
   "notification.sleep_in_darkness.holding_light": "收起手中的光源才能入睡",
+  "notification.sleep_in_darkness.woken_up": "光亮把你弄醒了",
   "tooltip.sleep_in_darkness.dark_enough": "足够暗，可以入睡 (%s/%s)",
+  "tooltip.sleep_in_darkness.dark_enough_at_night": "夜间足够暗 (%s/%s)",
   "tooltip.sleep_in_darkness.too_bright": "太亮了 (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_block_light": "方块光照过强 (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_sky_light": "天空光照过强 (%s/%s)",
   "tooltip.sleep_in_darkness.holding_light": "手持光源太亮 (%s/%s)",
+  "tooltip.sleep_in_darkness.sleep_mask": "你的眼罩挡住了光线",
   "tooltip.sleep_in_darkness.any_light": "这里的光照无关紧要",
   "advancements.sleep_in_darkness.lights_out.title": "熄灯",
   "advancements.sleep_in_darkness.lights_out.description": "在完全黑暗中入睡",
+  "advancements.sleep_in_darkness.beauty_sleep.title": "美容觉",
+  "advancements.sleep_in_darkness.beauty_sleep.description": "戴着眼罩在明亮处入睡",
   "config.sleep_in_darkness": "常规",
   "config.sleep_in_darkness.maxLightLevel": "最大光照等级",
   "config.sleep_in_darkness.maxLightLevel.tooltip": "床所在位置允许入睡的最高光照等级，取方块光照和天空光照中较亮的一个。0 需要完全黑暗，15 关闭此限制。",
@@ -17,5 +22,9 @@
   "config.sleep_in_darkness.maxSkyLightLevel": "最大天空光照等级",
   "config.sleep_in_darkness.maxSkyLightLevel.tooltip": "床所在位置允许的最强天空光照（阳光和月光）。15 关闭此限制。",
   "config.sleep_in_darkness.heldLightKeepsYouAwake": "手持光源使你无法入睡",
-  "config.sleep_in_darkness.heldLightKeepsYouAwake.tooltip": "手持的光源（如火把或灯笼）是否计入床所在位置的光照等级，就像动态光源模组照亮周围一样。"
+  "config.sleep_in_darkness.heldLightKeepsYouAwake.tooltip": "手持的光源（如火把或灯笼）是否计入床所在位置的光照等级，就像动态光源模组照亮周围一样。",
+  "config.sleep_in_darkness.lightWakesYouUp": "光亮会弄醒你",
+  "config.sleep_in_darkness.lightWakesYouUp.tooltip": "睡觉时，如果方块光照（火把、灯笼、熔岩等）使床的亮度超过上限，你是否会醒来。阳光和月光不会弄醒你。",
+  "config.sleep_in_darkness.showLightLevelInMessage": "在消息中显示光照等级",
+  "config.sleep_in_darkness.showLightLevelInMessage.tooltip": "提示太亮的消息是否同时显示床所在位置的光照等级和上限，例如 (11/7)。"
 }

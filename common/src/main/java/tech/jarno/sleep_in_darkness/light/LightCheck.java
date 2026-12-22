@@ -3,6 +3,7 @@ package tech.jarno.sleep_in_darkness.light;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -12,13 +13,17 @@ import tech.jarno.sleep_in_darkness.SleepInDarkness;
 import tech.jarno.sleep_in_darkness.SleepInDarknessConfig;
 
 /**
- * The light rule: whether a bed is dark enough to fall asleep in. The server runs it when a player tries to sleep, and
- * the player's game runs it for the bed tooltip, with the limits the server synced to it.
+ * The light rule: whether a bed is dark enough to fall asleep in. The server runs it when a player tries to sleep and,
+ * with lightWakesYouUp on, while they sleep. The player's game runs it for the bed tooltip, with the limits the server
+ * synced to it.
  */
 public final class LightCheck {
 
     /** Light levels run from 0 to 15. */
     public static final int MAX_LIGHT = 15;
+
+    /** How much a clear night dims the sky light: from 15 to 4. */
+    public static final int NIGHT_SKY_DARKEN = 11;
 
     public enum Verdict {
         /** The bed is in the {@code ignores_light} block tag, like a hammock or a coffin. */
@@ -26,6 +31,10 @@ public final class LightCheck {
         /** The bed is in a dimension whose type is in the {@code ignores_light} dimension type tag. */
         DIMENSION_IGNORES_LIGHT(true),
         DARK_ENOUGH(true),
+        /** Too bright, but the sleeper wears an item from the {@code sleep_masks} item tag. */
+        WEARING_SLEEP_MASK(true),
+        /** Too bright now, but only because it's day. Only {@link #preview} gives this one. */
+        DARK_ENOUGH_AT_NIGHT(false),
         /** The light level, the brighter of block light and sky light, is above {@code maxLightLevel}. */
         TOO_BRIGHT(false),
         /** The block light is above {@code maxBlockLightLevel}. */
@@ -56,15 +65,67 @@ public final class LightCheck {
         }
     }
 
+    /**
+     * What the sleeper brings to bed that matters for the light.
+     *
+     * @param heldLight the light level of what they hold, or 0 if held lights don't count
+     * @param sleepMask whether they wear a sleep mask
+     */
+    public record Sleeper(int heldLight, boolean sleepMask) {
+        public static final Sleeper EMPTY_HANDED = new Sleeper(0, false);
+
+        static Sleeper of(Player player, SleepInDarknessConfig config) {
+            return new Sleeper(config.heldLightKeepsYouAwake ? LightCheck.heldLight(player) : 0, wearsSleepMask(player));
+        }
+    }
+
     /** Checks the bed at {@code bedPos} (its head) for this player, with the active config. */
     public static Result check(Player player, BlockPos bedPos) {
         SleepInDarknessConfig config = SleepInDarkness.config();
-        int heldLight = config.heldLightKeepsYouAwake ? heldLight(player) : 0;
-        return check(player.level(), bedPos, heldLight, config);
+        Level level = player.level();
+        return check(level, bedPos, Sleeper.of(player, config), config, skyDarken(level));
     }
 
-    /** Checks the bed at {@code bedPos}, counting a light of {@code heldLight} in the sleeper's hands. */
-    public static Result check(Level level, BlockPos bedPos, int heldLight, SleepInDarknessConfig config) {
+    /**
+     * Checks the bed at {@code bedPos} for a player who's asleep in it. Only block light counts, so the sunrise doesn't
+     * wake them, and neither does what they hold, since that didn't keep them awake either.
+     */
+    public static Result checkAsleep(Player player, BlockPos bedPos) {
+        return checkAsleep(player.level(), bedPos, wearsSleepMask(player), SleepInDarkness.config());
+    }
+
+    public static Result checkAsleep(Level level, BlockPos bedPos, boolean sleepMask, SleepInDarknessConfig config) {
+        // Darkening the sky all the way leaves only the block light.
+        return check(level, bedPos, new Sleeper(0, sleepMask), config, MAX_LIGHT);
+    }
+
+    /**
+     * The check for the bed tooltip. By day, when the game doesn't let you sleep anyway, a bed that's too bright is
+     * checked again with the sky as dark as it will be at night.
+     */
+    public static Result preview(Player player, BlockPos bedPos) {
+        SleepInDarknessConfig config = SleepInDarkness.config();
+        Level level = player.level();
+        int skyDarken = skyDarken(level);
+        // The same as Level#isDay(), which is as outdated as the sky darkening on the player's side.
+        boolean day = !level.dimensionType().hasFixedTime() && skyDarken < 4;
+        return preview(level, bedPos, Sleeper.of(player, config), config, day, skyDarken);
+    }
+
+    public static Result preview(Level level, BlockPos bedPos, Sleeper sleeper, SleepInDarknessConfig config,
+                                 boolean day, int skyDarken) {
+        Result now = check(level, bedPos, sleeper, config, skyDarken);
+        if (!day || (now.canSleep() && now.verdict() != Verdict.WEARING_SLEEP_MASK)) {
+            return now;
+        }
+        Result tonight = check(level, bedPos, sleeper, config, NIGHT_SKY_DARKEN);
+        return tonight.verdict() == Verdict.DARK_ENOUGH
+                ? new Result(Verdict.DARK_ENOUGH_AT_NIGHT, tonight.light(), tonight.limit())
+                : tonight;
+    }
+
+    /** Checks the bed at {@code bedPos} for this sleeper, with the sky light dimmed by {@code skyDarken}. */
+    public static Result check(Level level, BlockPos bedPos, Sleeper sleeper, SleepInDarknessConfig config, int skyDarken) {
         // Checked before the bed, which would load the chunk if nothing else has.
         if (level.dimensionTypeRegistration().is(SleepInDarkness.DIMENSION_IGNORES_LIGHT)) {
             return new Result(Verdict.DIMENSION_IGNORES_LIGHT, 0, 0);
@@ -75,8 +136,14 @@ public final class LightCheck {
             return new Result(Verdict.BED_IGNORES_LIGHT, 0, 0);
         }
 
+        Result result = checkLight(level, bedPos, sleeper.heldLight(), config, skyDarken);
+        return !result.canSleep() && sleeper.sleepMask()
+                ? new Result(Verdict.WEARING_SLEEP_MASK, result.light(), result.limit())
+                : result;
+    }
+
+    private static Result checkLight(Level level, BlockPos bedPos, int heldLight, SleepInDarknessConfig config, int skyDarken) {
         // The brighter of block light and sky light, with the sky dimmed for the time of day and the weather.
-        int skyDarken = skyDarken(level);
         int light = level.getMaxLocalRawBrightness(bedPos, skyDarken);
         int blockLight = level.getBrightness(LightLayer.BLOCK, bedPos);
         int skyLight = Math.max(0, level.getBrightness(LightLayer.SKY, bedPos) - skyDarken);
@@ -145,6 +212,10 @@ public final class LightCheck {
             light = Math.max(light, lightOf(player.getItemInHand(hand)));
         }
         return light;
+    }
+
+    private static boolean wearsSleepMask(Player player) {
+        return player.getItemBySlot(EquipmentSlot.HEAD).is(SleepInDarkness.SLEEP_MASKS);
     }
 
     // Forge and NeoForge deprecate this in favour of a version that takes the block's position, but a held block has none.

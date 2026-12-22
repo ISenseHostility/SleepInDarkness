@@ -1,12 +1,19 @@
 package tech.jarno.sleep_in_darkness.event;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import tech.jarno.sleep_in_darkness.SleepInDarkness;
+import tech.jarno.sleep_in_darkness.SleepInDarknessConfig;
 import tech.jarno.sleep_in_darkness.SleepInDarknessTexts;
 import tech.jarno.sleep_in_darkness.light.LightCheck;
 
 public class GameEvents {
 
+    /**
+     * Runs once vanilla and other mods have allowed a sleep attempt. By then vanilla has made the bed the player's
+     * respawn point, so a bright bed still counts for that.
+     */
     public static Player.BedSleepingProblem onAttemptSleep(Player player, BlockPos bedPos) {
         LightCheck.Result result = LightCheck.check(player, bedPos);
         if (result.canSleep()) {
@@ -14,7 +21,27 @@ public class GameEvents {
         }
 
         // The problems in this version carry no message of their own, so show it here.
-        player.displayClientMessage(SleepInDarknessTexts.sleepProblem(result.verdict()), true);
+        player.displayClientMessage(SleepInDarknessTexts.sleepProblem(result, SleepInDarkness.config()), true);
         return Player.BedSleepingProblem.NOT_POSSIBLE_HERE;
+    }
+
+    /** With lightWakesYouUp on, wakes a sleeping player once block light brightens their bed past the limits. */
+    public static void onPlayerTick(ServerPlayer player) {
+        if (!player.isSleeping()) {
+            return;
+        }
+        SleepInDarknessConfig config = SleepInDarkness.config();
+        if (!config.lightWakesYouUp) {
+            return;
+        }
+
+        player.getSleepingPos().ifPresent(bedPos -> {
+            LightCheck.Result result = LightCheck.checkAsleep(player, bedPos);
+            if (!result.canSleep()) {
+                player.stopSleepInBed(false, true);
+                // After waking, which can put the number of sleeping players on the same spot of the screen.
+                player.displayClientMessage(SleepInDarknessTexts.wokenUp(result, config), true);
+            }
+        });
     }
 }

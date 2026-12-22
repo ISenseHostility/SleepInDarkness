@@ -107,4 +107,34 @@ public class ForgeSleepInDarknessGameTests {
     public static void skyDarkenMatchesTheServer(GameTestHelper helper) {
         SleepInDarknessGameTests.skyDarkenMatchesTheServer(helper);
     }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void brightBedSetsYourSpawn(GameTestHelper helper) {
+        SleepInDarknessGameTests.brightBedSetsYourSpawn(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void sleepMaskLetsYouSleep(GameTestHelper helper) {
+        SleepInDarknessGameTests.sleepMaskLetsYouSleep(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void lightWakesYouUp(GameTestHelper helper) {
+        SleepInDarknessGameTests.lightWakesYouUp(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS, skyAccess = true)
+    public static void moonlightDoesNotWakeYou(GameTestHelper helper) {
+        SleepInDarknessGameTests.moonlightDoesNotWakeYou(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS, skyAccess = true)
+    public static void bedTooltipByDayShowsTheNight(GameTestHelper helper) {
+        SleepInDarknessGameTests.bedTooltipByDayShowsTheNight(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void messageShowsTheLightIfAsked(GameTestHelper helper) {
+        SleepInDarknessGameTests.messageShowsTheLightIfAsked(helper);
+    }
 }

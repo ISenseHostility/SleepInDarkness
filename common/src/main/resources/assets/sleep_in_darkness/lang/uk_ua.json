@@ -1,14 +1,19 @@
 {
   "notification.sleep_in_darkness.too_bright": "Тут надто світло, щоб заснути",
   "notification.sleep_in_darkness.holding_light": "Сховайте джерело світла, щоб заснути",
+  "notification.sleep_in_darkness.woken_up": "Вас розбудило світло",
   "tooltip.sleep_in_darkness.dark_enough": "Достатньо темно для сну (%s/%s)",
+  "tooltip.sleep_in_darkness.dark_enough_at_night": "Уночі достатньо темно (%s/%s)",
   "tooltip.sleep_in_darkness.too_bright": "Надто світло (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_block_light": "Забагато світла від блоків (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_sky_light": "Забагато світла від неба (%s/%s)",
   "tooltip.sleep_in_darkness.holding_light": "Надто світло через світло в руці (%s/%s)",
+  "tooltip.sleep_in_darkness.sleep_mask": "Маска для сну не пропускає світло",
   "tooltip.sleep_in_darkness.any_light": "Тут світло не має значення",
   "advancements.sleep_in_darkness.lights_out.title": "Відбій",
   "advancements.sleep_in_darkness.lights_out.description": "Засніть у цілковитій темряві",
+  "advancements.sleep_in_darkness.beauty_sleep.title": "Сон для краси",
+  "advancements.sleep_in_darkness.beauty_sleep.description": "Засніть при яскравому світлі в масці для сну",
   "config.sleep_in_darkness": "Загальні",
   "config.sleep_in_darkness.maxLightLevel": "Максимальний рівень світла",
   "config.sleep_in_darkness.maxLightLevel.tooltip": "Найвищий рівень світла біля ліжка, за якого можна заснути. Враховується світло від блоків або від неба, залежно від того, яке яскравіше. 0 вимагає цілковитої темряви, 15 вимикає це обмеження.",
@@ -17,5 +22,9 @@
   "config.sleep_in_darkness.maxSkyLightLevel": "Максимальне світло від неба",
   "config.sleep_in_darkness.maxSkyLightLevel.tooltip": "Найяскравіше світло від неба (сонце й місяць) біля ліжка. 15 вимикає це обмеження.",
   "config.sleep_in_darkness.heldLightKeepsYouAwake": "Світло в руці не дає заснути",
-  "config.sleep_in_darkness.heldLightKeepsYouAwake.tooltip": "Чи враховується світло в руці, як-от смолоскип чи ліхтар, у рівні світла біля ліжка — так само, як мод динамічного освітлення освітлює все довкола."
+  "config.sleep_in_darkness.heldLightKeepsYouAwake.tooltip": "Чи враховується світло в руці, як-от смолоскип чи ліхтар, у рівні світла біля ліжка — так само, як мод динамічного освітлення освітлює все довкола.",
+  "config.sleep_in_darkness.lightWakesYouUp": "Світло будить вас",
+  "config.sleep_in_darkness.lightWakesYouUp.tooltip": "Чи прокидаєтеся ви, якщо під час сну світло від блоків (смолоскипи, ліхтарі, лава...) освітлює ліжко понад обмеження. Сонячне й місячне світло вас не будить.",
+  "config.sleep_in_darkness.showLightLevelInMessage": "Показувати рівень світла в повідомленні",
+  "config.sleep_in_darkness.showLightLevelInMessage.tooltip": "Чи показує повідомлення про надто яскраве світло також рівень світла біля ліжка й обмеження, наприклад (11/7)."
 }
