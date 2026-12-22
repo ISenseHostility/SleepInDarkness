@@ -1,14 +1,19 @@
 {
   "notification.sleep_in_darkness.too_bright": "C'è troppa luce per addormentarsi qui",
   "notification.sleep_in_darkness.holding_light": "Metti via la tua luce per addormentarti",
+  "notification.sleep_in_darkness.woken_up": "La luce ti ha svegliato",
   "tooltip.sleep_in_darkness.dark_enough": "Abbastanza buio per dormire (%s/%s)",
+  "tooltip.sleep_in_darkness.dark_enough_at_night": "Abbastanza buio di notte (%s/%s)",
   "tooltip.sleep_in_darkness.too_bright": "Troppa luce (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_block_light": "Troppa luce dei blocchi (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_sky_light": "Troppa luce del cielo (%s/%s)",
   "tooltip.sleep_in_darkness.holding_light": "Troppa luce per ciò che tieni in mano (%s/%s)",
+  "tooltip.sleep_in_darkness.sleep_mask": "La tua mascherina blocca la luce",
   "tooltip.sleep_in_darkness.any_light": "Qui la luce non conta",
   "advancements.sleep_in_darkness.lights_out.title": "Luci spente",
   "advancements.sleep_in_darkness.lights_out.description": "Addormentati nel buio più completo",
+  "advancements.sleep_in_darkness.beauty_sleep.title": "Sonno di bellezza",
+  "advancements.sleep_in_darkness.beauty_sleep.description": "Addormentati in piena luce con una mascherina per dormire",
   "sleep_in_darkness.configuration": "Generale",
   "sleep_in_darkness.configuration.maxLightLevel": "Livello di luce massimo",
   "sleep_in_darkness.configuration.maxLightLevel.tooltip": "Il livello di luce più alto in cui può trovarsi un letto per addormentarti, contando la luce dei blocchi o quella del cielo, la più intensa. 0 richiede il buio completo, 15 disattiva questo limite.",
@@ -17,5 +22,9 @@
   "sleep_in_darkness.configuration.maxSkyLightLevel": "Luce del cielo massima",
   "sleep_in_darkness.configuration.maxSkyLightLevel.tooltip": "La luce del cielo più intensa (sole e luna) in cui può trovarsi un letto. 15 disattiva questo limite.",
   "sleep_in_darkness.configuration.heldLightKeepsYouAwake": "Una luce in mano ti tiene sveglio",
-  "sleep_in_darkness.configuration.heldLightKeepsYouAwake.tooltip": "Se una luce che tieni in mano, come una torcia o una lanterna, conta per il livello di luce del tuo letto, come fa una mod di luci dinamiche con l'ambiente circostante."
+  "sleep_in_darkness.configuration.heldLightKeepsYouAwake.tooltip": "Se una luce che tieni in mano, come una torcia o una lanterna, conta per il livello di luce del tuo letto, come fa una mod di luci dinamiche con l'ambiente circostante.",
+  "sleep_in_darkness.configuration.lightWakesYouUp": "La luce ti sveglia",
+  "sleep_in_darkness.configuration.lightWakesYouUp.tooltip": "Se ti svegli quando la luce dei blocchi (torce, lanterne, lava...) illumina il tuo letto oltre i limiti mentre dormi. La luce del sole e della luna non ti sveglia.",
+  "sleep_in_darkness.configuration.showLightLevelInMessage": "Mostra il livello di luce nel messaggio",
+  "sleep_in_darkness.configuration.showLightLevelInMessage.tooltip": "Se il messaggio che avvisa che c'è troppa luce mostra anche il livello di luce del tuo letto e il limite, ad esempio (11/7)."
 }

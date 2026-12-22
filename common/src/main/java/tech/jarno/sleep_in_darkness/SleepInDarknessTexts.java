@@ -16,28 +16,48 @@ public final class SleepInDarknessTexts {
 
     public static final String TOO_BRIGHT = "notification.sleep_in_darkness.too_bright";
     public static final String HOLDING_LIGHT = "notification.sleep_in_darkness.holding_light";
+    public static final String WOKEN_UP = "notification.sleep_in_darkness.woken_up";
     public static final String TOOLTIP_DARK_ENOUGH = "tooltip.sleep_in_darkness.dark_enough";
+    public static final String TOOLTIP_DARK_ENOUGH_AT_NIGHT = "tooltip.sleep_in_darkness.dark_enough_at_night";
     public static final String TOOLTIP_TOO_BRIGHT = "tooltip.sleep_in_darkness.too_bright";
     public static final String TOOLTIP_TOO_MUCH_BLOCK_LIGHT = "tooltip.sleep_in_darkness.too_much_block_light";
     public static final String TOOLTIP_TOO_MUCH_SKY_LIGHT = "tooltip.sleep_in_darkness.too_much_sky_light";
     public static final String TOOLTIP_HOLDING_LIGHT = "tooltip.sleep_in_darkness.holding_light";
+    public static final String TOOLTIP_SLEEP_MASK = "tooltip.sleep_in_darkness.sleep_mask";
     public static final String TOOLTIP_ANY_LIGHT = "tooltip.sleep_in_darkness.any_light";
 
     /** The English text of every key above. */
-    public static final Map<String, String> FALLBACKS = Map.of(
-            TOO_BRIGHT, "It's too bright to fall asleep here",
-            HOLDING_LIGHT, "Put your light away to fall asleep",
-            TOOLTIP_DARK_ENOUGH, "Dark enough to sleep (%s/%s)",
-            TOOLTIP_TOO_BRIGHT, "Too bright (%s/%s)",
-            TOOLTIP_TOO_MUCH_BLOCK_LIGHT, "Too much block light (%s/%s)",
-            TOOLTIP_TOO_MUCH_SKY_LIGHT, "Too much sky light (%s/%s)",
-            TOOLTIP_HOLDING_LIGHT, "Too bright with a light in hand (%s/%s)",
-            TOOLTIP_ANY_LIGHT, "Light doesn't matter here");
+    public static final Map<String, String> FALLBACKS = Map.ofEntries(
+            Map.entry(TOO_BRIGHT, "It's too bright to fall asleep here"),
+            Map.entry(HOLDING_LIGHT, "Put your light away to fall asleep"),
+            Map.entry(WOKEN_UP, "The light woke you up"),
+            Map.entry(TOOLTIP_DARK_ENOUGH, "Dark enough to sleep (%s/%s)"),
+            Map.entry(TOOLTIP_DARK_ENOUGH_AT_NIGHT, "Dark enough at night (%s/%s)"),
+            Map.entry(TOOLTIP_TOO_BRIGHT, "Too bright (%s/%s)"),
+            Map.entry(TOOLTIP_TOO_MUCH_BLOCK_LIGHT, "Too much block light (%s/%s)"),
+            Map.entry(TOOLTIP_TOO_MUCH_SKY_LIGHT, "Too much sky light (%s/%s)"),
+            Map.entry(TOOLTIP_HOLDING_LIGHT, "Too bright with a light in hand (%s/%s)"),
+            Map.entry(TOOLTIP_SLEEP_MASK, "Your sleep mask keeps the light out"),
+            Map.entry(TOOLTIP_ANY_LIGHT, "Light doesn't matter here"));
 
     /** The message a player gets when the light keeps them awake. */
-    public static Component sleepProblem(LightCheck.Verdict verdict) {
-        String key = verdict == LightCheck.Verdict.HOLDING_LIGHT ? HOLDING_LIGHT : TOO_BRIGHT;
-        return text(key).withStyle(ChatFormatting.RED);
+    public static Component sleepProblem(LightCheck.Result result, SleepInDarknessConfig config) {
+        String key = result.verdict() == LightCheck.Verdict.HOLDING_LIGHT ? HOLDING_LIGHT : TOO_BRIGHT;
+        return message(key, result, config);
+    }
+
+    /** The message a player gets when the light wakes them up. */
+    public static Component wokenUp(LightCheck.Result result, SleepInDarknessConfig config) {
+        return message(WOKEN_UP, result, config);
+    }
+
+    /** A message in red, with the light level and the limit behind it, like " (11/7)", if the config asks for them. */
+    private static Component message(String key, LightCheck.Result result, SleepInDarknessConfig config) {
+        MutableComponent message = text(key);
+        if (config.showLightLevelInMessage) {
+            message.append(" (" + result.light() + "/" + result.limit() + ")");
+        }
+        return message.withStyle(ChatFormatting.RED);
     }
 
     /** The line the Jade and WTHIT tooltips show for a bed. */
@@ -45,6 +65,8 @@ public final class SleepInDarknessTexts {
         return switch (result.verdict()) {
             case BED_IGNORES_LIGHT, DIMENSION_IGNORES_LIGHT -> text(TOOLTIP_ANY_LIGHT).withStyle(ChatFormatting.GRAY);
             case DARK_ENOUGH -> text(TOOLTIP_DARK_ENOUGH, result).withStyle(ChatFormatting.GREEN);
+            case DARK_ENOUGH_AT_NIGHT -> text(TOOLTIP_DARK_ENOUGH_AT_NIGHT, result).withStyle(ChatFormatting.GREEN);
+            case WEARING_SLEEP_MASK -> text(TOOLTIP_SLEEP_MASK).withStyle(ChatFormatting.GREEN);
             case TOO_BRIGHT -> text(TOOLTIP_TOO_BRIGHT, result).withStyle(ChatFormatting.RED);
             case TOO_MUCH_BLOCK_LIGHT -> text(TOOLTIP_TOO_MUCH_BLOCK_LIGHT, result).withStyle(ChatFormatting.RED);
             case TOO_MUCH_SKY_LIGHT -> text(TOOLTIP_TOO_MUCH_SKY_LIGHT, result).withStyle(ChatFormatting.RED);

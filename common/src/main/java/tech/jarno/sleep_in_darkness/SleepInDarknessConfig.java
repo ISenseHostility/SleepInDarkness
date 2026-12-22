@@ -24,4 +24,12 @@ public class SleepInDarknessConfig {
     @Synced
     @Comment("Whether a light you hold in either hand, like a torch or a lantern, counts toward the light level at your bed, the way a dynamic lights mod lights up your surroundings.")
     public boolean heldLightKeepsYouAwake = false;
+
+    @Synced
+    @Comment("Whether light wakes you up: if block light (torches, lanterns, lava...) brightens your bed past the limits while you sleep, you wake up. Sunlight and moonlight don't wake you.")
+    public boolean lightWakesYouUp = false;
+
+    @Synced
+    @Comment("Whether the message that says it's too bright also shows the light level at your bed and the limit, like \"It's too bright to fall asleep here (11/7)\".")
+    public boolean showLightLevelInMessage = false;
 }

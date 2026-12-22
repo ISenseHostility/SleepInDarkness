@@ -1,14 +1,19 @@
 {
   "notification.sleep_in_darkness.too_bright": "Jest tu zbyt jasno, by zasnąć",
   "notification.sleep_in_darkness.holding_light": "Odłóż źródło światła, aby zasnąć",
+  "notification.sleep_in_darkness.woken_up": "Obudziło cię światło",
   "tooltip.sleep_in_darkness.dark_enough": "Wystarczająco ciemno, by spać (%s/%s)",
+  "tooltip.sleep_in_darkness.dark_enough_at_night": "Nocą wystarczająco ciemno (%s/%s)",
   "tooltip.sleep_in_darkness.too_bright": "Zbyt jasno (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_block_light": "Zbyt dużo światła bloków (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_sky_light": "Zbyt dużo światła nieba (%s/%s)",
   "tooltip.sleep_in_darkness.holding_light": "Zbyt jasno przez światło w ręce (%s/%s)",
+  "tooltip.sleep_in_darkness.sleep_mask": "Twoja maska do spania nie przepuszcza światła",
   "tooltip.sleep_in_darkness.any_light": "Światło nie ma tu znaczenia",
   "advancements.sleep_in_darkness.lights_out.title": "Gasimy światło",
   "advancements.sleep_in_darkness.lights_out.description": "Zaśnij w całkowitej ciemności",
+  "advancements.sleep_in_darkness.beauty_sleep.title": "Sen dla urody",
+  "advancements.sleep_in_darkness.beauty_sleep.description": "Zaśnij w jasnym świetle z maską do spania na oczach",
   "sleep_in_darkness.configuration": "Ogólne",
   "sleep_in_darkness.configuration.maxLightLevel": "Maksymalny poziom światła",
   "sleep_in_darkness.configuration.maxLightLevel.tooltip": "Najwyższy poziom światła przy łóżku, przy którym możesz zasnąć. Liczy się światło bloków lub nieba, zależnie od tego, które jest jaśniejsze. 0 wymaga całkowitej ciemności, 15 wyłącza ten limit.",
@@ -17,5 +22,9 @@
   "sleep_in_darkness.configuration.maxSkyLightLevel": "Maksymalne światło nieba",
   "sleep_in_darkness.configuration.maxSkyLightLevel.tooltip": "Najjaśniejsze światło nieba (słońce i księżyc) dozwolone przy łóżku. 15 wyłącza ten limit.",
   "sleep_in_darkness.configuration.heldLightKeepsYouAwake": "Światło w ręce nie pozwala zasnąć",
-  "sleep_in_darkness.configuration.heldLightKeepsYouAwake.tooltip": "Czy światło trzymane w ręce, np. pochodnia lub latarnia, liczy się do poziomu światła przy łóżku, tak jak mod z dynamicznym oświetleniem rozświetla otoczenie."
+  "sleep_in_darkness.configuration.heldLightKeepsYouAwake.tooltip": "Czy światło trzymane w ręce, np. pochodnia lub latarnia, liczy się do poziomu światła przy łóżku, tak jak mod z dynamicznym oświetleniem rozświetla otoczenie.",
+  "sleep_in_darkness.configuration.lightWakesYouUp": "Światło cię budzi",
+  "sleep_in_darkness.configuration.lightWakesYouUp.tooltip": "Czy budzisz się, gdy podczas snu światło bloków (pochodnie, latarnie, lawa...) rozjaśni twoje łóżko powyżej limitów. Światło słońca i księżyca cię nie budzi.",
+  "sleep_in_darkness.configuration.showLightLevelInMessage": "Pokazuj poziom światła w komunikacie",
+  "sleep_in_darkness.configuration.showLightLevelInMessage.tooltip": "Czy komunikat o zbyt jasnym miejscu pokazuje też poziom światła przy łóżku i limit, np. (11/7)."
 }
