@@ -84,4 +84,34 @@ public class FabricSleepInDarknessGameTests implements ModInitializer {
     public void skyDarkenMatchesTheServer(GameTestHelper helper) {
         SleepInDarknessGameTests.skyDarkenMatchesTheServer(helper);
     }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public void brightBedSetsYourSpawn(GameTestHelper helper) {
+        SleepInDarknessGameTests.brightBedSetsYourSpawn(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public void sleepMaskLetsYouSleep(GameTestHelper helper) {
+        SleepInDarknessGameTests.sleepMaskLetsYouSleep(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public void lightWakesYouUp(GameTestHelper helper) {
+        SleepInDarknessGameTests.lightWakesYouUp(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public void moonlightDoesNotWakeYou(GameTestHelper helper) {
+        SleepInDarknessGameTests.moonlightDoesNotWakeYou(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public void bedTooltipByDayShowsTheNight(GameTestHelper helper) {
+        SleepInDarknessGameTests.bedTooltipByDayShowsTheNight(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public void messageShowsTheLightIfAsked(GameTestHelper helper) {
+        SleepInDarknessGameTests.messageShowsTheLightIfAsked(helper);
+    }
 }

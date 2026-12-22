@@ -1,14 +1,19 @@
 {
   "notification.sleep_in_darkness.too_bright": "Het is hier te licht om in slaap te vallen",
   "notification.sleep_in_darkness.holding_light": "Leg je licht weg om in slaap te vallen",
+  "notification.sleep_in_darkness.woken_up": "Het licht heeft je wakker gemaakt",
   "tooltip.sleep_in_darkness.dark_enough": "Donker genoeg om te slapen (%s/%s)",
+  "tooltip.sleep_in_darkness.dark_enough_at_night": "'s Nachts donker genoeg (%s/%s)",
   "tooltip.sleep_in_darkness.too_bright": "Te licht (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_block_light": "Te veel bloklicht (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_sky_light": "Te veel hemellicht (%s/%s)",
   "tooltip.sleep_in_darkness.holding_light": "Te licht met een licht in je hand (%s/%s)",
+  "tooltip.sleep_in_darkness.sleep_mask": "Je slaapmasker houdt het licht tegen",
   "tooltip.sleep_in_darkness.any_light": "Licht maakt hier niet uit",
   "advancements.sleep_in_darkness.lights_out.title": "Lichten uit",
   "advancements.sleep_in_darkness.lights_out.description": "Val in slaap in volledige duisternis",
+  "advancements.sleep_in_darkness.beauty_sleep.title": "Schoonheidsslaapje",
+  "advancements.sleep_in_darkness.beauty_sleep.description": "Val in slaap in fel licht met een slaapmasker op",
   "config.sleep_in_darkness": "Algemeen",
   "config.sleep_in_darkness.maxLightLevel": "Maximaal lichtniveau",
   "config.sleep_in_darkness.maxLightLevel.tooltip": "Het hoogste lichtniveau waarin een bed mag staan om in slaap te vallen. Bloklicht of hemellicht telt mee, welke van de twee het felst is. 0 vereist volledige duisternis, 15 schakelt deze grens uit.",
@@ -17,5 +22,9 @@
   "config.sleep_in_darkness.maxSkyLightLevel": "Maximaal hemellicht",
   "config.sleep_in_darkness.maxSkyLightLevel.tooltip": "Het felste hemellicht (zon- en maanlicht) waarin een bed mag staan. 15 schakelt deze grens uit.",
   "config.sleep_in_darkness.heldLightKeepsYouAwake": "Licht in je hand houdt je wakker",
-  "config.sleep_in_darkness.heldLightKeepsYouAwake.tooltip": "Of een licht dat je vasthoudt, zoals een fakkel of lantaarn, meetelt voor het lichtniveau bij je bed, zoals een mod voor dynamisch licht je omgeving verlicht."
+  "config.sleep_in_darkness.heldLightKeepsYouAwake.tooltip": "Of een licht dat je vasthoudt, zoals een fakkel of lantaarn, meetelt voor het lichtniveau bij je bed, zoals een mod voor dynamisch licht je omgeving verlicht.",
+  "config.sleep_in_darkness.lightWakesYouUp": "Licht maakt je wakker",
+  "config.sleep_in_darkness.lightWakesYouUp.tooltip": "Of je wakker wordt als bloklicht (fakkels, lantaarns, lava...) je bed tijdens het slapen verder verlicht dan de limieten. Zonlicht en maanlicht maken je niet wakker.",
+  "config.sleep_in_darkness.showLightLevelInMessage": "Lichtniveau in melding tonen",
+  "config.sleep_in_darkness.showLightLevelInMessage.tooltip": "Of de melding dat het te licht is ook het lichtniveau bij je bed en de limiet toont, zoals (11/7)."
 }

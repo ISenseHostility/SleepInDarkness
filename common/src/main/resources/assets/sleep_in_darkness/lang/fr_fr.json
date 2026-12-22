@@ -1,14 +1,19 @@
 {
   "notification.sleep_in_darkness.too_bright": "Il fait trop clair pour s'endormir ici",
   "notification.sleep_in_darkness.holding_light": "Rangez votre lumière pour vous endormir",
+  "notification.sleep_in_darkness.woken_up": "La lumière vous a réveillé",
   "tooltip.sleep_in_darkness.dark_enough": "Assez sombre pour dormir (%s/%s)",
+  "tooltip.sleep_in_darkness.dark_enough_at_night": "Assez sombre la nuit (%s/%s)",
   "tooltip.sleep_in_darkness.too_bright": "Trop lumineux (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_block_light": "Trop de lumière de bloc (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_sky_light": "Trop de lumière du ciel (%s/%s)",
   "tooltip.sleep_in_darkness.holding_light": "Trop lumineux avec une lumière en main (%s/%s)",
+  "tooltip.sleep_in_darkness.sleep_mask": "Votre masque de sommeil bloque la lumière",
   "tooltip.sleep_in_darkness.any_light": "La lumière n'a pas d'importance ici",
   "advancements.sleep_in_darkness.lights_out.title": "Extinction des feux",
   "advancements.sleep_in_darkness.lights_out.description": "Endormez-vous dans l'obscurité totale",
+  "advancements.sleep_in_darkness.beauty_sleep.title": "Sommeil réparateur",
+  "advancements.sleep_in_darkness.beauty_sleep.description": "Endormez-vous en pleine lumière avec un masque de sommeil",
   "config.sleep_in_darkness": "Général",
   "config.sleep_in_darkness.maxLightLevel": "Niveau de lumière maximal",
   "config.sleep_in_darkness.maxLightLevel.tooltip": "Le niveau de lumière le plus élevé autorisé autour d'un lit pour s'endormir, en comptant la lumière des blocs ou celle du ciel, la plus forte des deux. 0 exige l'obscurité totale, 15 désactive cette limite.",
@@ -17,5 +22,9 @@
   "config.sleep_in_darkness.maxSkyLightLevel": "Lumière du ciel maximale",
   "config.sleep_in_darkness.maxSkyLightLevel.tooltip": "La lumière du ciel la plus forte (soleil et lune) autorisée autour d'un lit. 15 désactive cette limite.",
   "config.sleep_in_darkness.heldLightKeepsYouAwake": "Une lumière en main empêche de dormir",
-  "config.sleep_in_darkness.heldLightKeepsYouAwake.tooltip": "Indique si une lumière tenue en main, comme une torche ou une lanterne, compte dans le niveau de lumière de votre lit, comme un mod de lumière dynamique éclaire les alentours."
+  "config.sleep_in_darkness.heldLightKeepsYouAwake.tooltip": "Indique si une lumière tenue en main, comme une torche ou une lanterne, compte dans le niveau de lumière de votre lit, comme un mod de lumière dynamique éclaire les alentours.",
+  "config.sleep_in_darkness.lightWakesYouUp": "La lumière vous réveille",
+  "config.sleep_in_darkness.lightWakesYouUp.tooltip": "Indique si vous vous réveillez quand la lumière de bloc (torches, lanternes, lave...) éclaire votre lit au-delà des limites pendant votre sommeil. La lumière du soleil et de la lune ne vous réveille pas.",
+  "config.sleep_in_darkness.showLightLevelInMessage": "Afficher le niveau de lumière dans le message",
+  "config.sleep_in_darkness.showLightLevelInMessage.tooltip": "Indique si le message signalant qu'il fait trop clair affiche aussi le niveau de lumière de votre lit et la limite, par exemple (11/7)."
 }

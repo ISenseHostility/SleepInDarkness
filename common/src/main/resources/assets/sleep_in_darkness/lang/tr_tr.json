@@ -1,14 +1,19 @@
 {
   "notification.sleep_in_darkness.too_bright": "Burası uyumak için fazla aydınlık",
   "notification.sleep_in_darkness.holding_light": "Uyumak için ışığını kaldır",
+  "notification.sleep_in_darkness.woken_up": "Işık seni uyandırdı",
   "tooltip.sleep_in_darkness.dark_enough": "Uyumak için yeterince karanlık (%s/%s)",
+  "tooltip.sleep_in_darkness.dark_enough_at_night": "Geceleri yeterince karanlık (%s/%s)",
   "tooltip.sleep_in_darkness.too_bright": "Fazla aydınlık (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_block_light": "Fazla blok ışığı (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_sky_light": "Fazla gökyüzü ışığı (%s/%s)",
   "tooltip.sleep_in_darkness.holding_light": "Elindeki ışık yüzünden fazla aydınlık (%s/%s)",
+  "tooltip.sleep_in_darkness.sleep_mask": "Uyku masken ışığı engelliyor",
   "tooltip.sleep_in_darkness.any_light": "Burada ışık önemli değil",
   "advancements.sleep_in_darkness.lights_out.title": "Işıklar Sönsün",
   "advancements.sleep_in_darkness.lights_out.description": "Tam karanlıkta uykuya dal",
+  "advancements.sleep_in_darkness.beauty_sleep.title": "Güzellik Uykusu",
+  "advancements.sleep_in_darkness.beauty_sleep.description": "Uyku maskesi takarak parlak ışıkta uykuya dal",
   "config.sleep_in_darkness": "Genel",
   "config.sleep_in_darkness.maxLightLevel": "En yüksek ışık seviyesi",
   "config.sleep_in_darkness.maxLightLevel.tooltip": "Uyuyabilmen için yatağın bulunabileceği en yüksek ışık seviyesi. Blok ışığı ile gökyüzü ışığından hangisi daha parlaksa o sayılır. 0 tam karanlık ister, 15 bu sınırı kapatır.",
@@ -17,5 +22,9 @@
   "config.sleep_in_darkness.maxSkyLightLevel": "En yüksek gökyüzü ışığı",
   "config.sleep_in_darkness.maxSkyLightLevel.tooltip": "Yatağın bulunabileceği en parlak gökyüzü ışığı (güneş ve ay ışığı). 15 bu sınırı kapatır.",
   "config.sleep_in_darkness.heldLightKeepsYouAwake": "Eldeki ışık uyutmaz",
-  "config.sleep_in_darkness.heldLightKeepsYouAwake.tooltip": "Meşale ya da fener gibi elinde tuttuğun bir ışığın yatağındaki ışık seviyesine sayılıp sayılmayacağı; tıpkı dinamik ışık modlarının çevreni aydınlatması gibi."
+  "config.sleep_in_darkness.heldLightKeepsYouAwake.tooltip": "Meşale ya da fener gibi elinde tuttuğun bir ışığın yatağındaki ışık seviyesine sayılıp sayılmayacağı; tıpkı dinamik ışık modlarının çevreni aydınlatması gibi.",
+  "config.sleep_in_darkness.lightWakesYouUp": "Işık seni uyandırır",
+  "config.sleep_in_darkness.lightWakesYouUp.tooltip": "Sen uyurken blok ışığı (meşaleler, fenerler, lav...) yatağını sınırların üzerinde aydınlatırsa uyanıp uyanmayacağın. Güneş ve ay ışığı seni uyandırmaz.",
+  "config.sleep_in_darkness.showLightLevelInMessage": "Mesajda ışık seviyesini göster",
+  "config.sleep_in_darkness.showLightLevelInMessage.tooltip": "Fazla aydınlık olduğunu söyleyen mesajın yatağındaki ışık seviyesini ve sınırı da (11/7) gibi gösterip göstermeyeceği."
 }

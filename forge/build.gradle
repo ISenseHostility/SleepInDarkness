@@ -72,8 +72,18 @@ tasks.matching { it.name == 'runGameTestServer' }.configureEach {
     }
 }
 
-// The mod has no mixins yet, so the mixin refmap setup is left out: reobfJar fails when the annotation processor has
-// nothing to write. The mixin configs are still listed in the jar manifest by multiloader-common.
+// Released jars run against the game's obfuscated (SRG) names, so the Forge mixins need a refmap. The mixins from common
+// don't get one: there are none, and reobfJar fails when the annotation processor has nothing to write. The jar lists its
+// mixin configs in the manifest, through multiloader-common. The runs above need them listed here.
+mixin {
+    add(sourceSets.main, "${mod_id}.forge.refmap.json")
+    config("${mod_id}.mixins.json")
+    config("${mod_id}.forge.mixins.json")
+}
+
+dependencies {
+    annotationProcessor "org.spongepowered:mixin:${mixin_version}:processor"
+}
 
 apply from: rootProject.file('repositories.gradle')
 apply from: 'dependencies.gradle'
