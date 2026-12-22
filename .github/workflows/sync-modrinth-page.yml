@@ -1,11 +1,8 @@
 name: sync-modrinth-page
 # Replaces the description on Modrinth with modpage.md. Publishing a file doesn't touch the description.
+# Run it by hand. MODRINTH_TOKEN needs the "Write projects" permission for this.
 on:
   workflow_dispatch:
-  workflow_call:
-    secrets:
-      MODRINTH_TOKEN:
-        required: true
 
 permissions:
   contents: read
