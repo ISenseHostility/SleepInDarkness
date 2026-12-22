@@ -1,0 +1,32 @@
+name: sync-modrinth-page
+# Replaces the description on Modrinth with modpage.md. Publishing a file doesn't touch the description.
+on:
+  workflow_dispatch:
+  workflow_call:
+    secrets:
+      MODRINTH_TOKEN:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Validate gradle wrapper
+        uses: gradle/actions/wrapper-validation@v3
+      - name: Setup JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: 25
+          distribution: temurin
+          cache: 'gradle'
+      - name: Make gradle wrapper executable
+        run: chmod +x ./gradlew
+      - name: Sync modpage.md to Modrinth
+        run: ./gradlew :fabric:modrinthSyncBody
+        env:
+          MODRINTH_TOKEN: ${{secrets.MODRINTH_TOKEN}}

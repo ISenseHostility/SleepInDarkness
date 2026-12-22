@@ -188,3 +188,10 @@ jobs:
       - create-release
       - build-common
       - build-release
+  # The page covers every version, so only the main branch updates it.
+  sync-modrinth-page:
+    needs: publish-release
+    if: github.ref_name == 'latest'
+    uses: ./.github/workflows/sync-modrinth-page.yml
+    secrets:
+      MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
