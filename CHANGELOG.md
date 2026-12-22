@@ -2,6 +2,15 @@
 
 ---
 
+## 26.4.1.3
+
+- 💡 New option `lightWakesYouUp`, off by default: when a torch, lamp or other block light brightens your bed past the limits while you sleep, you wake up. Sunlight and moonlight don't wake you.
+- 🎃 Sleep masks: with a carved pumpkin on your head you can sleep in any light. Data packs can change which items count through the new `sleep_in_darkness:sleep_masks` item tag.
+- 🏆 New advancement, **Beauty Sleep**: fall asleep in bright light with a sleep mask on.
+- 🔢 New option `showLightLevelInMessage`, off by default: the message that says it's too bright also shows the light level at your bed and the limit, like *It's too bright to fall asleep here (11/7)*.
+- 🔍 By day, the Jade and WTHIT bed tooltip shows whether the bed will be dark enough at night, like *Dark enough at night (4/7)*, instead of calling every bed near a window too bright.
+- 🐛 On Forge, trying to sleep in a bed that's too bright now sets your respawn point, like on Fabric and NeoForge. By day, you get the usual message that you can only sleep at night.
+
 ## 26.4.1.2
 
 - 🖥️ Only the server needs the mod. Players without it can join a server that has it: the server does the light check, and they get the messages and the Lights Out advancement in English. Players who install it as well get the Jade and WTHIT bed tooltip and the messages in their own language. Tested with an unmodded game joining Fabric, Forge and NeoForge servers.

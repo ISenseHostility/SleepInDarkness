@@ -32,12 +32,14 @@ It's a light touch on survival that changes how you build. Your well-lit base su
 
 - **🌑 Darkness-based sleeping:** the light level at your bed has to be at or below a limit (7 by default), otherwise you stay awake.
 - **🔦 Every light counts:** torches, lanterns, glowstone, lava and modded light sources all count, because the mod reads the game's real light level.
-- **💬 Clear feedback:** a red *"It's too bright to fall asleep here"* message tells you exactly why you can't sleep.
+- **💬 Clear feedback:** a red *"It's too bright to fall asleep here"* message tells you exactly why you can't sleep. Turn on `showLightLevelInMessage` to see the light level in it too.
 - **⚙️ Your rules:** one light limit for everything, plus optional separate limits for block light and sky light, each from 0 (pitch black) to 15 (sleep anywhere).
-- **🔍 Bed tooltip:** with Jade or WTHIT, look at a bed to see whether it's dark enough to sleep in, like *Dark enough to sleep (4/7)*.
+- **🔍 Bed tooltip:** with Jade or WTHIT, look at a bed to see whether it's dark enough to sleep in, like *Dark enough to sleep (4/7)*. By day it tells you whether the bed will be dark enough at night.
 - **🔦 Held lights (optional):** turn on `heldLightKeepsYouAwake` and a torch or lantern in your hand keeps you awake too, just like with a dynamic lights mod.
+- **💡 Light wakes you up (optional):** turn on `lightWakesYouUp` and a torch or lamp that lights up your bed while you sleep wakes you.
+- **🎃 Sleep masks:** wear a carved pumpkin and you can sleep in any light. Data packs can turn other items into sleep masks.
 - **🌍 Per-dimension rules:** a dimension type tag turns the light check off in the dimensions you choose, modded ones included.
-- **🏆 Lights Out:** fall asleep in complete darkness, at light level 0, to earn a new advancement.
+- **🏆 Two advancements:** fall asleep in complete darkness, at light level 0, for *Lights Out*, and in bright light with a sleep mask on for *Beauty Sleep*.
 - **🖥️ Server-side:** only the server needs it. Players can join without it and get its messages in English.
 - **🌐 Translated:** English, German, Spanish, French, Italian, Japanese, Korean, Dutch, Polish, Brazilian Portuguese, Russian, Turkish, Ukrainian and Chinese, with English fallback text for players who don't have the translations.
 - **🛏️ Plays fair with vanilla:** the usual rules still apply (it has to be night, no monsters nearby); this adds one more.
@@ -49,7 +51,9 @@ It's a light touch on survival that changes how you build. Your well-lit base su
 
 When a player tries to sleep, the mod reads the light level at the bed: the brighter of the block light (torches, lamps, lava…) and the sky light at that spot. If it's above `maxLightLevel`, the attempt is cancelled with a message. Block light and sky light can also get limits of their own (`maxBlockLightLevel` and `maxSkyLightLevel`), so a server can, for example, allow moonlight but not torches.
 
-With Jade or WTHIT installed, looking at a bed shows the same check: *Dark enough to sleep (4/7)* or *Too bright (11/7)*, with the light at the bed first and the limit second. The server sends its config to every player who has the mod, so the tooltip uses the server's limits.
+With Jade or WTHIT installed, looking at a bed shows the same check: *Dark enough to sleep (4/7)* or *Too bright (11/7)*, with the light at the bed first and the limit second. The server sends its config to every player who has the mod, so the tooltip uses the server's limits. By day, sunlight would make every bed with a window too bright, so the tooltip shows the light it will have at night instead: *Dark enough at night (4/7)*.
+
+The check only decides whether you fall asleep. Trying to sleep in a bright bed still makes it your respawn point.
 
 <img src="branding/light-levels.png" alt="Light levels 0 to 7 let you sleep, 8 to 15 are too bright" width="100%">
 
@@ -67,7 +71,7 @@ Download the mod from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/
 | [Forge](https://files.minecraftforge.net/) | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) |
 | [NeoForge](https://neoforged.net/) | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) |
 
-For multiplayer, only the server needs it. Players without the mod can still join: the server does the light check, and they get its messages and the Lights Out advancement in English. Players who install it as well get the Jade and WTHIT bed tooltip and the messages in their own language.
+For multiplayer, only the server needs it. Players without the mod can still join: the server does the light check, and they get its messages and the advancements in English. Players who install it as well get the Jade and WTHIT bed tooltip and the messages in their own language.
 
 <a name="supported-versions"></a>
 <img src="branding/headers/supported-versions.png" alt="Supported versions" width="100%">
@@ -98,6 +102,10 @@ maxBlockLightLevel = 15
 maxSkyLightLevel = 15
 # Whether a light you hold in either hand, like a torch or a lantern, counts toward the light level at your bed, the way a dynamic lights mod lights up your surroundings.
 heldLightKeepsYouAwake = false
+# Whether light wakes you up: if block light (torches, lanterns, lava...) brightens your bed past the limits while you sleep, you wake up. Sunlight and moonlight don't wake you.
+lightWakesYouUp = false
+# Whether the message that says it's too bright also shows the light level at your bed and the limit, like "It's too bright to fall asleep here (11/7)".
+showLightLevelInMessage = false
 ```
 
 | Option | Default | Range | What it does |
@@ -106,16 +114,19 @@ heldLightKeepsYouAwake = false
 | `maxBlockLightLevel` | `15` | `0` to `15` | The brightest block light (torches, lanterns, lava, glowing blocks from other mods) a bed may be in. `15` turns this limit off. |
 | `maxSkyLightLevel` | `15` | `0` to `15` | The brightest sky light a bed may be in. It's dimmed for the time of day and the weather, so under the open sky at night it's about 4. `15` turns this limit off. |
 | `heldLightKeepsYouAwake` | `false` | `true` or `false` | Whether a light in either hand counts toward the light at your bed, as block light as bright as the held block would give off (14 for a torch, 15 for a lantern). Turn it on in packs with a dynamic lights mod, or if your shaders light up a held torch. |
+| `lightWakesYouUp` | `false` | `true` or `false` | Whether you wake up when block light brightens your bed past the limits while you sleep, for example because someone places a torch or switches on a lamp. Sunlight and moonlight don't wake you, and neither does any light while you wear a sleep mask. |
+| `showLightLevelInMessage` | `false` | `true` or `false` | Whether the message that says it's too bright also shows the light level at your bed and the limit, like *It's too bright to fall asleep here (11/7)*. |
 
 A bed has to stay within all three limits. A value outside 0 to 15 counts as the nearest end, so `-1` works like `0` and `20` like `15`.
 
 - **Moonlight is fine, torches aren't:** set `maxBlockLightLevel = 0`. You can sleep under the stars, but no torchlight may reach your bed.
 - **Torches are fine, the open sky isn't:** set `maxLightLevel = 15` and `maxSkyLightLevel = 0`. You have to sleep indoors, away from open windows and doors, but a lit bedroom is fine. Sky light shines through glass, so a glass roof counts as open sky.
 
-**Data packs** decide where the light check is skipped, through two tags:
+**Data packs** decide where the light check is skipped, through three tags:
 
 - `data/sleep_in_darkness/tags/block/ignores_light.json` lists beds that skip it, like hammocks and coffins (`tags/blocks/` on 1.20.1).
 - `data/sleep_in_darkness/tags/dimension_type/ignores_light.json` lists dimension types where beds skip it. It's empty by default.
+- `data/sleep_in_darkness/tags/item/sleep_masks.json` lists the items that work as a sleep mask when you wear them on your head. It holds the carved pumpkin by default (`tags/items/` on 1.20.1).
 
 For example, to skip the check in a modded dimension whose dimension type is `examplemod:sunny_realm` (usually the same id as the dimension), without breaking the tag when that mod isn't installed:
 
@@ -134,7 +145,7 @@ For example, to skip the check in a modded dimension whose dimension type is `ex
 - **Dimensions:** the light check works in any dimension where beds work. To turn it off in a dimension, add its dimension type to the `sleep_in_darkness:ignores_light` dimension type tag (see [Configuration](#configuration)).
 - **Jade and WTHIT:** their tooltip on a bed shows whether it's dark enough to sleep in. So does The One Probe on Forge 1.20.1 and NeoForge 1.21.1. On Forge 1.21.1, Balm doesn't connect to Jade, so Jade doesn't show the line there.
 - **Dynamic lights mods:** turn on `heldLightKeepsYouAwake` so the torch in your hand keeps you awake, the same way it lights up the room.
-- **Other sleep mods:** Sleep in Darkness only adds a check through each loader's sleep event and doesn't replace vanilla sleeping, so it generally gets along with mods that change what happens once you're asleep.
+- **Other sleep mods:** Sleep in Darkness only adds a check at the point where each loader lets other mods refuse sleep, and doesn't replace vanilla sleeping, so it generally gets along with mods that change what happens once you're asleep.
 - **Vampirism** (Forge 1.20.1, NeoForge 1.21.1 and 26.1.2): a closed coffin is dark inside, so coffins skip the light check and vampires can sleep in them by day.
 - **Traveler's Backpack:** its sleeping bags still need darkness, like any bed.
 - **Hourglass** (Forge 1.20.1): it changes how the night passes once players are asleep, so the two work together. If you allow daytime naps in Hourglass, they still need a dark bed.
@@ -165,7 +176,7 @@ The jars end up in `fabric/build/libs`, `forge/build/libs` and `neoforge/build/l
 ./gradlew :fabric:runGameTestServer
 ```
 
-Swap `fabric` for `forge` or `neoforge`. The server starts, runs every test and stops, and the task fails if a test does. The [`gametest`](.github/workflows/gametest.yml) workflow runs them for every loader on each push and pull request.
+Swap `fabric` for `forge` or `neoforge`. The server starts, runs every test and stops, and the task fails if a test does. The [`gametest`](.github/workflows/gametest.yml) workflow runs them for every loader on each push to a version branch and on each pull request, and a release is only published once they pass.
 
 **Project layout**
 
@@ -173,7 +184,7 @@ Swap `fabric` for `forge` or `neoforge`. The server starts, runs every test and 
 | --- | --- |
 | [`common/`](common) | Shared code: the light check, the bed tooltip, the config and the translations |
 | [`fabric/`](fabric) | Fabric entrypoint, hooked into `EntitySleepEvents.ALLOW_SLEEPING` |
-| [`forge/`](forge) | Forge entrypoint, hooked into `PlayerSleepInBedEvent` |
+| [`forge/`](forge) | Forge entrypoint, with a mixin into `Player#startSleepInBed`, since `PlayerSleepInBedEvent` fires before the bed becomes the respawn point |
 | [`neoforge/`](neoforge) | NeoForge entrypoint, hooked into `CanPlayerSleepEvent` |
 | [`common/src/gametest/`](common/src/gametest) | The GameTests, shared by every loader |
 | `<loader>/src/gametest/` | Registers the GameTests with each loader |
@@ -184,7 +195,7 @@ Swap `fabric` for `forge` or `neoforge`. The server starts, runs every test and 
 <a name="support"></a>
 <img src="branding/headers/support.png" alt="Support" width="100%">
 
-Bugs, crashes and ideas go to the [issue tracker](https://github.com/ISenseHostility/SleepInDarkness/issues). Please include your Minecraft version, mod loader and a log if something crashed.
+Bugs, crashes and ideas go to the [issue tracker](https://github.com/ISenseHostility/SleepInDarkness/issues). The bug report form asks for what's needed, like your Minecraft version, mod loader and a log if something crashed.
 
 Sleep in Darkness is © 2025 ISenseHostility, all rights reserved. See [LICENSE](LICENSE).
 
