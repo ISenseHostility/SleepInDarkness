@@ -2,6 +2,11 @@
 
 ---
 
+## 26.1.2.7
+
+- 🌕 New option `moonPhasesMatter`, off by default: the phase of the moon changes how bright the night is. Under the open sky, a bed is at light level 10 at a full moon and 0 at a new moon, instead of always 4. With the default limit of 7, a full moon keeps you awake outdoors and right by a window. Rain hides the moon.
+- 💚 New option `wellRested`, off by default: sleep through the night in complete darkness, at light level 0, and you wake up with Regeneration for 30 seconds.
+
 ## 26.1.2.6
 
 - 💡 New option `lightWakesYouUp`, off by default: when a torch, lamp or other block light brightens your bed past the limits while you sleep, you wake up. Sunlight and moonlight don't wake you.

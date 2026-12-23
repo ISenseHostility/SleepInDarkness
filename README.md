@@ -23,6 +23,12 @@ The mod is designed with maximum compatibility in mind, using Balm for seamless 
 - 💡 **Light Wakes You Up (optional)**  
   With `lightWakesYouUp = true`, you wake up when a torch, lamp or other block light brightens your bed past the limits while you sleep. Sunlight and moonlight don't wake you. It's off by default.
 
+- 🌕 **Moon Phases (optional)**  
+  With `moonPhasesMatter = true`, the moon decides how bright the night is: under the open sky, a bed is at light level 10 at a full moon and 0 at a new moon, instead of always 4. A full moon keeps you awake outdoors and right by a window, unless it rains. It's off by default.
+
+- 💚 **Well Rested (optional)**  
+  With `wellRested = true`, sleeping through the night in complete darkness, at light level 0, gives you Regeneration for 30 seconds in the morning. It's off by default.
+
 - 🎃 **Sleep Masks**  
   Wear a carved pumpkin and you can sleep in any light. The `sleep_in_darkness:sleep_masks` item tag lists what counts as a sleep mask, and data packs can change it.
 
