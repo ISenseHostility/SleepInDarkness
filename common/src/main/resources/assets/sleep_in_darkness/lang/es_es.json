@@ -25,6 +25,10 @@
   "sleep_in_darkness.configuration.heldLightKeepsYouAwake.tooltip": "Si una luz que lleves en la mano, como una antorcha o un farol, cuenta para el nivel de luz de tu cama, igual que un mod de luces dinámicas ilumina tu entorno.",
   "sleep_in_darkness.configuration.lightWakesYouUp": "La luz te despierta",
   "sleep_in_darkness.configuration.lightWakesYouUp.tooltip": "Si te despiertas cuando la luz de bloques (antorchas, faroles, lava...) ilumina tu cama por encima de los límites mientras duermes. La luz del sol y de la luna no te despierta.",
+  "sleep_in_darkness.configuration.moonPhasesMatter": "Las fases lunares importan",
+  "sleep_in_darkness.configuration.moonPhasesMatter.tooltip": "Si la fase de la luna cambia la claridad de la noche. A cielo abierto, una cama tiene nivel de luz 10 con luna llena y 0 con luna nueva, en lugar de siempre 4. La lluvia oculta la luna.",
+  "sleep_in_darkness.configuration.wellRested": "Bien descansado",
+  "sleep_in_darkness.configuration.wellRested.tooltip": "Si te despiertas con Regeneración durante 30 segundos después de dormir toda la noche en completa oscuridad, con nivel de luz 0.",
   "sleep_in_darkness.configuration.showLightLevelInMessage": "Mostrar el nivel de luz en el mensaje",
   "sleep_in_darkness.configuration.showLightLevelInMessage.tooltip": "Si el mensaje que avisa de que hay demasiada luz muestra también el nivel de luz de tu cama y el límite, como (11/7)."
 }

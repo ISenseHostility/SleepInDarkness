@@ -27,6 +27,10 @@
   "sleep_in_darkness.configuration.heldLightKeepsYouAwake.tooltip": "Whether a light you hold, like a torch or a lantern, counts toward the light level at your bed, the way a dynamic lights mod lights up your surroundings.",
   "sleep_in_darkness.configuration.lightWakesYouUp": "Light wakes you up",
   "sleep_in_darkness.configuration.lightWakesYouUp.tooltip": "Whether you wake up when block light (torches, lanterns, lava...) brightens your bed past the limits while you sleep. Sunlight and moonlight don't wake you.",
+  "sleep_in_darkness.configuration.moonPhasesMatter": "Moon phases matter",
+  "sleep_in_darkness.configuration.moonPhasesMatter.tooltip": "Whether the phase of the moon changes how bright the night is. Under the open sky, a bed is at light level 10 at a full moon and 0 at a new moon, instead of always 4. Rain hides the moon.",
+  "sleep_in_darkness.configuration.wellRested": "Well rested",
+  "sleep_in_darkness.configuration.wellRested.tooltip": "Whether you wake up with Regeneration for 30 seconds after you sleep through the night in complete darkness, at light level 0.",
   "sleep_in_darkness.configuration.showLightLevelInMessage": "Show light level in message",
   "sleep_in_darkness.configuration.showLightLevelInMessage.tooltip": "Whether the message that says it's too bright also shows the light level at your bed and the limit, like (11/7)."
 }

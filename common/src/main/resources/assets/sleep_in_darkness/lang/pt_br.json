@@ -25,6 +25,10 @@
   "sleep_in_darkness.configuration.heldLightKeepsYouAwake.tooltip": "Se uma luz que você segura, como uma tocha ou lanterna, conta para o nível de luz da sua cama, assim como um mod de luz dinâmica ilumina o ambiente.",
   "sleep_in_darkness.configuration.lightWakesYouUp": "A luz acorda você",
   "sleep_in_darkness.configuration.lightWakesYouUp.tooltip": "Se você acorda quando a luz de bloco (tochas, lanternas, lava...) ilumina sua cama além dos limites enquanto você dorme. A luz do sol e da lua não acorda você.",
+  "sleep_in_darkness.configuration.moonPhasesMatter": "Fases da lua importam",
+  "sleep_in_darkness.configuration.moonPhasesMatter.tooltip": "Se a fase da lua muda a claridade da noite. A céu aberto, uma cama fica no nível de luz 10 na lua cheia e 0 na lua nova, em vez de sempre 4. A chuva esconde a lua.",
+  "sleep_in_darkness.configuration.wellRested": "Bem descansado",
+  "sleep_in_darkness.configuration.wellRested.tooltip": "Se você acorda com Regeneração por 30 segundos depois de dormir a noite toda na escuridão total, no nível de luz 0.",
   "sleep_in_darkness.configuration.showLightLevelInMessage": "Mostrar nível de luz na mensagem",
   "sleep_in_darkness.configuration.showLightLevelInMessage.tooltip": "Se a mensagem que diz que está claro demais também mostra o nível de luz da sua cama e o limite, como (11/7)."
 }

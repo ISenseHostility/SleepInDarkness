@@ -25,6 +25,10 @@
   "sleep_in_darkness.configuration.heldLightKeepsYouAwake.tooltip": "手持的光源（如火把或燈籠）是否計入床所在位置的光照等級，就像動態光源模組照亮周圍一樣。",
   "sleep_in_darkness.configuration.lightWakesYouUp": "光線會弄醒你",
   "sleep_in_darkness.configuration.lightWakesYouUp.tooltip": "睡覺時，如果方塊光照（火把、燈籠、熔岩等）使床的亮度超過上限，你是否會醒來。陽光和月光不會弄醒你。",
+  "sleep_in_darkness.configuration.moonPhasesMatter": "月相影響亮度",
+  "sleep_in_darkness.configuration.moonPhasesMatter.tooltip": "月相是否會改變夜晚的亮度。露天的床在滿月時光照等級為 10，新月時為 0，而不是始終為 4。下雨時月亮會被遮住。",
+  "sleep_in_darkness.configuration.wellRested": "充分休息",
+  "sleep_in_darkness.configuration.wellRested.tooltip": "在完全黑暗（光照等級 0）中睡過整晚後，醒來時是否獲得 30 秒的回復效果。",
   "sleep_in_darkness.configuration.showLightLevelInMessage": "在訊息中顯示光照等級",
   "sleep_in_darkness.configuration.showLightLevelInMessage.tooltip": "提示太亮的訊息是否同時顯示床所在位置的光照等級和上限，例如 (11/7)。"
 }
