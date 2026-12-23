@@ -25,6 +25,10 @@
   "config.sleep_in_darkness.heldLightKeepsYouAwake.tooltip": "Учитывается ли свет в руке, например факел или фонарь, в уровне света у кровати — так же, как мод динамического освещения освещает всё вокруг.",
   "config.sleep_in_darkness.lightWakesYouUp": "Свет будит вас",
   "config.sleep_in_darkness.lightWakesYouUp.tooltip": "Просыпаетесь ли вы, если во время сна свет от блоков (факелы, фонари, лава...) освещает кровать сильнее пределов. Солнечный и лунный свет вас не будит.",
+  "config.sleep_in_darkness.moonPhasesMatter": "Учитывать фазы луны",
+  "config.sleep_in_darkness.moonPhasesMatter.tooltip": "Меняет ли фаза луны яркость ночи. Под открытым небом уровень света у кровати равен 10 в полнолуние и 0 в новолуние, а не всегда 4. Дождь скрывает луну.",
+  "config.sleep_in_darkness.wellRested": "Хороший отдых",
+  "config.sleep_in_darkness.wellRested.tooltip": "Получаете ли вы Регенерацию на 30 секунд, проспав всю ночь в полной темноте, при уровне света 0.",
   "config.sleep_in_darkness.showLightLevelInMessage": "Показывать уровень света в сообщении",
   "config.sleep_in_darkness.showLightLevelInMessage.tooltip": "Показывает ли сообщение о слишком ярком свете также уровень света у кровати и предел, например (11/7)."
 }

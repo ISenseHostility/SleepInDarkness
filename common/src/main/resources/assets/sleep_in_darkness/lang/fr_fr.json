@@ -25,6 +25,10 @@
   "config.sleep_in_darkness.heldLightKeepsYouAwake.tooltip": "Indique si une lumière tenue en main, comme une torche ou une lanterne, compte dans le niveau de lumière de votre lit, comme un mod de lumière dynamique éclaire les alentours.",
   "config.sleep_in_darkness.lightWakesYouUp": "La lumière vous réveille",
   "config.sleep_in_darkness.lightWakesYouUp.tooltip": "Indique si vous vous réveillez quand la lumière de bloc (torches, lanternes, lave...) éclaire votre lit au-delà des limites pendant votre sommeil. La lumière du soleil et de la lune ne vous réveille pas.",
+  "config.sleep_in_darkness.moonPhasesMatter": "Les phases de la lune comptent",
+  "config.sleep_in_darkness.moonPhasesMatter.tooltip": "Indique si la phase de la lune change la clarté de la nuit. À ciel ouvert, un lit est au niveau de lumière 10 à la pleine lune et 0 à la nouvelle lune, au lieu de toujours 4. La pluie cache la lune.",
+  "config.sleep_in_darkness.wellRested": "Bien reposé",
+  "config.sleep_in_darkness.wellRested.tooltip": "Indique si vous vous réveillez avec Régénération pendant 30 secondes après avoir dormi toute la nuit dans l'obscurité totale, au niveau de lumière 0.",
   "config.sleep_in_darkness.showLightLevelInMessage": "Afficher le niveau de lumière dans le message",
   "config.sleep_in_darkness.showLightLevelInMessage.tooltip": "Indique si le message signalant qu'il fait trop clair affiche aussi le niveau de lumière de votre lit et la limite, par exemple (11/7)."
 }

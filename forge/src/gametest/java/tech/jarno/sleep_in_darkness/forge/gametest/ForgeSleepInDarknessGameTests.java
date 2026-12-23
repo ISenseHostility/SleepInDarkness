@@ -126,4 +126,14 @@ public class ForgeSleepInDarknessGameTests {
     public static void messageShowsTheLightIfAsked(GameTestHelper helper) {
         SleepInDarknessGameTests.messageShowsTheLightIfAsked(helper);
     }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void moonPhasesChangeTheNight(GameTestHelper helper) {
+        SleepInDarknessGameTests.moonPhasesChangeTheNight(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void darkNightLeavesYouWellRested(GameTestHelper helper) {
+        SleepInDarknessGameTests.darkNightLeavesYouWellRested(helper);
+    }
 }

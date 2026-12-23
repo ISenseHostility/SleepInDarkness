@@ -25,6 +25,10 @@
   "config.sleep_in_darkness.heldLightKeepsYouAwake.tooltip": "횃불이나 랜턴처럼 손에 든 광원이 침대의 빛 레벨에 포함되는지 여부입니다. 동적 조명 모드가 주변을 밝히는 것과 같습니다.",
   "config.sleep_in_darkness.lightWakesYouUp": "빛 때문에 잠에서 깸",
   "config.sleep_in_darkness.lightWakesYouUp.tooltip": "자는 동안 블록 빛(횃불, 랜턴, 용암 등)이 침대를 한도보다 밝게 비추면 잠에서 깨는지 여부입니다. 햇빛과 달빛으로는 깨지 않습니다.",
+  "config.sleep_in_darkness.moonPhasesMatter": "달의 위상 적용",
+  "config.sleep_in_darkness.moonPhasesMatter.tooltip": "달의 위상에 따라 밤의 밝기가 달라지는지 여부입니다. 탁 트인 하늘 아래 침대의 빛 레벨이 항상 4가 아니라 보름달일 때 10, 삭일 때 0이 됩니다. 비가 오면 달이 가려집니다.",
+  "config.sleep_in_darkness.wellRested": "푹 쉼",
+  "config.sleep_in_darkness.wellRested.tooltip": "완전한 어둠(빛 레벨 0) 속에서 밤새 자고 일어나면 30초 동안 재생 효과를 받는지 여부입니다.",
   "config.sleep_in_darkness.showLightLevelInMessage": "메시지에 빛 레벨 표시",
   "config.sleep_in_darkness.showLightLevelInMessage.tooltip": "너무 밝다는 메시지에 침대의 빛 레벨과 한도를 (11/7)처럼 함께 표시하는지 여부입니다."
 }
