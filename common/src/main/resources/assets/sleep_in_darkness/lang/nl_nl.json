@@ -25,6 +25,10 @@
   "sleep_in_darkness.configuration.heldLightKeepsYouAwake.tooltip": "Of een licht dat je vasthoudt, zoals een fakkel of lantaarn, meetelt voor het lichtniveau bij je bed, zoals een mod voor dynamisch licht je omgeving verlicht.",
   "sleep_in_darkness.configuration.lightWakesYouUp": "Licht maakt je wakker",
   "sleep_in_darkness.configuration.lightWakesYouUp.tooltip": "Of je wakker wordt als bloklicht (fakkels, lantaarns, lava...) je bed tijdens het slapen verder verlicht dan de limieten. Zonlicht en maanlicht maken je niet wakker.",
+  "sleep_in_darkness.configuration.moonPhasesMatter": "Maanfasen tellen mee",
+  "sleep_in_darkness.configuration.moonPhasesMatter.tooltip": "Of de maanfase verandert hoe licht de nacht is. Onder de open hemel staat een bed bij volle maan in lichtniveau 10 en bij nieuwe maan in 0, in plaats van altijd 4. Regen verbergt de maan.",
+  "sleep_in_darkness.configuration.wellRested": "Goed uitgerust",
+  "sleep_in_darkness.configuration.wellRested.tooltip": "Of je wakker wordt met 30 seconden Regeneratie nadat je de hele nacht in volledige duisternis hebt geslapen, bij lichtniveau 0.",
   "sleep_in_darkness.configuration.showLightLevelInMessage": "Lichtniveau in melding tonen",
   "sleep_in_darkness.configuration.showLightLevelInMessage.tooltip": "Of de melding dat het te licht is ook het lichtniveau bij je bed en de limiet toont, zoals (11/7)."
 }

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "sleep_in_darkness:dark_night_leaves_you_well_rested",
+  "structure": "sleep_in_darkness:empty",
+  "max_ticks": 200,
+  "required": true
+}

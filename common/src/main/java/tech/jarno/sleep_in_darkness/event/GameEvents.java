@@ -22,8 +22,13 @@ public class GameEvents {
                 : new Player.BedSleepingProblem(SleepInDarknessTexts.sleepProblem(result, SleepInDarkness.config()));
     }
 
-    /** With lightWakesYouUp on, wakes a sleeping player once block light brightens their bed past the limits. */
     public static void onPlayerTick(ServerPlayer player) {
+        wakeInLight(player);
+        WellRested.tick(player, player.level().getDefaultClockTime());
+    }
+
+    /** With lightWakesYouUp on, wakes a sleeping player once block light brightens their bed past the limits. */
+    private static void wakeInLight(ServerPlayer player) {
         if (!player.isSleeping()) {
             return;
         }

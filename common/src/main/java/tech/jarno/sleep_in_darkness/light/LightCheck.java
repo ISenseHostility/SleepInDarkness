@@ -1,6 +1,7 @@
 package tech.jarno.sleep_in_darkness.light;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
@@ -23,6 +24,12 @@ public final class LightCheck {
 
     /** How much a clear night dims the sky light: from 15 to 4. */
     public static final int NIGHT_SKY_DARKEN = 11;
+
+    /**
+     * With moonPhasesMatter on, the light level the moon gives an open sky at night, instead of 4. The phases start at
+     * the full moon, the way the game counts them.
+     */
+    private static final int[] MOONLIGHT = {10, 8, 5, 3, 0, 3, 5, 8};
 
     public enum Verdict {
         /** The bed is in the {@code ignores_light} block tag, like a hammock or a coffin. */
@@ -82,7 +89,7 @@ public final class LightCheck {
     public static Result check(Player player, BlockPos bedPos) {
         SleepInDarknessConfig config = SleepInDarkness.config();
         Level level = player.level();
-        return check(level, bedPos, Sleeper.of(player, config), config, level.getSkyDarken());
+        return check(level, bedPos, Sleeper.of(player, config), config, skyDarken(level, bedPos, config));
     }
 
     /**
@@ -105,19 +112,25 @@ public final class LightCheck {
     public static Result preview(Player player, BlockPos bedPos) {
         SleepInDarknessConfig config = SleepInDarkness.config();
         Level level = player.level();
-        return preview(level, bedPos, Sleeper.of(player, config), config, level.isBrightOutside(), level.getSkyDarken());
+        return preview(level, bedPos, Sleeper.of(player, config), config, level.isBrightOutside(),
+                skyDarken(level, bedPos, config), nightSkyDarken(level, bedPos, config));
     }
 
     public static Result preview(Level level, BlockPos bedPos, Sleeper sleeper, SleepInDarknessConfig config,
-                                 boolean day, int skyDarken) {
+                                 boolean day, int skyDarken, int nightSkyDarken) {
         Result now = check(level, bedPos, sleeper, config, skyDarken);
         if (!day || (now.canSleep() && now.verdict() != Verdict.WEARING_SLEEP_MASK)) {
             return now;
         }
-        Result tonight = check(level, bedPos, sleeper, config, NIGHT_SKY_DARKEN);
+        Result tonight = check(level, bedPos, sleeper, config, nightSkyDarken);
         return tonight.verdict() == Verdict.DARK_ENOUGH
                 ? new Result(Verdict.DARK_ENOUGH_AT_NIGHT, tonight.light(), tonight.limit())
                 : tonight;
+    }
+
+    /** Whether no light at all reaches the bed at {@code bedPos} at night. */
+    public static boolean isCompletelyDark(Level level, BlockPos bedPos, SleepInDarknessConfig config) {
+        return level.getMaxLocalRawBrightness(bedPos, nightSkyDarken(level, bedPos, config)) == 0;
     }
 
     /** Checks the bed at {@code bedPos} for this sleeper, with the sky light dimmed by {@code skyDarken}. */
@@ -178,6 +191,35 @@ public final class LightCheck {
             closest = new Result(Verdict.DARK_ENOUGH, skyLight, maxSkyLight);
         }
         return closest;
+    }
+
+    /** How much the sky light is dimmed right now, by the time of day, the weather and, if it matters, the moon. */
+    private static int skyDarken(Level level, BlockPos bedPos, SleepInDarknessConfig config) {
+        int skyDarken = level.getSkyDarken();
+        return config.moonPhasesMatter ? withMoon(skyDarken, moonPhase(level, bedPos), level.isRaining()) : skyDarken;
+    }
+
+    /** How much the sky light is dimmed on a clear night, tonight's if it's day. */
+    private static int nightSkyDarken(Level level, BlockPos bedPos, SleepInDarknessConfig config) {
+        return config.moonPhasesMatter ? withMoon(NIGHT_SKY_DARKEN, moonPhase(level, bedPos), false) : NIGHT_SKY_DARKEN;
+    }
+
+    /**
+     * The sky darkening with the light of the moon in this phase, from 0 for the full moon to 7. Until the sun is all
+     * the way down, the brighter of the two counts. Clouds hide the moon, so in the rain it never makes the night
+     * brighter than usual.
+     */
+    public static int withMoon(int skyDarken, int moonPhase, boolean raining) {
+        int moonlight = MOONLIGHT[moonPhase];
+        if (raining) {
+            moonlight = Math.min(moonlight, MAX_LIGHT - NIGHT_SKY_DARKEN);
+        }
+        int sunlight = skyDarken < NIGHT_SKY_DARKEN ? MAX_LIGHT - skyDarken : 0;
+        return MAX_LIGHT - Math.max(sunlight, moonlight);
+    }
+
+    private static int moonPhase(Level level, BlockPos pos) {
+        return level.environmentAttributes().getValue(EnvironmentAttributes.MOON_PHASE, pos).index();
     }
 
     /** A configured limit outside 0 to 15 is treated as the nearest end. */

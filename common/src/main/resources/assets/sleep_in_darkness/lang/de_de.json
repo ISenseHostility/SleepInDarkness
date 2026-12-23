@@ -25,6 +25,10 @@
   "sleep_in_darkness.configuration.heldLightKeepsYouAwake.tooltip": "Ob ein Licht in deiner Hand, etwa eine Fackel oder Laterne, zur Lichtstufe an deinem Bett zählt, so wie ein Mod für dynamisches Licht deine Umgebung erhellt.",
   "sleep_in_darkness.configuration.lightWakesYouUp": "Licht weckt dich auf",
   "sleep_in_darkness.configuration.lightWakesYouUp.tooltip": "Ob du aufwachst, wenn Blocklicht (Fackeln, Laternen, Lava ...) dein Bett im Schlaf über die Grenzwerte hinaus erhellt. Sonnen- und Mondlicht wecken dich nicht.",
+  "sleep_in_darkness.configuration.moonPhasesMatter": "Mondphasen zählen",
+  "sleep_in_darkness.configuration.moonPhasesMatter.tooltip": "Ob die Mondphase beeinflusst, wie hell die Nacht ist. Unter freiem Himmel hat ein Bett bei Vollmond Lichtstufe 10 und bei Neumond 0, statt immer 4. Regen verdeckt den Mond.",
+  "sleep_in_darkness.configuration.wellRested": "Gut ausgeruht",
+  "sleep_in_darkness.configuration.wellRested.tooltip": "Ob du 30 Sekunden lang Regeneration bekommst, wenn du die Nacht in völliger Dunkelheit (Lichtstufe 0) durchgeschlafen hast.",
   "sleep_in_darkness.configuration.showLightLevelInMessage": "Lichtstufe in der Meldung anzeigen",
   "sleep_in_darkness.configuration.showLightLevelInMessage.tooltip": "Ob die Meldung, dass es zu hell ist, auch die Lichtstufe an deinem Bett und den Grenzwert zeigt, etwa (11/7)."
 }
