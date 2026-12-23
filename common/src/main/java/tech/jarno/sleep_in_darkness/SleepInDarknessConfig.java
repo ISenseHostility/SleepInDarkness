@@ -30,6 +30,14 @@ public class SleepInDarknessConfig implements BalmConfigData {
     public boolean lightWakesYouUp = false;
 
     @Synced
+    @Comment("Whether the phase of the moon changes how bright the night is. Under the open sky, a bed is at light level 10 at a full moon and 0 at a new moon, instead of always 4. Rain hides the moon.")
+    public boolean moonPhasesMatter = false;
+
+    @Synced
+    @Comment("Whether you wake up well rested, with Regeneration for 30 seconds, after you sleep through the night in complete darkness, at light level 0.")
+    public boolean wellRested = false;
+
+    @Synced
     @Comment("Whether the message that says it's too bright also shows the light level at your bed and the limit, like \"It's too bright to fall asleep here (11/7)\".")
     public boolean showLightLevelInMessage = false;
 }

@@ -25,6 +25,10 @@
   "config.sleep_in_darkness.heldLightKeepsYouAwake.tooltip": "Czy światło trzymane w ręce, np. pochodnia lub latarnia, liczy się do poziomu światła przy łóżku, tak jak mod z dynamicznym oświetleniem rozświetla otoczenie.",
   "config.sleep_in_darkness.lightWakesYouUp": "Światło cię budzi",
   "config.sleep_in_darkness.lightWakesYouUp.tooltip": "Czy budzisz się, gdy podczas snu światło bloków (pochodnie, latarnie, lawa...) rozjaśni twoje łóżko powyżej limitów. Światło słońca i księżyca cię nie budzi.",
+  "config.sleep_in_darkness.moonPhasesMatter": "Fazy księżyca mają znaczenie",
+  "config.sleep_in_darkness.moonPhasesMatter.tooltip": "Czy faza księżyca zmienia jasność nocy. Pod gołym niebem łóżko ma poziom światła 10 w pełni i 0 w nowiu, zamiast zawsze 4. Deszcz zasłania księżyc.",
+  "config.sleep_in_darkness.wellRested": "Wypoczęcie",
+  "config.sleep_in_darkness.wellRested.tooltip": "Czy budzisz się z Regeneracją na 30 sekund po przespaniu całej nocy w całkowitej ciemności, przy poziomie światła 0.",
   "config.sleep_in_darkness.showLightLevelInMessage": "Pokazuj poziom światła w komunikacie",
   "config.sleep_in_darkness.showLightLevelInMessage.tooltip": "Czy komunikat o zbyt jasnym miejscu pokazuje też poziom światła przy łóżku i limit, np. (11/7)."
 }

@@ -25,6 +25,10 @@
   "config.sleep_in_darkness.heldLightKeepsYouAwake.tooltip": "松明やランタンなど、手に持った明かりをベッドの明るさレベルに含めるかどうかです。動的ライトMODが周囲を照らすのと同じ考え方です。",
   "config.sleep_in_darkness.lightWakesYouUp": "明かりで目が覚める",
   "config.sleep_in_darkness.lightWakesYouUp.tooltip": "眠っている間にブロック光（松明、ランタン、溶岩など）でベッドが上限より明るくなったとき、目が覚めるかどうかです。日光や月光では目が覚めません。",
+  "config.sleep_in_darkness.moonPhasesMatter": "月の満ち欠けの影響",
+  "config.sleep_in_darkness.moonPhasesMatter.tooltip": "月の満ち欠けで夜の明るさが変わるかどうかです。空の下のベッドの明るさレベルは、常に 4 ではなく、満月で 10、新月で 0 になります。雨の間は月が隠れます。",
+  "config.sleep_in_darkness.wellRested": "ぐっすり睡眠",
+  "config.sleep_in_darkness.wellRested.tooltip": "真っ暗闇（明るさレベル 0）で朝まで眠ると、起きたときに 30 秒間の再生能力を得るかどうかです。",
   "config.sleep_in_darkness.showLightLevelInMessage": "メッセージに明るさレベルを表示",
   "config.sleep_in_darkness.showLightLevelInMessage.tooltip": "明るすぎることを伝えるメッセージに、ベッドの明るさレベルと上限を (11/7) のように表示するかどうかです。"
 }

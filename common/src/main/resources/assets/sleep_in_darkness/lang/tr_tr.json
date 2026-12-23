@@ -25,6 +25,10 @@
   "config.sleep_in_darkness.heldLightKeepsYouAwake.tooltip": "Meşale ya da fener gibi elinde tuttuğun bir ışığın yatağındaki ışık seviyesine sayılıp sayılmayacağı; tıpkı dinamik ışık modlarının çevreni aydınlatması gibi.",
   "config.sleep_in_darkness.lightWakesYouUp": "Işık seni uyandırır",
   "config.sleep_in_darkness.lightWakesYouUp.tooltip": "Sen uyurken blok ışığı (meşaleler, fenerler, lav...) yatağını sınırların üzerinde aydınlatırsa uyanıp uyanmayacağın. Güneş ve ay ışığı seni uyandırmaz.",
+  "config.sleep_in_darkness.moonPhasesMatter": "Ayın evreleri önemli",
+  "config.sleep_in_darkness.moonPhasesMatter.tooltip": "Ayın evresinin gecenin parlaklığını değiştirip değiştirmeyeceği. Açık gökyüzü altındaki bir yatağın ışık seviyesi her zaman 4 yerine dolunayda 10, yeni ayda 0 olur. Yağmur ayı gizler.",
+  "config.sleep_in_darkness.wellRested": "İyi dinlenmiş",
+  "config.sleep_in_darkness.wellRested.tooltip": "Tam karanlıkta, ışık seviyesi 0'da bütün gece uyuduktan sonra 30 saniyelik Yenilenme ile uyanıp uyanmayacağın.",
   "config.sleep_in_darkness.showLightLevelInMessage": "Mesajda ışık seviyesini göster",
   "config.sleep_in_darkness.showLightLevelInMessage.tooltip": "Fazla aydınlık olduğunu söyleyen mesajın yatağındaki ışık seviyesini ve sınırı da (11/7) gibi gösterip göstermeyeceği."
 }

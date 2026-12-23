@@ -114,4 +114,14 @@ public class FabricSleepInDarknessGameTests implements ModInitializer {
     public void messageShowsTheLightIfAsked(GameTestHelper helper) {
         SleepInDarknessGameTests.messageShowsTheLightIfAsked(helper);
     }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS, skyAccess = true)
+    public void moonPhasesChangeTheNight(GameTestHelper helper) {
+        SleepInDarknessGameTests.moonPhasesChangeTheNight(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public void darkNightLeavesYouWellRested(GameTestHelper helper) {
+        SleepInDarknessGameTests.darkNightLeavesYouWellRested(helper);
+    }
 }
