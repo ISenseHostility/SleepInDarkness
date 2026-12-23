@@ -37,6 +37,8 @@ It's a light touch on survival that changes how you build. Your well-lit base su
 - **🔍 Bed tooltip:** with Jade or WTHIT, look at a bed to see whether it's dark enough to sleep in, like *Dark enough to sleep (4/7)*. By day it tells you whether the bed will be dark enough at night.
 - **🔦 Held lights (optional):** turn on `heldLightKeepsYouAwake` and a torch or lantern in your hand keeps you awake too, just like with a dynamic lights mod.
 - **💡 Light wakes you up (optional):** turn on `lightWakesYouUp` and a torch or lamp that lights up your bed while you sleep wakes you.
+- **🌕 Moon phases (optional):** turn on `moonPhasesMatter` and the moon decides how bright the night is. A full moon keeps you awake outdoors and right by a window, and under a new moon the open sky is completely dark.
+- **💚 Well rested (optional):** turn on `wellRested` and a full night in complete darkness gives you Regeneration for 30 seconds in the morning.
 - **🎃 Sleep masks:** wear a carved pumpkin and you can sleep in any light. Data packs can turn other items into sleep masks.
 - **🌍 Per-dimension rules:** a dimension type tag turns the light check off in the dimensions you choose, modded ones included.
 - **🏆 Two advancements:** fall asleep in complete darkness, at light level 0, for *Lights Out*, and in bright light with a sleep mask on for *Beauty Sleep*.
@@ -104,6 +106,10 @@ maxSkyLightLevel = 15
 heldLightKeepsYouAwake = false
 # Whether light wakes you up: if block light (torches, lanterns, lava...) brightens your bed past the limits while you sleep, you wake up. Sunlight and moonlight don't wake you.
 lightWakesYouUp = false
+# Whether the phase of the moon changes how bright the night is. Under the open sky, a bed is at light level 10 at a full moon and 0 at a new moon, instead of always 4. Rain hides the moon.
+moonPhasesMatter = false
+# Whether you wake up well rested, with Regeneration for 30 seconds, after you sleep through the night in complete darkness, at light level 0.
+wellRested = false
 # Whether the message that says it's too bright also shows the light level at your bed and the limit, like "It's too bright to fall asleep here (11/7)".
 showLightLevelInMessage = false
 ```
@@ -112,9 +118,11 @@ showLightLevelInMessage = false
 | --- | --- | --- | --- |
 | `maxLightLevel` | `7` | `0` to `15` | The brightest light level a bed may be in for you to fall asleep, counting block light and sky light, whichever is brighter. Lower is stricter: `0` needs complete darkness, `15` turns this limit off. |
 | `maxBlockLightLevel` | `15` | `0` to `15` | The brightest block light (torches, lanterns, lava, glowing blocks from other mods) a bed may be in. `15` turns this limit off. |
-| `maxSkyLightLevel` | `15` | `0` to `15` | The brightest sky light a bed may be in. It's dimmed for the time of day and the weather, so under the open sky at night it's about 4. `15` turns this limit off. |
+| `maxSkyLightLevel` | `15` | `0` to `15` | The brightest sky light a bed may be in. It's dimmed for the time of day and the weather, so under the open sky at night it's about 4, unless `moonPhasesMatter` is on. `15` turns this limit off. |
 | `heldLightKeepsYouAwake` | `false` | `true` or `false` | Whether a light in either hand counts toward the light at your bed, as block light as bright as the held block would give off (14 for a torch, 15 for a lantern). Turn it on in packs with a dynamic lights mod, or if your shaders light up a held torch. |
 | `lightWakesYouUp` | `false` | `true` or `false` | Whether you wake up when block light brightens your bed past the limits while you sleep, for example because someone places a torch or switches on a lamp. Sunlight and moonlight don't wake you, and neither does any light while you wear a sleep mask. |
+| `moonPhasesMatter` | `false` | `true` or `false` | Whether the phase of the moon changes how bright the night is. Under the open sky, a bed is at light level 10 at a full moon, 8 on the nights right before and after it, 5 at a half moon, 3 at a crescent and 0 at a new moon, instead of always 4. Rain hides the moon, so a rainy night is never brighter than 4. |
+| `wellRested` | `false` | `true` or `false` | Whether you wake up with Regeneration for 30 seconds after you sleep through the night in complete darkness, at light level 0. Getting up before the morning doesn't count, and wearing a sleep mask in a bright bed doesn't either. |
 | `showLightLevelInMessage` | `false` | `true` or `false` | Whether the message that says it's too bright also shows the light level at your bed and the limit, like *It's too bright to fall asleep here (11/7)*. |
 
 A bed has to stay within all three limits. A value outside 0 to 15 counts as the nearest end, so `-1` works like `0` and `20` like `15`.
