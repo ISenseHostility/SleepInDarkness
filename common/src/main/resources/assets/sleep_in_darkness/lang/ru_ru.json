@@ -5,6 +5,8 @@
   "tooltip.sleep_in_darkness.dark_enough": "Достаточно темно для сна (%s/%s)",
   "tooltip.sleep_in_darkness.dark_enough_at_night": "Ночью достаточно темно (%s/%s)",
   "tooltip.sleep_in_darkness.too_bright": "Слишком светло (%s/%s)",
+  "tooltip.sleep_in_darkness.too_bright_full_moon": "Слишком светло в полнолуние (%s/%s)",
+  "tooltip.sleep_in_darkness.too_bright_moonlight": "Слишком светло от лунного света (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_block_light": "Слишком много света от блоков (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_sky_light": "Слишком много света от неба (%s/%s)",
   "tooltip.sleep_in_darkness.holding_light": "Слишком светло из-за света в руке (%s/%s)",
@@ -14,6 +16,8 @@
   "advancements.sleep_in_darkness.lights_out.description": "Уснуть в полной темноте",
   "advancements.sleep_in_darkness.beauty_sleep.title": "Сон для красоты",
   "advancements.sleep_in_darkness.beauty_sleep.description": "Уснуть при ярком свете в маске для сна",
+  "advancements.sleep_in_darkness.under_the_stars.title": "Под звёздами",
+  "advancements.sleep_in_darkness.under_the_stars.description": "Усните под открытым небом в новолуние",
   "sleep_in_darkness.configuration": "Общие",
   "sleep_in_darkness.configuration.maxLightLevel": "Максимальный уровень света",
   "sleep_in_darkness.configuration.maxLightLevel.tooltip": "Наибольший уровень света у кровати, при котором можно уснуть. Учитывается свет от блоков или от неба, смотря какой ярче. 0 требует полной темноты, 15 отключает это ограничение.",
@@ -29,6 +33,8 @@
   "sleep_in_darkness.configuration.moonPhasesMatter.tooltip": "Меняет ли фаза луны яркость ночи. Под открытым небом уровень света у кровати равен 10 в полнолуние и 0 в новолуние, а не всегда 4. Дождь скрывает луну.",
   "sleep_in_darkness.configuration.wellRested": "Хороший отдых",
   "sleep_in_darkness.configuration.wellRested.tooltip": "Получаете ли вы Регенерацию на 30 секунд, проспав всю ночь в полной темноте, при уровне света 0.",
+  "sleep_in_darkness.configuration.restlessNights": "Беспокойные ночи",
+  "sleep_in_darkness.configuration.restlessNights.tooltip": "Получаете ли вы Замедление на 30 секунд, проспав всю ночь в кровати, где едва достаточно темно: при уровне света 4 и выше, как под открытым небом. Маска для сна не пропускает свет.",
   "sleep_in_darkness.configuration.showLightLevelInMessage": "Показывать уровень света в сообщении",
   "sleep_in_darkness.configuration.showLightLevelInMessage.tooltip": "Показывает ли сообщение о слишком ярком свете также уровень света у кровати и предел, например (11/7)."
 }

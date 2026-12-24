@@ -38,6 +38,10 @@ public class SleepInDarknessConfig {
     public boolean wellRested = false;
 
     @Synced
+    @Comment("Whether you sleep badly in a bed that's only just dark enough, and wake up with Slowness for 30 seconds: at light level 4 or higher, like under the open sky on a usual night. A sleep mask keeps the light out.")
+    public boolean restlessNights = false;
+
+    @Synced
     @Comment("Whether the message that says it's too bright also shows the light level at your bed and the limit, like \"It's too bright to fall asleep here (11/7)\".")
     public boolean showLightLevelInMessage = false;
 }
