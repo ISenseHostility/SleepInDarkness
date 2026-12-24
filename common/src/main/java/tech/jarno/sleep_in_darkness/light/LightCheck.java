@@ -26,8 +26,8 @@ public final class LightCheck {
     public static final int NIGHT_SKY_DARKEN = 11;
 
     /**
-     * With moonPhasesMatter on, the light level the moon gives an open sky at night, instead of 4. The phases start at
-     * the full moon, the way the game counts them.
+     * With moonPhasesMatter on, how bright the moon is, in tenths of the full moon's light. The phases start at the full
+     * moon, the way the game counts them.
      */
     private static final int[] MOONLIGHT = {10, 8, 5, 3, 0, 3, 5, 8};
     private static final int FULL_MOON = 0;
@@ -220,12 +220,12 @@ public final class LightCheck {
     /** How much the sky light is dimmed right now, by the time of day, the weather and, if it matters, the moon. */
     private static int skyDarken(Level level, BlockPos bedPos, SleepInDarknessConfig config) {
         int skyDarken = level.getSkyDarken();
-        return config.moonPhasesMatter ? withMoon(skyDarken, moonPhase(level, bedPos), level.isRaining()) : skyDarken;
+        return config.moonPhasesMatter ? withMoon(skyDarken, moonPhase(level, bedPos), level.isRaining(), config) : skyDarken;
     }
 
     /** How much the sky light is dimmed on a clear night, tonight's if it's day. */
     private static int nightSkyDarken(int moonPhase, SleepInDarknessConfig config) {
-        return config.moonPhasesMatter ? withMoon(NIGHT_SKY_DARKEN, moonPhase, false) : NIGHT_SKY_DARKEN;
+        return config.moonPhasesMatter ? withMoon(NIGHT_SKY_DARKEN, moonPhase, false, config) : NIGHT_SKY_DARKEN;
     }
 
     /**
@@ -233,8 +233,8 @@ public final class LightCheck {
      * the way down, the brighter of the two counts. Clouds hide the moon, so in the rain it never makes the night
      * brighter than usual.
      */
-    public static int withMoon(int skyDarken, int moonPhase, boolean raining) {
-        int moonlight = MOONLIGHT[moonPhase];
+    public static int withMoon(int skyDarken, int moonPhase, boolean raining, SleepInDarknessConfig config) {
+        int moonlight = Math.round(limit(config.fullMoonLightLevel) * MOONLIGHT[moonPhase] / 10f);
         if (raining) {
             moonlight = Math.min(moonlight, MAX_LIGHT - NIGHT_SKY_DARKEN);
         }
@@ -246,9 +246,9 @@ public final class LightCheck {
         return level.environmentAttributes().getValue(EnvironmentAttributes.MOON_PHASE, pos).index();
     }
 
-    /** A configured limit outside 0 to 15 is treated as the nearest end. */
-    private static int limit(int configuredLimit) {
-        return Math.max(0, Math.min(MAX_LIGHT, configuredLimit));
+    /** A configured light level outside 0 to 15 is treated as the nearest end. */
+    public static int limit(int configuredLevel) {
+        return Math.max(0, Math.min(MAX_LIGHT, configuredLevel));
     }
 
     /** The brightest light the player holds in either hand: the light the held block gives off when placed. */

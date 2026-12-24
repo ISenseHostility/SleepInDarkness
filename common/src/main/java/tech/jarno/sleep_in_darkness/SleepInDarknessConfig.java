@@ -30,16 +30,40 @@ public class SleepInDarknessConfig {
     public boolean lightWakesYouUp = false;
 
     @Synced
-    @Comment("Whether the phase of the moon changes how bright the night is. Under the open sky, a bed is at light level 10 at a full moon and 0 at a new moon, instead of always 4. Rain hides the moon.")
+    @Comment("Whether the phase of the moon changes how bright the night is. Under the open sky, a bed is at light level 10 at a full moon (or what fullMoonLightLevel says) and 0 at a new moon, instead of always 4. Rain hides the moon.")
     public boolean moonPhasesMatter = false;
 
     @Synced
-    @Comment("Whether you wake up well rested, with Regeneration for 30 seconds, after you sleep through the night in complete darkness, at light level 0.")
+    @Comment("How bright the full moon is with moonPhasesMatter on: the light level of a bed under the open sky, from 0 to 15. The other phases of the moon follow it.")
+    public int fullMoonLightLevel = 10;
+
+    @Synced
+    @Comment("Whether you wake up well rested, with Regeneration, after you sleep through the night in complete darkness.")
     public boolean wellRested = false;
 
     @Synced
-    @Comment("Whether you sleep badly in a bed that's only just dark enough, and wake up with Slowness for 30 seconds: at light level 4 or higher, like under the open sky on a usual night. A sleep mask keeps the light out.")
+    @Comment("The brightest light level a bed may be in for wellRested, from 0 to 15. 0 needs complete darkness.")
+    public int wellRestedLightLevel = 0;
+
+    @Synced
+    @Comment("How long the Regeneration from wellRested lasts, in seconds.")
+    public int wellRestedSeconds = 30;
+
+    @Synced
+    @Comment("Whether you sleep badly in a bed that's only just dark enough, like one under the open sky on a usual night, and wake up with Slowness. A sleep mask keeps the light out.")
     public boolean restlessNights = false;
+
+    @Synced
+    @Comment("The light level at your bed that makes a night restless, from 0 to 15. This counts for restlessNights and phantomsAfterRestlessNights. A usual night under the open sky is 4.")
+    public int restlessNightsLightLevel = 4;
+
+    @Synced
+    @Comment("How long the Slowness from restlessNights lasts, in seconds.")
+    public int restlessNightsSeconds = 30;
+
+    @Synced
+    @Comment("Whether a restless night doesn't count as rest, so phantoms come for you after three of them in a row, as if you'd stayed up. It works with restlessNights on or off. A sleep mask keeps the light out.")
+    public boolean phantomsAfterRestlessNights = false;
 
     @Synced
     @Comment("Whether the message that says it's too bright also shows the light level at your bed and the limit, like \"It's too bright to fall asleep here (11/7)\".")
