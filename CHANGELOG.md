@@ -2,6 +2,13 @@
 
 ---
 
+## 26.4.1.5
+
+- 😵 New option `restlessNights`, off by default: sleep through the night in a bed that's only just dark enough, at light level 4 or higher, and you wake up with Slowness for 30 seconds. That includes a bed under the open sky on a usual night. A sleep mask keeps the light out.
+- 🌕 With `moonPhasesMatter` on, the Jade and WTHIT bed tooltip tells you when it's the moon that makes a bed too bright, like *Too bright under a full moon (10/7)*.
+- 🏆 New advancement, **Under the Stars**: fall asleep under the open sky at a new moon.
+- 🐛 At sunset, the bed tooltip no longer calls a bed too bright that will be dark enough once the sun is down. It shows the light the bed will have at night, like it does by day.
+
 ## 26.4.1.4
 
 - 🌕 New option `moonPhasesMatter`, off by default: the phase of the moon changes how bright the night is. Under the open sky, a bed is at light level 10 at a full moon and 0 at a new moon, instead of always 4. With the default limit of 7, a full moon keeps you awake outdoors and right by a window. Rain hides the moon.
