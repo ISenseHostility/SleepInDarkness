@@ -24,6 +24,7 @@
 - **🌕 Moon phases (optional):** turn on `moonPhasesMatter` and the moon decides how bright the night is. A full moon keeps you awake outdoors and right by a window, and under a new moon the open sky is completely dark.
 - **💚 Well rested (optional):** turn on `wellRested` and a full night in complete darkness gives you Regeneration for 30 seconds in the morning.
 - **😵 Restless nights (optional):** turn on `restlessNights` and a night in a bed that's only just dark enough, like one under the open sky, leaves you with Slowness for 30 seconds in the morning.
+- **👻 Phantoms after restless nights (optional):** turn on `phantomsAfterRestlessNights` and a restless night doesn't count as rest. Three in a row, and phantoms come for you as if you'd stayed up.
 - **🎃 Sleep masks:** wear a carved pumpkin and you can sleep in any light. Data packs can turn other items into sleep masks.
 - **🌍 Per-dimension rules:** a dimension type tag turns the light check off in the dimensions you choose, modded ones included.
 - **🏆 Three advancements:** fall asleep in complete darkness, at light level 0, for *Lights Out*, in bright light with a sleep mask on for *Beauty Sleep*, and under the open sky at a new moon for *Under the Stars*.
@@ -85,12 +86,24 @@ maxSkyLightLevel = 15
 heldLightKeepsYouAwake = false
 # Whether light wakes you up: if block light (torches, lanterns, lava...) brightens your bed past the limits while you sleep, you wake up. Sunlight and moonlight don't wake you.
 lightWakesYouUp = false
-# Whether the phase of the moon changes how bright the night is. Under the open sky, a bed is at light level 10 at a full moon and 0 at a new moon, instead of always 4. Rain hides the moon.
+# Whether the phase of the moon changes how bright the night is. Under the open sky, a bed is at light level 10 at a full moon (or what fullMoonLightLevel says) and 0 at a new moon, instead of always 4. Rain hides the moon.
 moonPhasesMatter = false
-# Whether you wake up well rested, with Regeneration for 30 seconds, after you sleep through the night in complete darkness, at light level 0.
+# How bright the full moon is with moonPhasesMatter on: the light level of a bed under the open sky, from 0 to 15. The other phases of the moon follow it.
+fullMoonLightLevel = 10
+# Whether you wake up well rested, with Regeneration, after you sleep through the night in complete darkness.
 wellRested = false
-# Whether you sleep badly in a bed that's only just dark enough, and wake up with Slowness for 30 seconds: at light level 4 or higher, like under the open sky on a usual night. A sleep mask keeps the light out.
+# The brightest light level a bed may be in for wellRested, from 0 to 15. 0 needs complete darkness.
+wellRestedLightLevel = 0
+# How long the Regeneration from wellRested lasts, in seconds.
+wellRestedSeconds = 30
+# Whether you sleep badly in a bed that's only just dark enough, like one under the open sky on a usual night, and wake up with Slowness. A sleep mask keeps the light out.
 restlessNights = false
+# The light level at your bed that makes a night restless, from 0 to 15. This counts for restlessNights and phantomsAfterRestlessNights. A usual night under the open sky is 4.
+restlessNightsLightLevel = 4
+# How long the Slowness from restlessNights lasts, in seconds.
+restlessNightsSeconds = 30
+# Whether a restless night doesn't count as rest, so phantoms come for you after three of them in a row, as if you'd stayed up. It works with restlessNights on or off. A sleep mask keeps the light out.
+phantomsAfterRestlessNights = false
 # Whether the message that says it's too bright also shows the light level at your bed and the limit, like "It's too bright to fall asleep here (11/7)".
 showLightLevelInMessage = false
 ```
@@ -103,11 +116,17 @@ showLightLevelInMessage = false
 | `heldLightKeepsYouAwake` | false | true or false | Whether a light in either hand counts toward the light at your bed, as block light as bright as the held block would give off (14 for a torch, 15 for a lantern). Turn it on in packs with a dynamic lights mod, or if your shaders light up a held torch. |
 | `lightWakesYouUp` | false | true or false | Whether you wake up when block light brightens your bed past the limits while you sleep, for example because someone places a torch or switches on a lamp. Sunlight and moonlight don't wake you, and neither does any light while you wear a sleep mask. |
 | `moonPhasesMatter` | false | true or false | Whether the phase of the moon changes how bright the night is. Under the open sky, a bed is at light level 10 at a full moon, 8 on the nights right before and after it, 5 at a half moon, 3 at a crescent and 0 at a new moon, instead of always 4. Rain hides the moon, so a rainy night is never brighter than 4. |
-| `wellRested` | false | true or false | Whether you wake up with Regeneration for 30 seconds after you sleep through the night in complete darkness, at light level 0. Getting up before the morning doesn't count, and wearing a sleep mask in a bright bed doesn't either. |
-| `restlessNights` | false | true or false | Whether you wake up with Slowness for 30 seconds after you sleep through the night in a bed that's only just dark enough: at light level 4 or higher, like under the open sky on a usual night. Getting up before the morning doesn't count, a sleep mask keeps the light out, and beds and dimensions that skip the light check always give you a good night's sleep. |
+| `fullMoonLightLevel` | 10 | 0 to 15 | How bright the full moon is with `moonPhasesMatter` on: the light level of a bed under the open sky. The other phases follow it: with `7`, it's 6 on the nights around the full moon, 4 at a half moon, 2 at a crescent and still 0 at a new moon. With the default `maxLightLevel`, you can sleep under a full moon at `7` or lower. |
+| `wellRested` | false | true or false | Whether you wake up with Regeneration after you sleep through the night in complete darkness. Getting up before the morning doesn't count, and wearing a sleep mask in a bright bed doesn't either. |
+| `wellRestedLightLevel` | 0 | 0 to 15 | The brightest light level a bed may be in for `wellRested`. `0` needs complete darkness. A restless night never leaves you well rested, as long as `restlessNights` or `phantomsAfterRestlessNights` is on. |
+| `wellRestedSeconds` | 30 | 0 or more | How long the Regeneration from `wellRested` lasts, in seconds. |
+| `restlessNights` | false | true or false | Whether you wake up with Slowness after you sleep through the night in a bed that's only just dark enough, like one under the open sky on a usual night. Getting up before the morning doesn't count, a sleep mask keeps the light out, and beds and dimensions that skip the light check always give you a good night's sleep. |
+| `restlessNightsLightLevel` | 4 | 0 to 15 | The light level at your bed that makes a night restless, for `restlessNights` and `phantomsAfterRestlessNights`. A usual night under the open sky is 4, so with `5` you sleep well outdoors. |
+| `restlessNightsSeconds` | 30 | 0 or more | How long the Slowness from `restlessNights` lasts, in seconds. |
+| `phantomsAfterRestlessNights` | false | true or false | Whether a restless night doesn't count as rest. The game sends phantoms once you haven't slept for three days, and with this on, nights in a bed at `restlessNightsLightLevel` or brighter count toward that as if you'd stayed up. One good night's sleep starts the count again. It works with `restlessNights` on or off, a sleep mask keeps the light out, and beds and dimensions that skip the light check always count as rest. |
 | `showLightLevelInMessage` | false | true or false | Whether the message that says it's too bright also shows the light level at your bed and the limit, like *It's too bright to fall asleep here (11/7)*. |
 
-A bed has to stay within all three limits. A value outside 0 to 15 counts as the nearest end, so `-1` works like `0` and `20` like `15`.
+A bed has to stay within all three limits. A light level outside 0 to 15 counts as the nearest end, so `-1` works like `0` and `20` like `15`.
 
 On a server, the server's config applies, and the server sends it to every player who has the mod so their bed tooltip shows the same limits.
 
