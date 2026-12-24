@@ -24,13 +24,16 @@ The mod is designed with maximum compatibility in mind, using Balm for seamless 
   With `lightWakesYouUp = true`, you wake up when a torch, lamp or other block light brightens your bed past the limits while you sleep. Sunlight and moonlight don't wake you. It's off by default.
 
 - 🌕 **Moon Phases (optional)**  
-  With `moonPhasesMatter = true`, the moon decides how bright the night is: under the open sky, a bed is at light level 10 at a full moon and 0 at a new moon, instead of always 4. A full moon keeps you awake outdoors and right by a window, unless it rains. It's off by default.
+  With `moonPhasesMatter = true`, the moon decides how bright the night is: under the open sky, a bed is at light level 10 at a full moon and 0 at a new moon, instead of always 4. A full moon keeps you awake outdoors and right by a window, unless it rains. `fullMoonLightLevel` makes the moon brighter or dimmer. It's off by default.
 
 - 💚 **Well Rested (optional)**  
-  With `wellRested = true`, sleeping through the night in complete darkness, at light level 0, gives you Regeneration for 30 seconds in the morning. It's off by default.
+  With `wellRested = true`, sleeping through the night in complete darkness, at light level 0, gives you Regeneration for 30 seconds in the morning. Change how dark it has to be with `wellRestedLightLevel`, and how long it lasts with `wellRestedSeconds`. It's off by default.
 
 - 😵 **Restless Nights (optional)**  
-  With `restlessNights = true`, sleeping through the night at light level 4 or higher, like under the open sky, gives you Slowness for 30 seconds in the morning. A sleep mask keeps the light out. It's off by default.
+  With `restlessNights = true`, sleeping through the night at light level 4 or higher, like under the open sky, gives you Slowness for 30 seconds in the morning. A sleep mask keeps the light out. Change the light level with `restlessNightsLightLevel`, and how long it lasts with `restlessNightsSeconds`. It's off by default.
+
+- 👻 **Phantoms After Restless Nights (optional)**  
+  With `phantomsAfterRestlessNights = true`, a restless night doesn't count as rest: after three in a row, phantoms come for you as if you'd stayed up. It works with `restlessNights` on or off, and it's off by default.
 
 - 🎃 **Sleep Masks**  
   Wear a carved pumpkin and you can sleep in any light. The `sleep_in_darkness:sleep_masks` item tag lists what counts as a sleep mask, and data packs can change it.

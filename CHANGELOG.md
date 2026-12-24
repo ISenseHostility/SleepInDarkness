@@ -2,6 +2,14 @@
 
 ---
 
+## 21.1.8
+
+- 👻 New option `phantomsAfterRestlessNights`, off by default: a night in a bed that's only just dark enough doesn't count as rest. After three of them in a row, phantoms come for you, as if you'd stayed up. One good night's sleep starts the count again. It works with `restlessNights` on or off, and a sleep mask keeps the light out.
+- ⚙️ New options to tune your nights. Their defaults keep everything as it was:
+  - `wellRestedLightLevel` and `wellRestedSeconds`: how dark a night has to be to leave you well rested, and how long the Regeneration lasts.
+  - `restlessNightsLightLevel` and `restlessNightsSeconds`: from which light level a night is restless, and how long the Slowness lasts.
+  - `fullMoonLightLevel`: how bright the full moon is with `moonPhasesMatter` on. The other phases of the moon follow it.
+
 ## 21.1.7
 
 - 😵 New option `restlessNights`, off by default: sleep through the night in a bed that's only just dark enough, at light level 4 or higher, and you wake up with Slowness for 30 seconds. That includes a bed under the open sky on a usual night. A sleep mask keeps the light out.
