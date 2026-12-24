@@ -143,6 +143,16 @@ public class ForgeSleepInDarknessGameTests {
     }
 
     @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void restlessNightBringsPhantoms(GameTestHelper helper) {
+        SleepInDarknessGameTests.restlessNightBringsPhantoms(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void sleepQualitySettings(GameTestHelper helper) {
+        SleepInDarknessGameTests.sleepQualitySettings(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
     public static void bedTooltipBlamesTheMoon(GameTestHelper helper) {
         SleepInDarknessGameTests.bedTooltipBlamesTheMoon(helper);
     }

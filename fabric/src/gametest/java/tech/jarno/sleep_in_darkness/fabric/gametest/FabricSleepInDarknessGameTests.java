@@ -131,6 +131,16 @@ public class FabricSleepInDarknessGameTests implements ModInitializer {
     }
 
     @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public void restlessNightBringsPhantoms(GameTestHelper helper) {
+        SleepInDarknessGameTests.restlessNightBringsPhantoms(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public void sleepQualitySettings(GameTestHelper helper) {
+        SleepInDarknessGameTests.sleepQualitySettings(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
     public void bedTooltipBlamesTheMoon(GameTestHelper helper) {
         SleepInDarknessGameTests.bedTooltipBlamesTheMoon(helper);
     }
