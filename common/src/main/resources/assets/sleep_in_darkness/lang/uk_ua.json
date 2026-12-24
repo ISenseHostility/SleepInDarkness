@@ -5,6 +5,8 @@
   "tooltip.sleep_in_darkness.dark_enough": "Достатньо темно для сну (%s/%s)",
   "tooltip.sleep_in_darkness.dark_enough_at_night": "Уночі достатньо темно (%s/%s)",
   "tooltip.sleep_in_darkness.too_bright": "Надто світло (%s/%s)",
+  "tooltip.sleep_in_darkness.too_bright_full_moon": "Надто світло у повню (%s/%s)",
+  "tooltip.sleep_in_darkness.too_bright_moonlight": "Надто світло від місячного сяйва (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_block_light": "Забагато світла від блоків (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_sky_light": "Забагато світла від неба (%s/%s)",
   "tooltip.sleep_in_darkness.holding_light": "Надто світло через світло в руці (%s/%s)",
@@ -14,6 +16,8 @@
   "advancements.sleep_in_darkness.lights_out.description": "Засніть у цілковитій темряві",
   "advancements.sleep_in_darkness.beauty_sleep.title": "Сон для краси",
   "advancements.sleep_in_darkness.beauty_sleep.description": "Засніть при яскравому світлі в масці для сну",
+  "advancements.sleep_in_darkness.under_the_stars.title": "Під зорями",
+  "advancements.sleep_in_darkness.under_the_stars.description": "Засніть просто неба в новий місяць",
   "config.sleep_in_darkness": "Загальні",
   "config.sleep_in_darkness.maxLightLevel": "Максимальний рівень світла",
   "config.sleep_in_darkness.maxLightLevel.tooltip": "Найвищий рівень світла біля ліжка, за якого можна заснути. Враховується світло від блоків або від неба, залежно від того, яке яскравіше. 0 вимагає цілковитої темряви, 15 вимикає це обмеження.",
@@ -29,6 +33,8 @@
   "config.sleep_in_darkness.moonPhasesMatter.tooltip": "Чи змінює фаза місяця яскравість ночі. Просто неба рівень світла біля ліжка дорівнює 10 у повню та 0 у новий місяць, а не завжди 4. Дощ приховує місяць.",
   "config.sleep_in_darkness.wellRested": "Добрий відпочинок",
   "config.sleep_in_darkness.wellRested.tooltip": "Чи отримуєте ви Регенерацію на 30 секунд, проспавши всю ніч у цілковитій темряві, за рівня світла 0.",
+  "config.sleep_in_darkness.restlessNights": "Неспокійні ночі",
+  "config.sleep_in_darkness.restlessNights.tooltip": "Чи отримуєте ви Повільність на 30 секунд, проспавши всю ніч у ліжку, де ледве достатньо темно: за рівня світла 4 і вище, як просто неба. Маска для сну не пропускає світло.",
   "config.sleep_in_darkness.showLightLevelInMessage": "Показувати рівень світла в повідомленні",
   "config.sleep_in_darkness.showLightLevelInMessage.tooltip": "Чи показує повідомлення про надто яскраве світло також рівень світла біля ліжка й обмеження, наприклад (11/7)."
 }

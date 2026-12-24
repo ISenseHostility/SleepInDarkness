@@ -5,6 +5,8 @@
   "tooltip.sleep_in_darkness.dark_enough": "Assez sombre pour dormir (%s/%s)",
   "tooltip.sleep_in_darkness.dark_enough_at_night": "Assez sombre la nuit (%s/%s)",
   "tooltip.sleep_in_darkness.too_bright": "Trop lumineux (%s/%s)",
+  "tooltip.sleep_in_darkness.too_bright_full_moon": "Trop lumineux sous la pleine lune (%s/%s)",
+  "tooltip.sleep_in_darkness.too_bright_moonlight": "Trop lumineux au clair de lune (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_block_light": "Trop de lumière de bloc (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_sky_light": "Trop de lumière du ciel (%s/%s)",
   "tooltip.sleep_in_darkness.holding_light": "Trop lumineux avec une lumière en main (%s/%s)",
@@ -14,6 +16,8 @@
   "advancements.sleep_in_darkness.lights_out.description": "Endormez-vous dans l'obscurité totale",
   "advancements.sleep_in_darkness.beauty_sleep.title": "Sommeil réparateur",
   "advancements.sleep_in_darkness.beauty_sleep.description": "Endormez-vous en pleine lumière avec un masque de sommeil",
+  "advancements.sleep_in_darkness.under_the_stars.title": "À la belle étoile",
+  "advancements.sleep_in_darkness.under_the_stars.description": "Endormez-vous à ciel ouvert à la nouvelle lune",
   "config.sleep_in_darkness": "Général",
   "config.sleep_in_darkness.maxLightLevel": "Niveau de lumière maximal",
   "config.sleep_in_darkness.maxLightLevel.tooltip": "Le niveau de lumière le plus élevé autorisé autour d'un lit pour s'endormir, en comptant la lumière des blocs ou celle du ciel, la plus forte des deux. 0 exige l'obscurité totale, 15 désactive cette limite.",
@@ -29,6 +33,8 @@
   "config.sleep_in_darkness.moonPhasesMatter.tooltip": "Indique si la phase de la lune change la clarté de la nuit. À ciel ouvert, un lit est au niveau de lumière 10 à la pleine lune et 0 à la nouvelle lune, au lieu de toujours 4. La pluie cache la lune.",
   "config.sleep_in_darkness.wellRested": "Bien reposé",
   "config.sleep_in_darkness.wellRested.tooltip": "Indique si vous vous réveillez avec Régénération pendant 30 secondes après avoir dormi toute la nuit dans l'obscurité totale, au niveau de lumière 0.",
+  "config.sleep_in_darkness.restlessNights": "Nuits agitées",
+  "config.sleep_in_darkness.restlessNights.tooltip": "Indique si vous vous réveillez avec Lenteur pendant 30 secondes après avoir dormi toute la nuit dans un lit tout juste assez sombre, au niveau de lumière 4 ou plus, comme à ciel ouvert. Un masque de sommeil bloque la lumière.",
   "config.sleep_in_darkness.showLightLevelInMessage": "Afficher le niveau de lumière dans le message",
   "config.sleep_in_darkness.showLightLevelInMessage.tooltip": "Indique si le message signalant qu'il fait trop clair affiche aussi le niveau de lumière de votre lit et la limite, par exemple (11/7)."
 }

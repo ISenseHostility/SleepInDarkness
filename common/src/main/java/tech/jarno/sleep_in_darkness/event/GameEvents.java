@@ -27,7 +27,7 @@ public class GameEvents {
 
     public static void onPlayerTick(ServerPlayer player) {
         wakeInLight(player);
-        WellRested.tick(player, player.level().getDayTime());
+        SleepQuality.tick(player, player.level().getDayTime());
     }
 
     /** With lightWakesYouUp on, wakes a sleeping player once block light brightens their bed past the limits. */

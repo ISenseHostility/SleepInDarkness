@@ -136,4 +136,14 @@ public class NeoForgeSleepInDarknessGameTests {
     public static void darkNightLeavesYouWellRested(GameTestHelper helper) {
         SleepInDarknessGameTests.darkNightLeavesYouWellRested(helper);
     }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void restlessNightSlowsYouDown(GameTestHelper helper) {
+        SleepInDarknessGameTests.restlessNightSlowsYouDown(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS, skyAccess = true)
+    public static void bedTooltipBlamesTheMoon(GameTestHelper helper) {
+        SleepInDarknessGameTests.bedTooltipBlamesTheMoon(helper);
+    }
 }
