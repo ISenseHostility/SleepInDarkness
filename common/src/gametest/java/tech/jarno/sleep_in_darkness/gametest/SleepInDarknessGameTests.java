@@ -14,6 +14,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stat;
+import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
@@ -41,14 +43,16 @@ import tech.jarno.sleep_in_darkness.light.LightCheck.Verdict;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * Game tests for the light check. Each test builds a small stone room around a bed, sets the light in it and has a mock
@@ -83,6 +87,8 @@ public final class SleepInDarknessGameTests {
             new TestCase("moon_phases_change_the_night", SleepInDarknessGameTests::moonPhasesChangeTheNight, true),
             new TestCase("dark_night_leaves_you_well_rested", SleepInDarknessGameTests::darkNightLeavesYouWellRested, false),
             new TestCase("restless_night_slows_you_down", SleepInDarknessGameTests::restlessNightSlowsYouDown, false),
+            new TestCase("restless_night_brings_phantoms", SleepInDarknessGameTests::restlessNightBringsPhantoms, false),
+            new TestCase("sleep_quality_settings", SleepInDarknessGameTests::sleepQualitySettings, false),
             new TestCase("dimension_tag_skips_the_check", SleepInDarknessGameTests::dimensionTagSkipsTheCheck, false),
             new TestCase("bed_tooltip_shows_the_light", SleepInDarknessGameTests::bedTooltipShowsTheLight, false),
             new TestCase("bed_tooltip_by_day_shows_the_night", SleepInDarknessGameTests::bedTooltipByDayShowsTheNight, true),
@@ -98,6 +104,8 @@ public final class SleepInDarknessGameTests {
     /** Midnight of the first night, which has a full moon. */
     private static final long MIDNIGHT = 18000;
     private static final long DAY_LENGTH = 24000;
+
+    private static final Stat<?> TIME_SINCE_REST = Stats.CUSTOM.get(Stats.TIME_SINCE_REST);
 
     /**
      * How long the test for lightWakesYouUp gives the light to wake a sleeper. The server doesn't tick mock players, so
@@ -416,6 +424,14 @@ public final class SleepInDarknessGameTests {
         checkMoon(helper, "a full moon in daylight", 0, 0, 0, false);
         checkMoon(helper, "a full moon at dusk", 5, 8, 0, false);
         checkMoon(helper, "a new moon at dusk", 8, 8, 4, false);
+        checkMoonlight(helper, 15, 0, 15);
+        checkMoonlight(helper, 15, 2, 8);
+        checkMoonlight(helper, 15, 4, 0);
+        checkMoonlight(helper, 5, 0, 5);
+        checkMoonlight(helper, 5, 1, 4);
+        checkMoonlight(helper, 0, 0, 0);
+        checkMoonlight(helper, 20, 0, 15);
+        checkMoonlight(helper, -1, 0, 0);
 
         helper.setTime(MIDNIGHT);
         helper.startSequence()
@@ -429,6 +445,9 @@ public final class SleepInDarknessGameTests {
                     check(helper, fullMoon.verdict() == Verdict.TOO_BRIGHT, "should be too bright, not " + fullMoon.verdict());
                     check(helper, trySleep(helper, Rules.limits(10, 15, 15).withMoonPhases()).slept(),
                             "should fall asleep under a full moon, light level 10, with maxLightLevel 10");
+                    check(helper, withSettings(config -> config.fullMoonLightLevel = 7,
+                                    () -> trySleep(helper, Rules.DEFAULT.withMoonPhases())).slept(),
+                            "should fall asleep under a full moon with fullMoonLightLevel 7");
 
                     // Four nights later, and back within the same tick, because every running test shares the time. The
                     // sky light has its own limit here, so that light from outside the room doesn't count.
@@ -455,8 +474,17 @@ public final class SleepInDarknessGameTests {
     }
 
     private static void checkMoon(GameTestHelper helper, String moon, int expected, int skyDarken, int phase, boolean raining) {
-        int actual = LightCheck.withMoon(skyDarken, phase, raining);
+        int actual = LightCheck.withMoon(skyDarken, phase, raining, new SleepInDarknessConfig());
         check(helper, actual == expected, moon + " should dim the sky light by " + expected + ", not " + actual);
+    }
+
+    /** Checks the light level that the moon gives an open sky on a clear night, with this fullMoonLightLevel. */
+    private static void checkMoonlight(GameTestHelper helper, int fullMoonLightLevel, int phase, int expected) {
+        SleepInDarknessConfig config = new SleepInDarknessConfig();
+        config.fullMoonLightLevel = fullMoonLightLevel;
+        int actual = LightCheck.MAX_LIGHT - LightCheck.withMoon(LightCheck.NIGHT_SKY_DARKEN, phase, false, config);
+        check(helper, actual == expected, "with fullMoonLightLevel " + fullMoonLightLevel + ", moon phase " + phase
+                + " should give light level " + expected + ", not " + actual);
     }
 
     /** With wellRested on, sleeping through the night at light level 0 gives you Regeneration, and anything less doesn't. */
@@ -512,43 +540,171 @@ public final class SleepInDarknessGameTests {
                         "light level 3 is dark enough to sleep well"))
                 .thenSucceed();
     }
-
-    /** Whether a player who slept in the bed with this on their head wakes up with Slowness. */
+    /** Whether a player who sleeps until wakeTime, with or without a helmet on, wakes up with Slowness. */
     private static boolean wakesUpSlow(GameTestHelper helper, boolean restlessNights, Item helmet, long wakeTime) {
-        SleepInDarkness.config().restlessNights = restlessNights;
-        try {
-            return effectsInTheMorning(helper, helmet, wakeTime).contains(MobEffects.SLOWNESS);
-        } finally {
-            SleepInDarkness.config().restlessNights = false;
-        }
+        return effectsInTheMorning(helper, config -> config.restlessNights = restlessNights, helmet, wakeTime)
+                .containsKey(MobEffects.SLOWNESS);
     }
 
-    /** Whether a player who slept in the bed wakes up with Regeneration. */
+    /** Whether a player who sleeps until wakeTime wakes up with Regeneration. */
     private static boolean wakesUpRested(GameTestHelper helper, boolean wellRested, long wakeTime) {
-        SleepInDarknessConfig config = SleepInDarkness.config();
-        // Not simply off afterwards: the test that sleeps through a whole night may still need it.
-        boolean saved = config.wellRested;
-        config.wellRested = wellRested;
-        try {
-            return effectsInTheMorning(helper, Items.AIR, wakeTime).contains(MobEffects.REGENERATION);
-        } finally {
-            config.wellRested = saved;
-        }
+        return effectsInTheMorning(helper, config -> config.wellRested = wellRested, Items.AIR, wakeTime)
+                .containsKey(MobEffects.REGENERATION);
     }
 
-    /** Puts a fresh mock player to bed at midnight, gets them up at {@code wakeTime} and returns their effects. */
-    private static Set<Holder<MobEffect>> effectsInTheMorning(GameTestHelper helper, Item helmet, long wakeTime) {
-        ServerPlayer player = putToSleep(helper);
-        try {
-            player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(helmet));
-            SleepQuality.tick(player, MIDNIGHT);
-            check(helper, player.getActiveEffects().isEmpty(), "the night shouldn't have an effect while still asleep");
-            player.stopSleepInBed(true, true);
-            SleepQuality.tick(player, wakeTime);
-            return Set.copyOf(player.getActiveEffectsMap().keySet());
-        } finally {
-            helper.getLevel().getServer().getPlayerList().remove(player);
-        }
+    /** The effects on a player who sleeps until wakeTime with these settings, and how many ticks they last. */
+    private static Map<Holder<MobEffect>, Integer> effectsInTheMorning(GameTestHelper helper, Consumer<SleepInDarknessConfig> settings,
+                                                                  Item helmet, long wakeTime) {
+        return withSettings(settings, () -> {
+            ServerPlayer player = putToSleep(helper);
+            try {
+                player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(helmet));
+                SleepQuality.tick(player, MIDNIGHT);
+                check(helper, player.getActiveEffects().isEmpty(), "the night shouldn't have an effect while still asleep");
+                player.stopSleepInBed(true, true);
+                SleepQuality.tick(player, wakeTime);
+                return player.getActiveEffectsMap().entrySet().stream()
+                        .collect(Collectors.toMap(Map.Entry::getKey, effect -> effect.getValue().getDuration()));
+            } finally {
+                helper.getLevel().getServer().getPlayerList().remove(player);
+            }
+        });
+    }
+
+    /** The settings for how dark or bright a night has to be for wellRested and restlessNights, and for how long they last. */
+    public static void sleepQualitySettings(GameTestHelper helper) {
+        helper.setTime(MIDNIGHT);
+        helper.startSequence()
+                .thenWaitUntil(() -> roomIsReady(helper, Room.lit(5), 4))
+                .thenExecute(() -> {
+                    checkMorning(helper, config -> {
+                        config.restlessNights = true;
+                        config.restlessNightsSeconds = 10;
+                    }, Items.AIR, Map.of(MobEffects.SLOWNESS, 200));
+                    checkMorning(helper, config -> {
+                        config.restlessNights = true;
+                        config.restlessNightsLightLevel = 5;
+                    }, Items.AIR, Map.of());
+                    checkMorning(helper, config -> {
+                        config.restlessNights = true;
+                        config.restlessNightsSeconds = 0;
+                    }, Items.AIR, Map.of());
+                    // Even if every night is restless, a sleep mask keeps the light out.
+                    checkMorning(helper, config -> {
+                        config.restlessNights = true;
+                        config.restlessNightsLightLevel = 0;
+                    }, Items.CARVED_PUMPKIN, Map.of());
+
+                    checkMorning(helper, config -> {
+                        config.wellRested = true;
+                        config.wellRestedLightLevel = 4;
+                        config.wellRestedSeconds = 5;
+                    }, Items.AIR, Map.of(MobEffects.REGENERATION, 100));
+                    checkMorning(helper, config -> {
+                        config.wellRested = true;
+                        config.wellRestedLightLevel = 3;
+                    }, Items.AIR, Map.of());
+                    // A night can't be both.
+                    checkMorning(helper, config -> {
+                        config.wellRested = true;
+                        config.wellRestedLightLevel = 4;
+                        config.restlessNights = true;
+                    }, Items.AIR, Map.of(MobEffects.SLOWNESS, 600));
+                    checkMorning(helper, config -> {
+                        config.wellRested = true;
+                        config.wellRestedLightLevel = 4;
+                        config.phantomsAfterRestlessNights = true;
+                    }, Items.AIR, Map.of());
+                })
+                .thenSucceed();
+    }
+
+    /** Checks which effects a player has after a whole night with these settings, and how many ticks they last. */
+    private static void checkMorning(GameTestHelper helper, Consumer<SleepInDarknessConfig> settings, Item helmet,
+                                     Map<Holder<MobEffect>, Integer> expected) {
+        Map<Holder<MobEffect>, Integer> effects = effectsInTheMorning(helper, settings, helmet, DAY_LENGTH);
+        check(helper, effects.equals(expected), "should wake up with " + expected + ", not " + effects);
+    }
+
+    /**
+     * With phantomsAfterRestlessNights on, a night in a bed that's only just dark enough counts toward the three days
+     * without rest after which the game sends phantoms.
+     */
+    public static void restlessNightBringsPhantoms(GameTestHelper helper) {
+        int twoDays = (int) (2 * DAY_LENGTH);
+        helper.setTime(MIDNIGHT);
+        helper.startSequence()
+                .thenWaitUntil(() -> roomIsReady(helper, Room.lit(5), 4))
+                .thenExecute(() -> {
+                    int restOfTheNight = (int) (DAY_LENGTH - MIDNIGHT);
+                    checkTimeSinceRest(helper, true, Items.AIR, DAY_LENGTH, twoDays, twoDays + restOfTheNight);
+                    checkTimeSinceRest(helper, true, Items.AIR, MIDNIGHT + 200, twoDays, twoDays + 200);
+                    checkTimeSinceRest(helper, true, Items.AIR, MIDNIGHT + 5 * DAY_LENGTH, twoDays, twoDays + (int) DAY_LENGTH);
+                    checkTimeSinceRest(helper, true, Items.AIR, 0, twoDays, twoDays);
+                    checkTimeSinceRest(helper, true, Items.CARVED_PUMPKIN, DAY_LENGTH, 0, 0);
+                    checkTimeSinceRest(helper, false, Items.AIR, DAY_LENGTH, 0, 0);
+                    diesInBed(helper, twoDays);
+                })
+                .thenWaitUntil(() -> roomIsReady(helper, Room.lit(4), 3))
+                .thenExecute(() -> checkTimeSinceRest(helper, true, Items.AIR, DAY_LENGTH, 0, 0))
+                .thenSucceed();
+    }
+
+    /**
+     * Puts a player to bed who hasn't rested for two days, and checks how long the game says they haven't rested, both
+     * while they're asleep and once they get up at wakeTime.
+     */
+    private static void checkTimeSinceRest(GameTestHelper helper, boolean phantoms, Item helmet, long wakeTime,
+                                           int expectedAsleep, int expectedAwake) {
+        withSettings(config -> config.phantomsAfterRestlessNights = phantoms, () -> {
+            ServerPlayer player = putTiredPlayerToSleep(helper, helmet);
+            try {
+                SleepQuality.tick(player, MIDNIGHT);
+                int asleep = timeSinceRest(player);
+                player.stopSleepInBed(true, true);
+                SleepQuality.tick(player, wakeTime);
+                int awake = timeSinceRest(player);
+                check(helper, asleep == expectedAsleep && awake == expectedAwake, "the time since the last rest should be "
+                        + expectedAsleep + " in bed and " + expectedAwake + " after getting up at " + wakeTime + ", not "
+                        + asleep + " and " + awake + ", with phantomsAfterRestlessNights " + phantoms + " and " + helmet);
+                return null;
+            } finally {
+                helper.getLevel().getServer().getPlayerList().remove(player);
+            }
+        });
+    }
+
+    /** Dying resets the time since the last rest, and a restless night before it shouldn't bring that back. */
+    private static void diesInBed(GameTestHelper helper, int timeAwake) {
+        withSettings(config -> config.phantomsAfterRestlessNights = true, () -> {
+            ServerPlayer player = putTiredPlayerToSleep(helper, Items.AIR);
+            try {
+                SleepQuality.tick(player, MIDNIGHT);
+                check(helper, timeSinceRest(player) == timeAwake, "a restless night shouldn't count as rest");
+                player.stopSleepInBed(true, true);
+                player.setHealth(0);
+                player.getStats().setValue(player, TIME_SINCE_REST, 0);
+                SleepQuality.tick(player, DAY_LENGTH);
+                check(helper, timeSinceRest(player) == 0, "dying in bed should reset the time since the last rest");
+                return null;
+            } finally {
+                helper.getLevel().getServer().getPlayerList().remove(player);
+            }
+        });
+    }
+
+    /** Puts a player to bed who hasn't rested for two days. */
+    private static ServerPlayer putTiredPlayerToSleep(GameTestHelper helper, Item helmet) {
+        ServerPlayer player = putToSleep(helper, awake -> {
+            awake.getStats().setValue(awake, TIME_SINCE_REST, (int) (2 * DAY_LENGTH));
+            SleepQuality.tick(awake, MIDNIGHT);
+        });
+        player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(helmet));
+        return player;
+    }
+
+    private static int timeSinceRest(ServerPlayer player) {
+        return player.getStats().getValue(TIME_SINCE_REST);
     }
 
     /**
@@ -614,7 +770,7 @@ public final class SleepInDarknessGameTests {
     /** With moonPhasesMatter on, the tooltip says so when the moon is what makes a bed too bright. */
     public static void bedTooltipBlamesTheMoon(GameTestHelper helper) {
         int night = LightCheck.NIGHT_SKY_DARKEN;
-        int fullMoon = LightCheck.withMoon(night, 0, false);
+        int fullMoon = LightCheck.withMoon(night, 0, false, new SleepInDarknessConfig());
         helper.setTime(MIDNIGHT);
         helper.startSequence()
                 .thenWaitUntil(() -> openRoomIsReady(helper))
@@ -801,9 +957,15 @@ public final class SleepInDarknessGameTests {
     /** Puts a fresh mock player to sleep in the bed, which has to be dark enough. The test has to remove them. */
     @SuppressWarnings("removal")
     private static ServerPlayer putToSleep(GameTestHelper helper) {
+        return putToSleep(helper, player -> {
+        });
+    }
+
+    private static ServerPlayer putToSleep(GameTestHelper helper, Consumer<ServerPlayer> setup) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         BlockPos spot = helper.absolutePos(PLAYER);
         player.setPos(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
+        setup.accept(player);
         SleepInDarknessConfig config = SleepInDarkness.config();
         Rules saved = Rules.of(config);
         try {
@@ -821,6 +983,32 @@ public final class SleepInDarknessGameTests {
             check(helper, false, "should fall asleep in the dark, but the light is " + light + " and the monsters nearby are " + monsters);
         }
         return player;
+    }
+
+    /**
+     * Runs something with other settings and puts every setting back right after, since every running test shares them.
+     * Not back to the default: the test that sleeps through a whole night may need another value.
+     */
+    private static <T> T withSettings(Consumer<SleepInDarknessConfig> settings, Supplier<T> action) {
+        SleepInDarknessConfig config = SleepInDarkness.config();
+        SleepInDarknessConfig saved = new SleepInDarknessConfig();
+        copySettings(config, saved);
+        try {
+            settings.accept(config);
+            return action.get();
+        } finally {
+            copySettings(saved, config);
+        }
+    }
+
+    private static void copySettings(SleepInDarknessConfig from, SleepInDarknessConfig to) {
+        try {
+            for (Field setting : SleepInDarknessConfig.class.getFields()) {
+                setting.set(to, setting.get(from));
+            }
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /** Runs the light check on the bed with the given rules and a light of {@code heldLight} in hand. */

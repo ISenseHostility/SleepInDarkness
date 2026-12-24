@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "sleep_in_darkness:restless_night_brings_phantoms",
+  "structure": "sleep_in_darkness:empty",
+  "max_ticks": 200,
+  "required": true
+}
