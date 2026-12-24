@@ -1,0 +1,47 @@
+{
+  "parent": "minecraft:adventure/sleep_in_bed",
+  "criteria": {
+    "slept_under_a_new_moon": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:all_of",
+          "terms": [
+            {
+              "type": "minecraft:entity_properties",
+              "entity": "this",
+              "predicate": {
+                "minecraft:location": {
+                  "can_see_sky": true
+                }
+              }
+            },
+            {
+              "type": "minecraft:environment_attribute_check",
+              "attribute": "minecraft:visual/moon_phase",
+              "value": "new_moon"
+            }
+          ]
+        }
+      },
+      "trigger": "minecraft:slept_in_bed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.sleep_in_darkness.under_the_stars.description",
+      "fallback": "Fall asleep under the open sky at a new moon"
+    },
+    "icon": {
+      "id": "minecraft:blue_bed"
+    },
+    "title": {
+      "translate": "advancements.sleep_in_darkness.under_the_stars.title",
+      "fallback": "Under the Stars"
+    }
+  },
+  "requirements": [
+    [
+      "slept_under_a_new_moon"
+    ]
+  ]
+}

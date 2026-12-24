@@ -5,6 +5,8 @@
   "tooltip.sleep_in_darkness.dark_enough": "Donker genoeg om te slapen (%s/%s)",
   "tooltip.sleep_in_darkness.dark_enough_at_night": "'s Nachts donker genoeg (%s/%s)",
   "tooltip.sleep_in_darkness.too_bright": "Te licht (%s/%s)",
+  "tooltip.sleep_in_darkness.too_bright_full_moon": "Te licht bij volle maan (%s/%s)",
+  "tooltip.sleep_in_darkness.too_bright_moonlight": "Te licht door het maanlicht (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_block_light": "Te veel bloklicht (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_sky_light": "Te veel hemellicht (%s/%s)",
   "tooltip.sleep_in_darkness.holding_light": "Te licht met een licht in je hand (%s/%s)",
@@ -14,6 +16,8 @@
   "advancements.sleep_in_darkness.lights_out.description": "Val in slaap in volledige duisternis",
   "advancements.sleep_in_darkness.beauty_sleep.title": "Schoonheidsslaapje",
   "advancements.sleep_in_darkness.beauty_sleep.description": "Val in slaap in fel licht met een slaapmasker op",
+  "advancements.sleep_in_darkness.under_the_stars.title": "Onder de sterren",
+  "advancements.sleep_in_darkness.under_the_stars.description": "Val bij nieuwe maan in slaap onder de open hemel",
   "sleep_in_darkness.configuration": "Algemeen",
   "sleep_in_darkness.configuration.maxLightLevel": "Maximaal lichtniveau",
   "sleep_in_darkness.configuration.maxLightLevel.tooltip": "Het hoogste lichtniveau waarin een bed mag staan om in slaap te vallen. Bloklicht of hemellicht telt mee, welke van de twee het felst is. 0 vereist volledige duisternis, 15 schakelt deze grens uit.",
@@ -29,6 +33,8 @@
   "sleep_in_darkness.configuration.moonPhasesMatter.tooltip": "Of de maanfase verandert hoe licht de nacht is. Onder de open hemel staat een bed bij volle maan in lichtniveau 10 en bij nieuwe maan in 0, in plaats van altijd 4. Regen verbergt de maan.",
   "sleep_in_darkness.configuration.wellRested": "Goed uitgerust",
   "sleep_in_darkness.configuration.wellRested.tooltip": "Of je wakker wordt met 30 seconden Regeneratie nadat je de hele nacht in volledige duisternis hebt geslapen, bij lichtniveau 0.",
+  "sleep_in_darkness.configuration.restlessNights": "Onrustige nachten",
+  "sleep_in_darkness.configuration.restlessNights.tooltip": "Of je wakker wordt met 30 seconden Traagheid nadat je de hele nacht hebt geslapen in een bed dat maar net donker genoeg is, bij lichtniveau 4 of hoger, zoals onder de open hemel. Een slaapmasker houdt het licht tegen.",
   "sleep_in_darkness.configuration.showLightLevelInMessage": "Lichtniveau in melding tonen",
   "sleep_in_darkness.configuration.showLightLevelInMessage.tooltip": "Of de melding dat het te licht is ook het lichtniveau bij je bed en de limiet toont, zoals (11/7)."
 }

@@ -5,6 +5,8 @@
   "tooltip.sleep_in_darkness.dark_enough": "眠れる暗さです (%s/%s)",
   "tooltip.sleep_in_darkness.dark_enough_at_night": "夜なら眠れる暗さです (%s/%s)",
   "tooltip.sleep_in_darkness.too_bright": "明るすぎます (%s/%s)",
+  "tooltip.sleep_in_darkness.too_bright_full_moon": "満月で明るすぎます (%s/%s)",
+  "tooltip.sleep_in_darkness.too_bright_moonlight": "月明かりで明るすぎます (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_block_light": "ブロック光が強すぎます (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_sky_light": "空の光が強すぎます (%s/%s)",
   "tooltip.sleep_in_darkness.holding_light": "手に持った明かりが明るすぎます (%s/%s)",
@@ -14,6 +16,8 @@
   "advancements.sleep_in_darkness.lights_out.description": "真っ暗闇の中で眠る",
   "advancements.sleep_in_darkness.beauty_sleep.title": "美容睡眠",
   "advancements.sleep_in_darkness.beauty_sleep.description": "アイマスクを着けて明るい場所で眠る",
+  "advancements.sleep_in_darkness.under_the_stars.title": "星空の下で",
+  "advancements.sleep_in_darkness.under_the_stars.description": "新月の夜に空の下で眠る",
   "sleep_in_darkness.configuration": "一般",
   "sleep_in_darkness.configuration.maxLightLevel": "最大明るさレベル",
   "sleep_in_darkness.configuration.maxLightLevel.tooltip": "ベッドで眠るために許される最大の明るさレベルです。ブロック光と空の光のうち明るい方で数えます。0 は完全な暗闇が必要で、15 でこの制限が無効になります。",
@@ -29,6 +33,8 @@
   "sleep_in_darkness.configuration.moonPhasesMatter.tooltip": "月の満ち欠けで夜の明るさが変わるかどうかです。空の下のベッドの明るさレベルは、常に 4 ではなく、満月で 10、新月で 0 になります。雨の間は月が隠れます。",
   "sleep_in_darkness.configuration.wellRested": "ぐっすり睡眠",
   "sleep_in_darkness.configuration.wellRested.tooltip": "真っ暗闇（明るさレベル 0）で朝まで眠ると、起きたときに 30 秒間の再生能力を得るかどうかです。",
+  "sleep_in_darkness.configuration.restlessNights": "寝苦しい夜",
+  "sleep_in_darkness.configuration.restlessNights.tooltip": "ぎりぎり眠れる暗さ（空の下と同じ明るさレベル 4 以上）のベッドで朝まで眠ると、起きたときに 30 秒間の移動速度低下を受けるかどうかです。アイマスクを着けていれば光は気になりません。",
   "sleep_in_darkness.configuration.showLightLevelInMessage": "メッセージに明るさレベルを表示",
   "sleep_in_darkness.configuration.showLightLevelInMessage.tooltip": "明るすぎることを伝えるメッセージに、ベッドの明るさレベルと上限を (11/7) のように表示するかどうかです。"
 }

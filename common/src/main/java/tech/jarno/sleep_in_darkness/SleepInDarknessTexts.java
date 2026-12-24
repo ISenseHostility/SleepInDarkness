@@ -20,6 +20,8 @@ public final class SleepInDarknessTexts {
     public static final String TOOLTIP_DARK_ENOUGH = "tooltip.sleep_in_darkness.dark_enough";
     public static final String TOOLTIP_DARK_ENOUGH_AT_NIGHT = "tooltip.sleep_in_darkness.dark_enough_at_night";
     public static final String TOOLTIP_TOO_BRIGHT = "tooltip.sleep_in_darkness.too_bright";
+    public static final String TOOLTIP_FULL_MOON = "tooltip.sleep_in_darkness.too_bright_full_moon";
+    public static final String TOOLTIP_MOONLIGHT = "tooltip.sleep_in_darkness.too_bright_moonlight";
     public static final String TOOLTIP_TOO_MUCH_BLOCK_LIGHT = "tooltip.sleep_in_darkness.too_much_block_light";
     public static final String TOOLTIP_TOO_MUCH_SKY_LIGHT = "tooltip.sleep_in_darkness.too_much_sky_light";
     public static final String TOOLTIP_HOLDING_LIGHT = "tooltip.sleep_in_darkness.holding_light";
@@ -34,6 +36,8 @@ public final class SleepInDarknessTexts {
             Map.entry(TOOLTIP_DARK_ENOUGH, "Dark enough to sleep (%s/%s)"),
             Map.entry(TOOLTIP_DARK_ENOUGH_AT_NIGHT, "Dark enough at night (%s/%s)"),
             Map.entry(TOOLTIP_TOO_BRIGHT, "Too bright (%s/%s)"),
+            Map.entry(TOOLTIP_FULL_MOON, "Too bright under a full moon (%s/%s)"),
+            Map.entry(TOOLTIP_MOONLIGHT, "Too bright in the moonlight (%s/%s)"),
             Map.entry(TOOLTIP_TOO_MUCH_BLOCK_LIGHT, "Too much block light (%s/%s)"),
             Map.entry(TOOLTIP_TOO_MUCH_SKY_LIGHT, "Too much sky light (%s/%s)"),
             Map.entry(TOOLTIP_HOLDING_LIGHT, "Too bright with a light in hand (%s/%s)"),
@@ -68,6 +72,8 @@ public final class SleepInDarknessTexts {
             case DARK_ENOUGH_AT_NIGHT -> text(TOOLTIP_DARK_ENOUGH_AT_NIGHT, result).withStyle(ChatFormatting.GREEN);
             case WEARING_SLEEP_MASK -> text(TOOLTIP_SLEEP_MASK).withStyle(ChatFormatting.GREEN);
             case TOO_BRIGHT -> text(TOOLTIP_TOO_BRIGHT, result).withStyle(ChatFormatting.RED);
+            case TOO_BRIGHT_UNDER_FULL_MOON -> text(TOOLTIP_FULL_MOON, result).withStyle(ChatFormatting.RED);
+            case TOO_BRIGHT_IN_MOONLIGHT -> text(TOOLTIP_MOONLIGHT, result).withStyle(ChatFormatting.RED);
             case TOO_MUCH_BLOCK_LIGHT -> text(TOOLTIP_TOO_MUCH_BLOCK_LIGHT, result).withStyle(ChatFormatting.RED);
             case TOO_MUCH_SKY_LIGHT -> text(TOOLTIP_TOO_MUCH_SKY_LIGHT, result).withStyle(ChatFormatting.RED);
             case HOLDING_LIGHT -> text(TOOLTIP_HOLDING_LIGHT, result).withStyle(ChatFormatting.RED);

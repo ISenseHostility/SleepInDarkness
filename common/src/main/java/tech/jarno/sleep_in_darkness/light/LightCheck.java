@@ -30,6 +30,7 @@ public final class LightCheck {
      * the full moon, the way the game counts them.
      */
     private static final int[] MOONLIGHT = {10, 8, 5, 3, 0, 3, 5, 8};
+    private static final int FULL_MOON = 0;
 
     public enum Verdict {
         /** The bed is in the {@code ignores_light} block tag, like a hammock or a coffin. */
@@ -39,8 +40,12 @@ public final class LightCheck {
         DARK_ENOUGH(true),
         /** Too bright, but the sleeper wears an item from the {@code sleep_masks} item tag. */
         WEARING_SLEEP_MASK(true),
-        /** Too bright now, but only because it's day. Only {@link #preview} gives this one. */
+        /** Too bright now, but only because the sun is still up. Only {@link #preview} gives this one. */
         DARK_ENOUGH_AT_NIGHT(false),
+        /** Too bright because of the full moon, with moonPhasesMatter on. Only {@link #preview} gives this one. */
+        TOO_BRIGHT_UNDER_FULL_MOON(false),
+        /** The same for any other moon that makes the night brighter. Only {@link #preview} gives this one. */
+        TOO_BRIGHT_IN_MOONLIGHT(false),
         /** The light level, the brighter of block light and sky light, is above {@code maxLightLevel}. */
         TOO_BRIGHT(false),
         /** The block light is above {@code maxBlockLightLevel}. */
@@ -106,31 +111,50 @@ public final class LightCheck {
     }
 
     /**
-     * The check for the bed tooltip. By day, when the game doesn't let you sleep anyway, a bed that's too bright is
-     * checked again with the sky as dark as it will be at night.
+     * The check for the bed tooltip. Until the sun is all the way down, a bed that's too bright is checked again with the
+     * sky as dark as it will be at night. If the moon is what makes it too bright, the verdict says so.
      */
     public static Result preview(Player player, BlockPos bedPos) {
         SleepInDarknessConfig config = SleepInDarkness.config();
         Level level = player.level();
         return preview(level, bedPos, Sleeper.of(player, config), config, level.isBrightOutside(),
-                skyDarken(level, bedPos, config), nightSkyDarken(level, bedPos, config));
+                skyDarken(level, bedPos, config), moonPhase(level, bedPos));
     }
 
     public static Result preview(Level level, BlockPos bedPos, Sleeper sleeper, SleepInDarknessConfig config,
-                                 boolean day, int skyDarken, int nightSkyDarken) {
+                                 boolean day, int skyDarken, int moonPhase) {
         Result now = check(level, bedPos, sleeper, config, skyDarken);
-        if (!day || (now.canSleep() && now.verdict() != Verdict.WEARING_SLEEP_MASK)) {
+        // By day the game doesn't let you sleep, so a sleep mask only helps if the bed is still too bright at night.
+        boolean canSleep = now.canSleep() && !(day && now.verdict() == Verdict.WEARING_SLEEP_MASK);
+        if (canSleep || skyDarken >= NIGHT_SKY_DARKEN) {
             return now;
         }
+
+        int nightSkyDarken = nightSkyDarken(moonPhase, config);
         Result tonight = check(level, bedPos, sleeper, config, nightSkyDarken);
-        return tonight.verdict() == Verdict.DARK_ENOUGH
-                ? new Result(Verdict.DARK_ENOUGH_AT_NIGHT, tonight.light(), tonight.limit())
-                : tonight;
+        if (tonight.verdict() == Verdict.DARK_ENOUGH) {
+            return new Result(Verdict.DARK_ENOUGH_AT_NIGHT, tonight.light(), tonight.limit());
+        }
+        boolean tooBright = tonight.verdict() == Verdict.TOO_BRIGHT || tonight.verdict() == Verdict.TOO_MUCH_SKY_LIGHT;
+        if (tooBright && nightSkyDarken < NIGHT_SKY_DARKEN
+                && check(level, bedPos, Sleeper.EMPTY_HANDED, config, MAX_LIGHT).canSleep()) {
+            // Without any light from the sky it would be dark enough, so it's not the lamps.
+            Verdict moon = moonPhase == FULL_MOON ? Verdict.TOO_BRIGHT_UNDER_FULL_MOON : Verdict.TOO_BRIGHT_IN_MOONLIGHT;
+            return new Result(moon, tonight.light(), tonight.limit());
+        }
+        return tonight;
     }
 
-    /** Whether no light at all reaches the bed at {@code bedPos} at night. */
-    public static boolean isCompletelyDark(Level level, BlockPos bedPos, SleepInDarknessConfig config) {
-        return level.getMaxLocalRawBrightness(bedPos, nightSkyDarken(level, bedPos, config)) == 0;
+    /** The light level at the bed at {@code bedPos} on a clear night, whether or not it matters there. */
+    public static int nightLight(Level level, BlockPos bedPos, SleepInDarknessConfig config) {
+        return level.getMaxLocalRawBrightness(bedPos, nightSkyDarken(moonPhase(level, bedPos), config));
+    }
+
+    /** Whether the light can disturb this player in the bed at {@code bedPos}. A sleep mask keeps it out. */
+    public static boolean lightMatters(Player player, BlockPos bedPos) {
+        Level level = player.level();
+        return !wearsSleepMask(player) && !level.dimensionTypeRegistration().is(SleepInDarkness.DIMENSION_IGNORES_LIGHT)
+                && !level.getBlockState(bedPos).is(SleepInDarkness.IGNORES_LIGHT);
     }
 
     /** Checks the bed at {@code bedPos} for this sleeper, with the sky light dimmed by {@code skyDarken}. */
@@ -200,8 +224,8 @@ public final class LightCheck {
     }
 
     /** How much the sky light is dimmed on a clear night, tonight's if it's day. */
-    private static int nightSkyDarken(Level level, BlockPos bedPos, SleepInDarknessConfig config) {
-        return config.moonPhasesMatter ? withMoon(NIGHT_SKY_DARKEN, moonPhase(level, bedPos), false) : NIGHT_SKY_DARKEN;
+    private static int nightSkyDarken(int moonPhase, SleepInDarknessConfig config) {
+        return config.moonPhasesMatter ? withMoon(NIGHT_SKY_DARKEN, moonPhase, false) : NIGHT_SKY_DARKEN;
     }
 
     /**

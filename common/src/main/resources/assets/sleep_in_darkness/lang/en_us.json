@@ -5,6 +5,8 @@
   "tooltip.sleep_in_darkness.dark_enough": "Dark enough to sleep (%s/%s)",
   "tooltip.sleep_in_darkness.dark_enough_at_night": "Dark enough at night (%s/%s)",
   "tooltip.sleep_in_darkness.too_bright": "Too bright (%s/%s)",
+  "tooltip.sleep_in_darkness.too_bright_full_moon": "Too bright under a full moon (%s/%s)",
+  "tooltip.sleep_in_darkness.too_bright_moonlight": "Too bright in the moonlight (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_block_light": "Too much block light (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_sky_light": "Too much sky light (%s/%s)",
   "tooltip.sleep_in_darkness.holding_light": "Too bright with a light in hand (%s/%s)",
@@ -14,6 +16,8 @@
   "advancements.sleep_in_darkness.lights_out.description": "Fall asleep in complete darkness",
   "advancements.sleep_in_darkness.beauty_sleep.title": "Beauty Sleep",
   "advancements.sleep_in_darkness.beauty_sleep.description": "Fall asleep in bright light with a sleep mask on",
+  "advancements.sleep_in_darkness.under_the_stars.title": "Under the Stars",
+  "advancements.sleep_in_darkness.under_the_stars.description": "Fall asleep under the open sky at a new moon",
   "sleep_in_darkness.configuration.title": "Sleep in Darkness",
   "sleep_in_darkness.configuration.common.title": "Sleep in Darkness",
   "sleep_in_darkness.configuration": "General",
@@ -31,6 +35,8 @@
   "sleep_in_darkness.configuration.moonPhasesMatter.tooltip": "Whether the phase of the moon changes how bright the night is. Under the open sky, a bed is at light level 10 at a full moon and 0 at a new moon, instead of always 4. Rain hides the moon.",
   "sleep_in_darkness.configuration.wellRested": "Well rested",
   "sleep_in_darkness.configuration.wellRested.tooltip": "Whether you wake up with Regeneration for 30 seconds after you sleep through the night in complete darkness, at light level 0.",
+  "sleep_in_darkness.configuration.restlessNights": "Restless nights",
+  "sleep_in_darkness.configuration.restlessNights.tooltip": "Whether you wake up with Slowness for 30 seconds after you sleep through the night in a bed that's only just dark enough, at light level 4 or higher, like under the open sky. A sleep mask keeps the light out.",
   "sleep_in_darkness.configuration.showLightLevelInMessage": "Show light level in message",
   "sleep_in_darkness.configuration.showLightLevelInMessage.tooltip": "Whether the message that says it's too bright also shows the light level at your bed and the limit, like (11/7)."
 }
