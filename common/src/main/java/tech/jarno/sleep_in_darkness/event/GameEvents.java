@@ -1,6 +1,9 @@
 package tech.jarno.sleep_in_darkness.event;
 
+import net.minecraft.advancements.Advancement;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import tech.jarno.sleep_in_darkness.SleepInDarkness;
@@ -9,6 +12,9 @@ import tech.jarno.sleep_in_darkness.SleepInDarknessTexts;
 import tech.jarno.sleep_in_darkness.light.LightCheck;
 
 public class GameEvents {
+
+    private static final ResourceLocation UNDER_THE_STARS = SleepInDarkness.id("under_the_stars");
+    private static final int NEW_MOON = 4;
 
     /**
      * Runs once vanilla and other mods have allowed a sleep attempt. By then vanilla has made the bed the player's
@@ -26,8 +32,23 @@ public class GameEvents {
     }
 
     public static void onPlayerTick(ServerPlayer player) {
+        if (player.isSleeping()) {
+            sleepUnderTheStars(player);
+        }
         wakeInLight(player);
-        WellRested.tick(player, player.level().getDayTime());
+        SleepQuality.tick(player, player.level().getDayTime());
+    }
+
+    /**
+     * Grants Under the Stars to a player who sleeps under the open sky at a new moon. In this version, advancements have
+     * no condition for the open sky.
+     */
+    private static void sleepUnderTheStars(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        Advancement advancement = level.getServer().getAdvancements().getAdvancement(UNDER_THE_STARS);
+        if (advancement != null && level.getMoonPhase() == NEW_MOON && level.canSeeSky(player.blockPosition())) {
+            player.getAdvancements().award(advancement, "slept_under_a_new_moon");
+        }
     }
 
     /** With lightWakesYouUp on, wakes a sleeping player once block light brightens their bed past the limits. */

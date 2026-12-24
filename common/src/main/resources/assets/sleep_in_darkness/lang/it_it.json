@@ -5,6 +5,8 @@
   "tooltip.sleep_in_darkness.dark_enough": "Abbastanza buio per dormire (%s/%s)",
   "tooltip.sleep_in_darkness.dark_enough_at_night": "Abbastanza buio di notte (%s/%s)",
   "tooltip.sleep_in_darkness.too_bright": "Troppa luce (%s/%s)",
+  "tooltip.sleep_in_darkness.too_bright_full_moon": "Troppa luce con la luna piena (%s/%s)",
+  "tooltip.sleep_in_darkness.too_bright_moonlight": "Troppa luce lunare (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_block_light": "Troppa luce dei blocchi (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_sky_light": "Troppa luce del cielo (%s/%s)",
   "tooltip.sleep_in_darkness.holding_light": "Troppa luce per ciò che tieni in mano (%s/%s)",
@@ -14,6 +16,8 @@
   "advancements.sleep_in_darkness.lights_out.description": "Addormentati nel buio più completo",
   "advancements.sleep_in_darkness.beauty_sleep.title": "Sonno di bellezza",
   "advancements.sleep_in_darkness.beauty_sleep.description": "Addormentati in piena luce con una mascherina per dormire",
+  "advancements.sleep_in_darkness.under_the_stars.title": "Sotto le stelle",
+  "advancements.sleep_in_darkness.under_the_stars.description": "Addormentati a cielo aperto con la luna nuova",
   "config.sleep_in_darkness": "Generale",
   "config.sleep_in_darkness.maxLightLevel": "Livello di luce massimo",
   "config.sleep_in_darkness.maxLightLevel.tooltip": "Il livello di luce più alto in cui può trovarsi un letto per addormentarti, contando la luce dei blocchi o quella del cielo, la più intensa. 0 richiede il buio completo, 15 disattiva questo limite.",
@@ -29,6 +33,8 @@
   "config.sleep_in_darkness.moonPhasesMatter.tooltip": "Se la fase della luna cambia la luminosità della notte. A cielo aperto, un letto ha livello di luce 10 con la luna piena e 0 con la luna nuova, invece di sempre 4. La pioggia nasconde la luna.",
   "config.sleep_in_darkness.wellRested": "Ben riposato",
   "config.sleep_in_darkness.wellRested.tooltip": "Se ti svegli con Rigenerazione per 30 secondi dopo aver dormito tutta la notte nel buio più completo, con livello di luce 0.",
+  "config.sleep_in_darkness.restlessNights": "Notti agitate",
+  "config.sleep_in_darkness.restlessNights.tooltip": "Se ti svegli con Lentezza per 30 secondi dopo aver dormito tutta la notte in un letto buio appena a sufficienza, con livello di luce 4 o superiore, come a cielo aperto. Una mascherina per dormire blocca la luce.",
   "config.sleep_in_darkness.showLightLevelInMessage": "Mostra il livello di luce nel messaggio",
   "config.sleep_in_darkness.showLightLevelInMessage.tooltip": "Se il messaggio che avvisa che c'è troppa luce mostra anche il livello di luce del tuo letto e il limite, ad esempio (11/7)."
 }

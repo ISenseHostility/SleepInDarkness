@@ -5,6 +5,8 @@
   "tooltip.sleep_in_darkness.dark_enough": "Escuro o bastante para dormir (%s/%s)",
   "tooltip.sleep_in_darkness.dark_enough_at_night": "Escuro o bastante à noite (%s/%s)",
   "tooltip.sleep_in_darkness.too_bright": "Claro demais (%s/%s)",
+  "tooltip.sleep_in_darkness.too_bright_full_moon": "Claro demais sob a lua cheia (%s/%s)",
+  "tooltip.sleep_in_darkness.too_bright_moonlight": "Claro demais ao luar (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_block_light": "Luz de bloco demais (%s/%s)",
   "tooltip.sleep_in_darkness.too_much_sky_light": "Luz do céu demais (%s/%s)",
   "tooltip.sleep_in_darkness.holding_light": "Claro demais com uma luz na mão (%s/%s)",
@@ -14,6 +16,8 @@
   "advancements.sleep_in_darkness.lights_out.description": "Durma na escuridão total",
   "advancements.sleep_in_darkness.beauty_sleep.title": "Sono de beleza",
   "advancements.sleep_in_darkness.beauty_sleep.description": "Durma sob luz forte usando uma máscara de dormir",
+  "advancements.sleep_in_darkness.under_the_stars.title": "Sob as estrelas",
+  "advancements.sleep_in_darkness.under_the_stars.description": "Adormeça a céu aberto na lua nova",
   "config.sleep_in_darkness": "Geral",
   "config.sleep_in_darkness.maxLightLevel": "Nível de luz máximo",
   "config.sleep_in_darkness.maxLightLevel.tooltip": "O nível de luz mais alto em que uma cama pode estar para você dormir, contando a luz de blocos ou a do céu, a que for mais forte. 0 exige escuridão total, 15 desativa este limite.",
@@ -29,6 +33,8 @@
   "config.sleep_in_darkness.moonPhasesMatter.tooltip": "Se a fase da lua muda a claridade da noite. A céu aberto, uma cama fica no nível de luz 10 na lua cheia e 0 na lua nova, em vez de sempre 4. A chuva esconde a lua.",
   "config.sleep_in_darkness.wellRested": "Bem descansado",
   "config.sleep_in_darkness.wellRested.tooltip": "Se você acorda com Regeneração por 30 segundos depois de dormir a noite toda na escuridão total, no nível de luz 0.",
+  "config.sleep_in_darkness.restlessNights": "Noites agitadas",
+  "config.sleep_in_darkness.restlessNights.tooltip": "Se você acorda com Lentidão por 30 segundos depois de dormir a noite toda em uma cama escura apenas o suficiente, no nível de luz 4 ou mais, como a céu aberto. Uma máscara de dormir bloqueia a luz.",
   "config.sleep_in_darkness.showLightLevelInMessage": "Mostrar nível de luz na mensagem",
   "config.sleep_in_darkness.showLightLevelInMessage.tooltip": "Se a mensagem que diz que está claro demais também mostra o nível de luz da sua cama e o limite, como (11/7)."
 }

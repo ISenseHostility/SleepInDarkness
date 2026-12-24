@@ -19,8 +19,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -33,10 +35,12 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.phys.AABB;
 import tech.jarno.sleep_in_darkness.SleepInDarkness;
 import tech.jarno.sleep_in_darkness.SleepInDarknessConfig;
 import tech.jarno.sleep_in_darkness.SleepInDarknessTexts;
-import tech.jarno.sleep_in_darkness.event.WellRested;
+import tech.jarno.sleep_in_darkness.event.GameEvents;
+import tech.jarno.sleep_in_darkness.event.SleepQuality;
 import tech.jarno.sleep_in_darkness.light.LightCheck;
 import tech.jarno.sleep_in_darkness.light.LightCheck.Verdict;
 
@@ -46,6 +50,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
@@ -130,7 +135,8 @@ public final class SleepInDarknessGameTests {
         }
     }
 
-    private record Attempt(boolean slept, boolean gotLightsOut, boolean gotBeautySleep, boolean setSpawn, Verdict verdict) {
+    private record Attempt(boolean slept, boolean gotLightsOut, boolean gotBeautySleep, boolean gotUnderTheStars,
+                           boolean setSpawn, Verdict verdict) {
     }
 
     /** A bed in a pitch-black room lets you sleep, and falling asleep there earns Lights Out. */
@@ -142,6 +148,15 @@ public final class SleepInDarknessGameTests {
                     Attempt attempt = trySleep(helper, Rules.DEFAULT);
                     check(helper, attempt.slept(), "should fall asleep at light level 0");
                     check(helper, attempt.gotLightsOut(), "falling asleep at light level 0 should grant Lights Out");
+
+                    helper.setDayTime(MIDNIGHT + 4 * DAY_LENGTH);
+                    try {
+                        Attempt newMoon = trySleep(helper, Rules.DEFAULT);
+                        check(helper, newMoon.slept() && !newMoon.gotUnderTheStars(),
+                                "Under the Stars needs the open sky, not a ceiling at a new moon");
+                    } finally {
+                        helper.setDayTime(MIDNIGHT);
+                    }
                 })
                 .thenSucceed();
     }
@@ -386,14 +401,14 @@ public final class SleepInDarknessGameTests {
         helper.startSequence()
                 .thenWaitUntil(() -> openRoomIsReady(helper))
                 .thenExecute(() -> {
-                    check(helper, trySleep(helper, Rules.DEFAULT).slept(),
-                            "should fall asleep under a full moon while moonPhasesMatter is off");
+                    Attempt usualNight = trySleep(helper, Rules.DEFAULT);
+                    check(helper, usualNight.slept(), "should fall asleep under a full moon while moonPhasesMatter is off");
+                    check(helper, !usualNight.gotUnderTheStars(), "Under the Stars needs a new moon, not a full one");
                     Attempt fullMoon = trySleep(helper, Rules.DEFAULT.withMoonPhases());
                     check(helper, !fullMoon.slept(), "a full moon should keep you awake");
                     check(helper, fullMoon.verdict() == Verdict.TOO_BRIGHT, "should be too bright, not " + fullMoon.verdict());
                     check(helper, trySleep(helper, Rules.limits(10, 15, 15).withMoonPhases()).slept(),
                             "should fall asleep under a full moon, light level 10, with maxLightLevel 10");
-                    checkTooltipByDay(helper, 7, false, 5, "Too bright (10/7)");
 
                     // Four nights later, and back within the same tick, because every running test shares the time. The
                     // sky light has its own limit here, so that light from outside the room doesn't count.
@@ -403,6 +418,9 @@ public final class SleepInDarknessGameTests {
                                 "a new moon shouldn't make the night darker while moonPhasesMatter is off");
                         check(helper, trySleep(helper, Rules.limits(15, 15, 0).withMoonPhases()).slept(),
                                 "should fall asleep under a new moon with maxSkyLightLevel 0");
+                        Attempt newMoon = trySleep(helper, Rules.DEFAULT);
+                        check(helper, newMoon.slept() && newMoon.gotUnderTheStars(),
+                                "sleeping under the open sky at a new moon should give Under the Stars, with the default config too");
                     } finally {
                         helper.setDayTime(MIDNIGHT);
                     }
@@ -448,19 +466,61 @@ public final class SleepInDarknessGameTests {
                 .thenSucceed();
     }
 
-    /** Puts a fresh mock player to bed at midnight, gets them up at {@code wakeTime} and returns whether they're rested. */
+    /**
+     * With restlessNights on, sleeping through the night at light level 4 or higher slows you down in the morning. A
+     * darker bed or a sleep mask lets you sleep well.
+     */
+    public static void restlessNightSlowsYouDown(GameTestHelper helper) {
+        helper.setDayTime(MIDNIGHT);
+        helper.startSequence()
+                .thenWaitUntil(() -> roomIsReady(helper, Room.lit(5), 4))
+                .thenExecute(() -> {
+                    check(helper, wakesUpSlow(helper, true, Items.AIR, DAY_LENGTH), "light level 4 should make the night restless");
+                    check(helper, !wakesUpSlow(helper, true, Items.AIR, MIDNIGHT + 200), "getting up at night shouldn't slow you down");
+                    check(helper, !wakesUpSlow(helper, true, Items.CARVED_PUMPKIN, DAY_LENGTH), "a sleep mask should keep the light out");
+                    check(helper, !wakesUpSlow(helper, false, Items.AIR, DAY_LENGTH), "shouldn't be slow while restlessNights is off");
+                    check(helper, !wakesUpRested(helper, true, DAY_LENGTH), "a restless night shouldn't leave you rested");
+                })
+                .thenWaitUntil(() -> roomIsReady(helper, Room.lit(4), 3))
+                .thenExecute(() -> check(helper, !wakesUpSlow(helper, true, Items.AIR, DAY_LENGTH),
+                        "light level 3 is dark enough to sleep well"))
+                .thenSucceed();
+    }
+
+    /** Whether a player who slept in the bed with this on their head wakes up with Slowness. */
+    private static boolean wakesUpSlow(GameTestHelper helper, boolean restlessNights, Item helmet, long wakeTime) {
+        SleepInDarkness.config().restlessNights = restlessNights;
+        try {
+            return effectsInTheMorning(helper, helmet, wakeTime).contains(MobEffects.MOVEMENT_SLOWDOWN);
+        } finally {
+            SleepInDarkness.config().restlessNights = false;
+        }
+    }
+
+    /** Whether a player who slept in the bed wakes up with Regeneration. */
     private static boolean wakesUpRested(GameTestHelper helper, boolean wellRested, long wakeTime) {
         SleepInDarknessConfig config = SleepInDarkness.config();
+        // Not simply off afterwards: the test that sleeps through a whole night may still need it.
+        boolean saved = config.wellRested;
+        config.wellRested = wellRested;
+        try {
+            return effectsInTheMorning(helper, Items.AIR, wakeTime).contains(MobEffects.REGENERATION);
+        } finally {
+            config.wellRested = saved;
+        }
+    }
+
+    /** Puts a fresh mock player to bed at midnight, gets them up at {@code wakeTime} and returns their effects. */
+    private static Set<MobEffect> effectsInTheMorning(GameTestHelper helper, Item helmet, long wakeTime) {
         ServerPlayer player = putToSleep(helper);
         try {
-            config.wellRested = wellRested;
-            WellRested.tick(player, MIDNIGHT);
-            check(helper, !player.hasEffect(MobEffects.REGENERATION), "shouldn't be rested while still asleep");
+            player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(helmet));
+            SleepQuality.tick(player, MIDNIGHT);
+            check(helper, player.getActiveEffects().isEmpty(), "the night shouldn't have an effect while still asleep");
             player.stopSleepInBed(true, true);
-            WellRested.tick(player, wakeTime);
-            return player.hasEffect(MobEffects.REGENERATION);
+            SleepQuality.tick(player, wakeTime);
+            return Set.copyOf(player.getActiveEffectsMap().keySet());
         } finally {
-            config.wellRested = false;
             helper.getLevel().getServer().getPlayerList().remove(player);
         }
     }
@@ -525,6 +585,47 @@ public final class SleepInDarknessGameTests {
                 .thenSucceed();
     }
 
+    /** With moonPhasesMatter on, the tooltip says so when the moon is what makes a bed too bright. */
+    public static void bedTooltipBlamesTheMoon(GameTestHelper helper) {
+        int night = LightCheck.NIGHT_SKY_DARKEN;
+        int fullMoon = LightCheck.withMoon(night, 0, false);
+        helper.setDayTime(MIDNIGHT);
+        helper.startSequence()
+                .thenWaitUntil(() -> openRoomIsReady(helper))
+                .thenExecute(() -> {
+                    checkMoonTooltip(helper, 7, 15, true, 0, 0, "Too bright under a full moon (10/7)");
+                    checkMoonTooltip(helper, 7, 15, false, fullMoon, 0, "Too bright under a full moon (10/7)");
+                    checkMoonTooltip(helper, 15, 7, false, fullMoon, 0, "Too bright under a full moon (10/7)");
+                    checkMoonTooltip(helper, 7, 15, true, 0, 1, "Too bright in the moonlight (8/7)");
+                    checkMoonTooltip(helper, 7, 15, true, 0, 2, "Dark enough at night (5/7)");
+                    // At sunset the bed is still too bright, but the sky gets darker.
+                    checkMoonTooltip(helper, 7, 15, false, 4, 2, "Dark enough at night (5/7)");
+                    // Behind rain clouds the moon doesn't count, and a usual night can be too bright by itself.
+                    checkMoonTooltip(helper, 3, 15, false, night, 0, "Too bright (4/3)");
+                    check(helper, SleepInDarknessTexts.sleepProblem(new LightCheck.Result(Verdict.TOO_BRIGHT_UNDER_FULL_MOON, 10, 7),
+                            new SleepInDarknessConfig()).getString().equals("It's too bright to fall asleep here"),
+                            "the message shouldn't mention the moon");
+                })
+                // With a lamp by the bed it would be too bright without the moon as well.
+                .thenWaitUntil(() -> {
+                    build(helper, new Room(false, 10));
+                    check(helper, blockLight(helper) == 9 && skyLight(helper) == 15, "waiting for the lamp and the sky");
+                })
+                .thenExecute(() -> checkMoonTooltip(helper, 7, 15, true, 0, 0, "Too bright (10/7)"))
+                .thenSucceed();
+    }
+
+    /** Checks the tooltip with moonPhasesMatter on, for a given sky darkening and phase of the moon. */
+    private static void checkMoonTooltip(GameTestHelper helper, int maxLight, int maxSkyLight, boolean day, int skyDarken,
+                                         int moonPhase, String expected) {
+        SleepInDarknessConfig config = new SleepInDarknessConfig();
+        config.maxLightLevel = maxLight;
+        config.maxSkyLightLevel = maxSkyLight;
+        config.moonPhasesMatter = true;
+        checkText(helper, SleepInDarknessTexts.tooltip(LightCheck.preview(helper.getLevel(), helper.absolutePos(BED_HEAD),
+                LightCheck.Sleeper.EMPTY_HANDED, config, day, skyDarken, moonPhase)), expected);
+    }
+
     /** The messages leave out the light level unless showLightLevelInMessage is on. */
     public static void messageShowsTheLightIfAsked(GameTestHelper helper) {
         LightCheck.Result tooBright = new LightCheck.Result(Verdict.TOO_BRIGHT, 11, 7);
@@ -553,7 +654,7 @@ public final class SleepInDarknessGameTests {
                     "the fallback for " + fallback.getKey() + " doesn't match en_us.json");
         }
 
-        for (String advancement : List.of("lights_out", "beauty_sleep")) {
+        for (String advancement : List.of("lights_out", "beauty_sleep", "under_the_stars")) {
             JsonObject display = readJson(helper, "/data/sleep_in_darkness/advancements/" + advancement + ".json").getAsJsonObject("display");
             for (String part : List.of("title", "description")) {
                 JsonObject text = display.getAsJsonObject(part);
@@ -689,8 +790,11 @@ public final class SleepInDarknessGameTests {
             setup.accept(player);
             Verdict verdict = LightCheck.check(player, helper.absolutePos(BED_HEAD)).verdict();
             helper.useBlock(BED_HEAD, player);
+            // The server doesn't tick mock players, and the mod grants Under the Stars in their first tick asleep.
+            GameEvents.onPlayerTick(player);
             return new Attempt(player.isSleeping(), hasAdvancement(helper, player, "lights_out"),
-                    hasAdvancement(helper, player, "beauty_sleep"), hasSpawnAtBed(helper, player), verdict);
+                    hasAdvancement(helper, player, "beauty_sleep"), hasAdvancement(helper, player, "under_the_stars"),
+                    hasSpawnAtBed(helper, player), verdict);
         } finally {
             saved.applyTo(config);
             if (player.isSleeping()) {
@@ -740,8 +844,22 @@ public final class SleepInDarknessGameTests {
         ServerPlayer player = makeMockPlayer(helper);
         BlockPos spot = helper.absolutePos(PLAYER);
         player.setPos(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
-        helper.useBlock(BED_HEAD, player);
-        check(helper, player.isSleeping(), "should fall asleep in the dark");
+        SleepInDarknessConfig config = SleepInDarkness.config();
+        Rules saved = Rules.of(config);
+        try {
+            Rules.DEFAULT.applyTo(config);
+            helper.useBlock(BED_HEAD, player);
+        } finally {
+            saved.applyTo(config);
+        }
+        if (!player.isSleeping()) {
+            // An awake player would keep the other tests from skipping the night.
+            BlockPos bed = helper.absolutePos(BED_HEAD);
+            String light = lightCheck(helper, Rules.DEFAULT, 0).toString();
+            List<Monster> monsters = helper.getLevel().getEntitiesOfClass(Monster.class, new AABB(bed).inflate(8));
+            helper.getLevel().getServer().getPlayerList().remove(player);
+            check(helper, false, "should fall asleep in the dark, but the light is " + light + " and the monsters nearby are " + monsters);
+        }
         return player;
     }
 
@@ -764,15 +882,10 @@ public final class SleepInDarknessGameTests {
 
     /** Checks the tooltip at noon, without changing the time, which every running test shares. */
     private static void checkTooltipByDay(GameTestHelper helper, int maxLightLevel, boolean sleepMask, String expected) {
-        checkTooltipByDay(helper, maxLightLevel, sleepMask, LightCheck.NIGHT_SKY_DARKEN, expected);
-    }
-
-    private static void checkTooltipByDay(GameTestHelper helper, int maxLightLevel, boolean sleepMask, int nightSkyDarken,
-                                          String expected) {
         SleepInDarknessConfig config = new SleepInDarknessConfig();
         config.maxLightLevel = maxLightLevel;
         checkText(helper, SleepInDarknessTexts.tooltip(LightCheck.preview(helper.getLevel(), helper.absolutePos(BED_HEAD),
-                new LightCheck.Sleeper(0, sleepMask), config, true, 0, nightSkyDarken)), expected);
+                new LightCheck.Sleeper(0, sleepMask), config, true, 0, 0)), expected);
     }
 
     private static void checkText(GameTestHelper helper, Component text, String expected) {

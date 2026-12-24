@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:adventure/sleep_in_bed",
+  "criteria": {
+    "slept_under_a_new_moon": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.sleep_in_darkness.under_the_stars.description",
+      "fallback": "Fall asleep under the open sky at a new moon"
+    },
+    "icon": {
+      "item": "minecraft:blue_bed"
+    },
+    "title": {
+      "translate": "advancements.sleep_in_darkness.under_the_stars.title",
+      "fallback": "Under the Stars"
+    }
+  },
+  "requirements": [
+    [
+      "slept_under_a_new_moon"
+    ]
+  ]
+}
