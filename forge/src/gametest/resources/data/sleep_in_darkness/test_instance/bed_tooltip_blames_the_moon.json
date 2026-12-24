@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "sleep_in_darkness:bed_tooltip_blames_the_moon",
+  "structure": "sleep_in_darkness:empty",
+  "max_ticks": 200,
+  "required": true,
+  "sky_access": true
+}
