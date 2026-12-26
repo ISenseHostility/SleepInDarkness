@@ -14,8 +14,11 @@ The mod is designed with maximum compatibility in mind, using Balm for seamless 
 - 🔧 **Configurable Settings**  
   Set the light level threshold in `config/sleep_in_darkness-common.toml` (`maxLightLevel`, 0 to 15). Block light and sky light can also get their own limits (`maxBlockLightLevel` and `maxSkyLightLevel`), for example to allow moonlight but not torches. With `showLightLevelInMessage = true`, the message that says it's too bright also shows the light level and the limit, like *(11/7)*. In multiplayer, the server sends its config to every player who has the mod.
 
+- 😴 **Sleep the Day Away**  
+  If your bed is dark enough, like in a room without windows, you can go to bed by day too, and wake up at nightfall. The light limits are the same as at night. It's on by default; set `sleepThroughTheDay = false` to only sleep at night.
+
 - 🔍 **Bed Tooltip in Jade and WTHIT**  
-  Look at a bed to see whether it's dark enough to sleep in, like *Dark enough to sleep (4/7)* or *Too bright (11/7)*: the light at the bed, then the limit. By day it shows the light the bed will have at night: *Dark enough at night (4/7)*. With `moonPhasesMatter` on, it also tells you when the moon is what makes it too bright.
+  Look at a bed to see whether it's dark enough to sleep in, like *Dark enough to sleep (4/7)* or *Too bright (11/7)*: the light at the bed, then the limit. If it's only too bright because of the sun, it shows the light the bed will have at night: *Dark enough at night (4/7)*. With `moonPhasesMatter` on, it also tells you when the moon is what makes it too bright.
 
 - 🔦 **Held Lights (optional)**  
   With `heldLightKeepsYouAwake = true`, a torch, lantern or other light in either hand counts toward the light at your bed. It's off by default; turn it on to match a dynamic lights mod or shaders that light up a held torch.
@@ -41,8 +44,8 @@ The mod is designed with maximum compatibility in mind, using Balm for seamless 
 - 🌍 **Per-Dimension Rules**  
   Beds in the dimensions listed in the `sleep_in_darkness:ignores_light` dimension type tag skip the light check. The tag is empty by default, and a data pack can add vanilla or modded dimensions.
 
-- 🏆 **Three Advancements**  
-  Fall asleep in complete darkness, at light level 0, for *Lights Out*, in bright light with a sleep mask on for *Beauty Sleep*, and under the open sky at a new moon for *Under the Stars*.
+- 🏆 **Five Advancements**  
+  Fall asleep in complete darkness, at light level 0, for *Lights Out*, in bright light with a sleep mask on for *Beauty Sleep*, and under the open sky at a new moon for *Under the Stars*. Sleep through a day for *Night Shift*, and get woken up by a light, with `lightWakesYouUp` on, for *Rude Awakening*.
 
 - 🖥️ **Server-Side**  
   Only the server needs it. Players can join without the mod and get its messages and the advancements in English; players who install it as well get the bed tooltip and the messages in their own language.
