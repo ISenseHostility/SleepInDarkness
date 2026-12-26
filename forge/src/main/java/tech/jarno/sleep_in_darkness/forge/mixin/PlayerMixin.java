@@ -13,7 +13,7 @@ import tech.jarno.sleep_in_darkness.event.GameEvents;
 /**
  * Runs the light check where the other loaders do. Forge's PlayerSleepInBedEvent fires before vanilla looks at the
  * attempt, so refusing it there would keep a bright bed from becoming the respawn point, and would say it's too bright
- * by day instead of that you can only sleep at night. The server's player only gets to this method once vanilla and the
+ * by day even if you can only sleep at night. The server's player only gets to this method once vanilla and the
  * listeners of that event have allowed the attempt.
  */
 @Mixin(Player.class)

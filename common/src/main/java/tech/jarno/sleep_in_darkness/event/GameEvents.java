@@ -5,6 +5,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 import tech.jarno.sleep_in_darkness.SleepInDarkness;
+import tech.jarno.sleep_in_darkness.SleepInDarknessAdvancements;
 import tech.jarno.sleep_in_darkness.SleepInDarknessConfig;
 import tech.jarno.sleep_in_darkness.SleepInDarknessTexts;
 import tech.jarno.sleep_in_darkness.light.LightCheck;
@@ -17,14 +18,22 @@ public class GameEvents {
      */
     public static Player.@Nullable BedSleepingProblem onAttemptSleep(Player player, BlockPos bedPos) {
         LightCheck.Result result = LightCheck.check(player, bedPos);
-        return result.canSleep()
-                ? null
-                : new Player.BedSleepingProblem(SleepInDarknessTexts.sleepProblem(result, SleepInDarkness.config()));
+        if (!result.canSleep()) {
+            return new Player.BedSleepingProblem(SleepInDarknessTexts.sleepProblem(result, SleepInDarkness.config()));
+        }
+
+        if (player instanceof ServerPlayer serverPlayer) {
+            DaySleep.goToBed(serverPlayer, bedPos, serverPlayer.level().getDefaultClockTime());
+        }
+        return null;
     }
 
     public static void onPlayerTick(ServerPlayer player) {
         wakeInLight(player);
-        SleepQuality.tick(player, player.level().getDefaultClockTime());
+        long dayTime = player.level().getDefaultClockTime();
+        // First, so that a day in bed is over at nightfall before the night's rest would start.
+        DaySleep.tick(player, dayTime);
+        SleepQuality.tick(player, dayTime);
     }
 
     /** With lightWakesYouUp on, wakes a sleeping player once block light brightens their bed past the limits. */
@@ -43,6 +52,7 @@ public class GameEvents {
                 player.stopSleepInBed(false, true);
                 // After waking, which can put the number of sleeping players on the same spot of the screen.
                 player.sendOverlayMessage(SleepInDarknessTexts.wokenUp(result, config));
+                SleepInDarknessAdvancements.RUDE_AWAKENING.awardTo(player);
             }
         });
     }

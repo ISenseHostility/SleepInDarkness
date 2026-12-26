@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "sleep_in_darkness:day",
+  "function": "sleep_in_darkness:sleeps_through_the_day",
+  "structure": "sleep_in_darkness:empty",
+  "max_ticks": 2000,
+  "required": true
+}

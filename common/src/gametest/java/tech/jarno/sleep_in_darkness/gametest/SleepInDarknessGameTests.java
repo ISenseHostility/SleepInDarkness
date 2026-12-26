@@ -3,6 +3,8 @@ package tech.jarno.sleep_in_darkness.gametest;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.authlib.GameProfile;
+import io.netty.channel.embedded.EmbeddedChannel;
 import net.blay09.mods.balm.Balm;
 import net.blay09.mods.balm.platform.config.schema.ConfiguredProperty;
 import net.minecraft.advancements.AdvancementHolder;
@@ -10,20 +12,25 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.stats.Stat;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.BedBlock;
@@ -36,6 +43,8 @@ import net.minecraft.world.phys.AABB;
 import tech.jarno.sleep_in_darkness.SleepInDarkness;
 import tech.jarno.sleep_in_darkness.SleepInDarknessConfig;
 import tech.jarno.sleep_in_darkness.SleepInDarknessTexts;
+import tech.jarno.sleep_in_darkness.event.DaySleep;
+import tech.jarno.sleep_in_darkness.event.GameEvents;
 import tech.jarno.sleep_in_darkness.event.SleepQuality;
 import tech.jarno.sleep_in_darkness.light.LightCheck;
 import tech.jarno.sleep_in_darkness.light.LightCheck.Verdict;
@@ -45,8 +54,10 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -67,8 +78,20 @@ public final class SleepInDarknessGameTests {
     /** An empty 5x5x5 structure: the tests build everything themselves. */
     public static final Identifier STRUCTURE = SleepInDarkness.id("empty");
     public static final int MAX_TICKS = 200;
+    /** The tests in {@link #DAY} get more time: the test server is in a hurry with so few of them, but the light isn't. */
+    public static final int MAX_TICKS_BY_DAY = 2000;
 
-    public record TestCase(String name, Consumer<GameTestHelper> function, boolean skyAccess) {
+    /** The test environment for tests that can't run next to the others, since they need the server's day. */
+    public static final Identifier DAY = SleepInDarkness.id("day");
+
+    /**
+     * @param skyAccess whether the test needs the open sky above it
+     * @param day       whether it has to run in {@link #DAY}, apart from the others
+     */
+    public record TestCase(String name, Consumer<GameTestHelper> function, boolean skyAccess, boolean day) {
+        TestCase(String name, Consumer<GameTestHelper> function, boolean skyAccess) {
+            this(name, function, skyAccess, false);
+        }
     }
 
     public static final List<TestCase> TESTS = List.of(
@@ -89,6 +112,12 @@ public final class SleepInDarknessGameTests {
             new TestCase("restless_night_slows_you_down", SleepInDarknessGameTests::restlessNightSlowsYouDown, false),
             new TestCase("restless_night_brings_phantoms", SleepInDarknessGameTests::restlessNightBringsPhantoms, false),
             new TestCase("sleep_quality_settings", SleepInDarknessGameTests::sleepQualitySettings, false),
+            new TestCase("dark_room_lets_you_sleep_by_day", SleepInDarknessGameTests::darkRoomLetsYouSleepByDay, false),
+            new TestCase("daylight_keeps_you_awake", SleepInDarknessGameTests::daylightKeepsYouAwake, true),
+            new TestCase("monsters_keep_you_awake_by_day", SleepInDarknessGameTests::monstersKeepYouAwakeByDay, false),
+            new TestCase("getting_up_on_time", SleepInDarknessGameTests::gettingUpOnTime, false),
+            new TestCase("restless_day_brings_phantoms", SleepInDarknessGameTests::restlessDayBringsPhantoms, false),
+            new TestCase("sleeps_through_the_day", SleepInDarknessGameTests::sleepsThroughTheDay, false, true),
             new TestCase("dimension_tag_skips_the_check", SleepInDarknessGameTests::dimensionTagSkipsTheCheck, false),
             new TestCase("bed_tooltip_shows_the_light", SleepInDarknessGameTests::bedTooltipShowsTheLight, false),
             new TestCase("bed_tooltip_by_day_shows_the_night", SleepInDarknessGameTests::bedTooltipByDayShowsTheNight, true),
@@ -103,6 +132,9 @@ public final class SleepInDarknessGameTests {
 
     /** Midnight of the first night, which has a full moon. */
     private static final long MIDNIGHT = 18000;
+    private static final long NOON = 6000;
+    private static final long SUNSET = 12000;
+    private static final long MORNING = 24000 + 1000;
     private static final long DAY_LENGTH = 24000;
 
     private static final Stat<?> TIME_SINCE_REST = Stats.CUSTOM.get(Stats.TIME_SINCE_REST);
@@ -381,12 +413,16 @@ public final class SleepInDarknessGameTests {
                 .thenExecuteFor(SLEEP_TICKS, tick)
                 .thenExecute(() -> {
                     check(helper, sleeper.get().isSleeping(), "light shouldn't wake you with a sleep mask on");
+                    check(helper, !hasAdvancement(helper, sleeper.get(), "rude_awakening"),
+                            "Rude Awakening should need a light that wakes you up");
                     sleeper.get().setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
                 })
                 .thenExecuteFor(SLEEP_TICKS, tick)
                 .thenExecute(() -> {
                     config.lightWakesYouUp = false;
                     check(helper, !sleeper.get().isSleeping(), "light level 14 should wake you with lightWakesYouUp on");
+                    check(helper, hasAdvancement(helper, sleeper.get(), "rude_awakening"),
+                            "being woken up by a light should grant Rude Awakening");
                     helper.getLevel().getServer().getPlayerList().remove(sleeper.get());
                 })
                 .thenSucceed();
@@ -707,6 +743,310 @@ public final class SleepInDarknessGameTests {
         return player.getStats().getValue(TIME_SINCE_REST);
     }
 
+    /** With sleepThroughTheDay on, you can go to bed by day too, if the bed is dark enough for the night. */
+    public static void darkRoomLetsYouSleepByDay(GameTestHelper helper) {
+        helper.setTime(MIDNIGHT);
+        helper.startSequence()
+                .thenWaitUntil(() -> roomIsReady(helper, Room.lit(8), 7))
+                .thenExecute(() -> at(helper, NOON, () -> {
+                    check(helper, trySleep(helper, Rules.DEFAULT).slept(), "should fall asleep by day at light level 7");
+                    check(helper, !trySleepByNightOnly(helper, Items.AIR).slept(),
+                            "should stay awake by day while sleepThroughTheDay is off");
+
+                    otherModRefuses = true;
+                    try {
+                        check(helper, !trySleep(helper, Rules.DEFAULT).slept(), "another mod should still be able to refuse by day");
+                    } finally {
+                        otherModRefuses = false;
+                    }
+                }))
+                .thenWaitUntil(() -> roomIsReady(helper, Room.lit(9), 8))
+                .thenExecute(() -> at(helper, NOON, () -> {
+                    Attempt attempt = trySleep(helper, Rules.DEFAULT);
+                    check(helper, !attempt.slept() && attempt.verdict() == Verdict.TOO_BRIGHT,
+                            "light level 8 should be too bright by day, but it's " + attempt.verdict());
+                    check(helper, attempt.setSpawn(), "a bright bed should still become the respawn point by day");
+                }))
+                .thenSucceed();
+    }
+
+    /** The sun itself is too bright to sleep in, unless you wear a sleep mask. */
+    public static void daylightKeepsYouAwake(GameTestHelper helper) {
+        helper.setTime(MIDNIGHT);
+        helper.startSequence()
+                .thenWaitUntil(() -> openRoomIsReady(helper))
+                .thenExecute(() -> at(helper, NOON, () -> {
+                    Attempt attempt = trySleep(helper, Rules.DEFAULT);
+                    check(helper, !attempt.slept() && attempt.verdict() == Verdict.TOO_BRIGHT,
+                            "broad daylight should be too bright, but it's " + attempt.verdict());
+                    check(helper, trySleep(helper, Rules.DEFAULT, wearing(Items.CARVED_PUMPKIN)).slept(),
+                            "a sleep mask should keep the daylight out");
+                    check(helper, !trySleepByNightOnly(helper, Items.CARVED_PUMPKIN).slept(),
+                            "a sleep mask shouldn't help by day while sleepThroughTheDay is off");
+                }))
+                .thenExecute(() -> at(helper, 4 * DAY_LENGTH + NOON, () -> {
+                    Attempt attempt = trySleep(helper, Rules.DEFAULT, wearing(Items.CARVED_PUMPKIN));
+                    check(helper, attempt.slept() && !attempt.gotUnderTheStars(),
+                            "there are no stars at noon, even if the night will have a new moon");
+                }))
+                .thenSucceed();
+    }
+
+    /** Monsters nearby keep you awake by day, the same as at night. */
+    public static void monstersKeepYouAwakeByDay(GameTestHelper helper) {
+        helper.setTime(MIDNIGHT);
+        helper.startSequence()
+                .thenWaitUntil(() -> roomIsReady(helper, Room.DARK, 0))
+                .thenExecute(() -> at(helper, NOON, () -> {
+                    SurvivalPlayer player = joinInSurvival(helper);
+                    Monster zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, PLAYER);
+                    try {
+                        helper.useBlock(BED_HEAD, player);
+                        check(helper, !player.isSleeping(), "a zombie next to the bed should keep you awake by day");
+                        zombie.discard();
+                        helper.useBlock(BED_HEAD, player);
+                        check(helper, player.isSleeping(), "should fall asleep by day once the zombie is gone");
+                    } finally {
+                        zombie.discard();
+                        leave(helper, player);
+                    }
+                }))
+                .thenSucceed();
+    }
+
+    /** Whoever went to bed at night gets up at dawn, as always, and whoever did by day gets up at nightfall. */
+    public static void gettingUpOnTime(GameTestHelper helper) {
+        helper.setTime(MIDNIGHT);
+        helper.startSequence()
+                .thenWaitUntil(() -> roomIsReady(helper, Room.DARK, 0))
+                .thenExecute(() -> {
+                    ServerPlayer nightSleeper = putToSleep(helper);
+                    try {
+                        checkAsleep(helper, nightSleeper, MIDNIGHT, true, "after going to bed at night");
+                        checkAsleep(helper, nightSleeper, MORNING, false, "after a whole night");
+                        check(helper, !hasAdvancement(helper, nightSleeper, "night_shift"), "a night isn't a Night Shift");
+                    } finally {
+                        leave(helper, nightSleeper);
+                    }
+
+                    ServerPlayer daySleeper = putToSleepAt(helper, NOON);
+                    try {
+                        at(helper, NOON, () -> check(helper, DaySleep.skipsTheDay(helper.getLevel()),
+                                "going to bed at noon should be for the day"));
+                        checkAsleep(helper, daySleeper, NOON, true, "after going to bed by day");
+                        checkAsleep(helper, daySleeper, DaySleep.NIGHTFALL - 1, true, "until nightfall");
+                        check(helper, !hasAdvancement(helper, daySleeper, "night_shift"), "Night Shift should wait for nightfall");
+                        checkAsleep(helper, daySleeper, DaySleep.NIGHTFALL, false, "even if the server doesn't skip the day");
+                        check(helper, hasAdvancement(helper, daySleeper, "night_shift"), "should get Night Shift at nightfall");
+                    } finally {
+                        leave(helper, daySleeper);
+                    }
+
+                    ServerPlayer sunsetSleeper = putToSleepAt(helper, SUNSET);
+                    try {
+                        at(helper, SUNSET, () -> check(helper, !DaySleep.skipsTheDay(helper.getLevel()),
+                                "going to bed at sunset should be for the night"));
+                        checkAsleep(helper, sunsetSleeper, SUNSET, true, "after going to bed at sunset");
+                        checkAsleep(helper, sunsetSleeper, DaySleep.NIGHTFALL, true, "after going to bed at sunset");
+                        checkAsleep(helper, sunsetSleeper, MIDNIGHT, true, "after going to bed at sunset");
+                        check(helper, !hasAdvancement(helper, sunsetSleeper, "night_shift"), "Night Shift should take a day in bed");
+                        checkAsleep(helper, sunsetSleeper, MORNING, false, "after going to bed at sunset");
+                    } finally {
+                        leave(helper, sunsetSleeper);
+                    }
+
+                    ServerPlayer earlyBird = putToSleepAt(helper, NOON);
+                    try {
+                        earlyBird.stopSleepInBed(true, true);
+                        checkAsleep(helper, earlyBird, NOON + 200, false, "after getting up");
+                        checkAsleep(helper, earlyBird, DaySleep.NIGHTFALL, false, "after getting up");
+                        check(helper, !hasAdvancement(helper, earlyBird, "night_shift"), "getting up early isn't a Night Shift");
+                    } finally {
+                        leave(helper, earlyBird);
+                    }
+
+                    ServerPlayer bedless = putToSleepAt(helper, NOON);
+                    try {
+                        helper.setBlock(BED_HEAD, Blocks.AIR);
+                        checkAsleep(helper, bedless, NOON, false, "without a bed");
+                    } finally {
+                        leave(helper, bedless);
+                    }
+                })
+                .thenSucceed();
+    }
+
+    /** With phantomsAfterRestlessNights on, a day in a bed that's only just dark enough doesn't count as rest either. */
+    public static void restlessDayBringsPhantoms(GameTestHelper helper) {
+        int twoDays = (int) (2 * DAY_LENGTH);
+        int afternoon = 5000;
+        helper.setTime(MIDNIGHT);
+        helper.startSequence()
+                .thenWaitUntil(() -> roomIsReady(helper, Room.lit(5), 4))
+                .thenExecute(() -> withSettings(config -> config.phantomsAfterRestlessNights = true, () -> {
+                    ServerPlayer player = putTiredPlayerToSleepByDay(helper);
+                    try {
+                        at(helper, NOON, () -> tick(player));
+                        check(helper, timeSinceRest(player) == twoDays, "a restless day shouldn't count as rest");
+                        at(helper, NOON + afternoon, () -> tick(player));
+                        check(helper, timeSinceRest(player) == twoDays + afternoon,
+                                "a restless day should count as staying up, but it's " + timeSinceRest(player));
+
+                        // Once it's dark it's a night of its own.
+                        player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.CARVED_PUMPKIN));
+                        at(helper, DaySleep.NIGHTFALL - 100, () -> tick(player));
+                        check(helper, timeSinceRest(player) == 0, "a good night after a restless day should count as rest");
+                    } finally {
+                        leave(helper, player);
+                    }
+
+                    ServerPlayer wokenAtNightfall = putTiredPlayerToSleepByDay(helper);
+                    try {
+                        at(helper, NOON, () -> tick(wokenAtNightfall));
+                        wokenAtNightfall.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.CARVED_PUMPKIN));
+                        at(helper, DaySleep.NIGHTFALL, () -> tick(wokenAtNightfall));
+                        check(helper, !wokenAtNightfall.isSleeping(), "should wake up at nightfall");
+                        check(helper, timeSinceRest(wokenAtNightfall) >= twoDays + DaySleep.NIGHTFALL - NOON,
+                                "waking up at nightfall shouldn't make up for a restless day, but it's "
+                                        + timeSinceRest(wokenAtNightfall));
+                    } finally {
+                        leave(helper, wokenAtNightfall);
+                    }
+                    return null;
+                }))
+                .thenWaitUntil(() -> roomIsReady(helper, Room.lit(4), 3))
+                .thenExecute(() -> withSettings(config -> config.phantomsAfterRestlessNights = true, () -> {
+                    ServerPlayer player = putTiredPlayerToSleepByDay(helper);
+                    try {
+                        at(helper, NOON, () -> tick(player));
+                        check(helper, timeSinceRest(player) == 0, "a day in a dark bed should count as rest");
+                    } finally {
+                        leave(helper, player);
+                    }
+                    return null;
+                }))
+                .thenSucceed();
+    }
+
+    /** Once everyone on the server is asleep by day, it skips to nightfall, not to the next morning. */
+    public static void sleepsThroughTheDay(GameTestHelper helper) {
+        AtomicReference<SurvivalPlayer> sleeper = new AtomicReference<>();
+        helper.setTime(NOON);
+        helper.startSequence()
+                .thenWaitUntil(() -> {
+                    build(helper, Room.DARK);
+                    check(helper, helper.getLevel().isBrightOutside(), "waiting for the day");
+                    check(helper, light(helper) == 0, "waiting for the light to settle, it's block light "
+                            + blockLight(helper) + " and sky light " + skyLight(helper));
+                })
+                .thenExecute(() -> {
+                    SurvivalPlayer player = joinInSurvival(helper);
+                    sleeper.set(player);
+                    helper.useBlock(BED_HEAD, player);
+                    check(helper, player.isSleeping(), "should fall asleep by day, but it says " + player.messages);
+                    check(helper, player.messages.contains("Sleeping through this day"),
+                            "it should say everyone sleeps through the day, not " + player.messages);
+                })
+                .thenExecuteFor(NIGHT_TICKS, () -> sleeper.get().doTick())
+                .thenExecute(() -> {
+                    ServerPlayer player = sleeper.get();
+                    long time = time(helper);
+                    boolean asleep = player.isSleeping();
+                    boolean nightShift = hasAdvancement(helper, player, "night_shift");
+                    leave(helper, player);
+                    check(helper, !asleep, "should wake up once the server skips the day");
+                    check(helper, time >= DaySleep.NIGHTFALL && time < DaySleep.NIGHTFALL + NIGHT_TICKS,
+                            "should wake up at nightfall, not at " + time);
+                    check(helper, nightShift, "sleeping through the day should grant Night Shift");
+                })
+                // Leaves the night to the other tests, in case they come next.
+                .thenExecute(() -> helper.setTime(MIDNIGHT))
+                .thenWaitUntil(() -> waitForNight(helper))
+                .thenSucceed();
+    }
+
+    /** Runs something at another time of day, and sets the clock back right after, since every running test shares it. */
+    private static void at(GameTestHelper helper, long time, Runnable action) {
+        long now = time(helper);
+        try {
+            skipTo(helper, time);
+            helper.getLevel().updateSkyBrightness();
+            action.run();
+        } finally {
+            skipTo(helper, now);
+            helper.getLevel().updateSkyBrightness();
+        }
+    }
+
+    private static long time(GameTestHelper helper) {
+        return helper.getLevel().getDefaultClockTime();
+    }
+
+    /** The server doesn't tick mock players, and some versions of Balm run the tick event with the level's tick instead. */
+    private static void tick(ServerPlayer player) {
+        player.doTick();
+        GameEvents.onPlayerTick(player);
+    }
+
+    private static void checkAsleep(GameTestHelper helper, ServerPlayer player, long time, boolean asleep, String when) {
+        at(helper, time, () -> tick(player));
+        check(helper, player.isSleeping() == asleep, "should be " + (asleep ? "asleep" : "awake") + " at " + time + " " + when);
+    }
+
+    private static Attempt trySleepByNightOnly(GameTestHelper helper, Item helmet) {
+        return withSettings(config -> config.sleepThroughTheDay = false, () -> trySleep(helper, Rules.DEFAULT, wearing(helmet)));
+    }
+
+    private static ServerPlayer putToSleepAt(GameTestHelper helper, long time) {
+        AtomicReference<ServerPlayer> player = new AtomicReference<>();
+        at(helper, time, () -> player.set(putToSleep(helper)));
+        return player.get();
+    }
+
+    private static ServerPlayer putTiredPlayerToSleepByDay(GameTestHelper helper) {
+        AtomicReference<ServerPlayer> player = new AtomicReference<>();
+        at(helper, NOON, () -> player.set(putTiredPlayerToSleep(helper, Items.AIR)));
+        return player.get();
+    }
+
+    private static void leave(GameTestHelper helper, ServerPlayer player) {
+        if (player.isSleeping()) {
+            player.stopSleepInBed(true, true);
+        }
+        helper.getLevel().getServer().getPlayerList().remove(player);
+    }
+
+    /** Adds a player to the server, standing next to the test's bed. The test has to remove them. */
+    private static SurvivalPlayer joinInSurvival(GameTestHelper helper) {
+        // Unlike in creative mode, a monster that the night left behind near the bed would keep them awake.
+        helper.getLevel().getEntitiesOfClass(Monster.class, new AABB(helper.absolutePos(BED_HEAD)).inflate(16))
+                .forEach(Monster::discard);
+        CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "survival-player"), false);
+        SurvivalPlayer player = new SurvivalPlayer(helper.getLevel(), cookie);
+        Connection connection = new Connection(PacketFlow.SERVERBOUND);
+        new EmbeddedChannel(connection);
+        helper.getLevel().getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
+        player.setGameMode(GameType.SURVIVAL);
+        BlockPos spot = helper.absolutePos(PLAYER);
+        player.setPos(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
+        return player;
+    }
+
+    /** A mock player like the game's own, but in survival mode, who remembers what it says above their hotbar. */
+    private static final class SurvivalPlayer extends ServerPlayer {
+        final List<String> messages = new ArrayList<>();
+
+        private SurvivalPlayer(ServerLevel level, CommonListenerCookie cookie) {
+            super(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation());
+        }
+
+        @Override
+        public void sendOverlayMessage(Component message) {
+            messages.add(message.getString());
+            super.sendOverlayMessage(message);
+        }
+    }
+
     /**
      * Dimension types in the sleep_in_darkness:ignores_light tag skip the check. The gametest data adds the Nether to
      * it, and leaves the Overworld out.
@@ -757,6 +1097,9 @@ public final class SleepInDarknessGameTests {
                     checkTooltipByDay(helper, 7, false, "Dark enough at night (" + moonlight + "/7)");
                     checkTooltipByDay(helper, moonlight - 1, false, "Too bright (" + moonlight + "/" + (moonlight - 1) + ")");
                     checkTooltipByDay(helper, moonlight - 1, true, "Your sleep mask keeps the light out");
+                    checkTooltipByDay(helper, 7, true, "Your sleep mask keeps the light out");
+                    checkTooltip(helper, config -> config.sleepThroughTheDay = false, true,
+                            "Dark enough at night (" + moonlight + "/7)");
                 })
                 .thenWaitUntil(() -> roomIsReady(helper, Room.lit(5), 4))
                 .thenExecute(() -> {
@@ -836,7 +1179,7 @@ public final class SleepInDarknessGameTests {
                     "the fallback for " + fallback.getKey() + " doesn't match en_us.json");
         }
 
-        for (String advancement : List.of("lights_out", "beauty_sleep", "under_the_stars")) {
+        for (String advancement : List.of("lights_out", "beauty_sleep", "under_the_stars", "night_shift", "rude_awakening")) {
             JsonObject display = readJson(helper, "/data/sleep_in_darkness/advancement/" + advancement + ".json").getAsJsonObject("display");
             for (String part : List.of("title", "description")) {
                 JsonObject text = display.getAsJsonObject(part);
@@ -1030,8 +1373,12 @@ public final class SleepInDarknessGameTests {
 
     /** Checks the tooltip at noon, without changing the time, which every running test shares. */
     private static void checkTooltipByDay(GameTestHelper helper, int maxLightLevel, boolean sleepMask, String expected) {
+        checkTooltip(helper, config -> config.maxLightLevel = maxLightLevel, sleepMask, expected);
+    }
+
+    private static void checkTooltip(GameTestHelper helper, Consumer<SleepInDarknessConfig> settings, boolean sleepMask, String expected) {
         SleepInDarknessConfig config = new SleepInDarknessConfig();
-        config.maxLightLevel = maxLightLevel;
+        settings.accept(config);
         checkText(helper, SleepInDarknessTexts.tooltip(LightCheck.preview(helper.getLevel(), helper.absolutePos(BED_HEAD),
                 new LightCheck.Sleeper(0, sleepMask), config, true, 0, 0)), expected);
     }
@@ -1087,7 +1434,8 @@ public final class SleepInDarknessGameTests {
     }
 
     private static void waitForNight(GameTestHelper helper) {
-        check(helper, helper.getLevel().isDarkOutside(), "waiting for night");
+        // Not only dark enough to sleep: the sky has to be as dark as it gets.
+        check(helper, helper.getLevel().getSkyDarken() >= LightCheck.NIGHT_SKY_DARKEN, "waiting for night");
     }
 
     private static void check(GameTestHelper helper, boolean condition, String message) {

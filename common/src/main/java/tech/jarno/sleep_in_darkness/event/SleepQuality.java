@@ -17,11 +17,12 @@ import java.util.WeakHashMap;
 /**
  * What a night's sleep does to players. With wellRested on, a night in complete darkness gives them Regeneration in the
  * morning. In a bed that's only just dark enough the night is restless: with restlessNights on it gives them Slowness,
- * and with phantomsAfterRestlessNights on it doesn't count as rest, so phantoms come for them in the end.
+ * and with phantomsAfterRestlessNights on it doesn't count as rest, so phantoms come for them in the end. The same goes
+ * for the rest they get by day, but the effects are only for a whole night.
  */
 public final class SleepQuality {
 
-    private static final int DAY_LENGTH = 24000;
+    static final int DAY_LENGTH = 24000;
 
     /** The time of day when it gets too light to sleep and the game wakes everyone who's still in bed. */
     private static final int DAWN = 23460;
@@ -36,8 +37,9 @@ public final class SleepQuality {
      * @param timeSinceRest how long they had gone without rest by then, in ticks
      * @param light         the brightest light level at their bed since
      * @param disturbance   the same, but only for as long as the light could disturb them
+     * @param byDay         whether this is still the day before, for someone who went to bed by day
      */
-    private record Night(long start, int timeSinceRest, int light, int disturbance) {
+    private record Night(long start, int timeSinceRest, int light, int disturbance, boolean byDay) {
         boolean isRestless(SleepInDarknessConfig config) {
             return disturbance >= LightCheck.limit(config.restlessNightsLightLevel);
         }
@@ -77,13 +79,23 @@ public final class SleepQuality {
 
     private static void sleep(ServerPlayer player, long dayTime, SleepInDarknessConfig config) {
         player.getSleepingPos().ifPresent(bedPos -> {
-            int light = LightCheck.nightLight(player.level(), bedPos, config);
+            boolean byDay = DaySleep.isAsleepByDay(player);
+            int light = byDay
+                    ? LightCheck.currentLight(player.level(), bedPos, config)
+                    : LightCheck.nightLight(player.level(), bedPos, config);
             int disturbance = LightCheck.lightMatters(player, bedPos) ? light : UNDISTURBED;
             Night before = NIGHTS.get(player);
+            if (before != null && before.byDay() && !byDay) {
+                // Still in bed when it gets dark: from here on it's a night's sleep, as if they went to bed just now.
+                keepFromResting(player, before, dayTime, config);
+                TIME_SINCE_REST.put(player, player.getStats().getValue(timeSinceRest()));
+                player.resetStat(timeSinceRest());
+                before = null;
+            }
             Night night = before == null
-                    ? new Night(dayTime, TIME_SINCE_REST.getOrDefault(player, 0), light, disturbance)
+                    ? new Night(dayTime, TIME_SINCE_REST.getOrDefault(player, 0), light, disturbance, byDay)
                     : new Night(before.start(), before.timeSinceRest(), Math.max(before.light(), light),
-                            Math.max(before.disturbance(), disturbance));
+                            Math.max(before.disturbance(), disturbance), byDay);
             NIGHTS.put(player, night);
             // Right away, and not only in the morning, so that leaving the game in bed doesn't count as rest either.
             keepFromResting(player, night, dayTime, config);

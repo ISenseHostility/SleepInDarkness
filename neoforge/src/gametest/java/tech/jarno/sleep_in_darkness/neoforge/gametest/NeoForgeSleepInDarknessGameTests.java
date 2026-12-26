@@ -33,10 +33,12 @@ public class NeoForgeSleepInDarknessGameTests {
 
     @SubscribeEvent
     public static void registerTests(RegisterGameTestsEvent event) {
-        Holder<TestEnvironmentDefinition<?>> environment = event.registerEnvironment(SleepInDarkness.id("default"));
+        Holder<TestEnvironmentDefinition<?>> usual = event.registerEnvironment(SleepInDarkness.id("default"));
+        Holder<TestEnvironmentDefinition<?>> day = event.registerEnvironment(SleepInDarknessGameTests.DAY);
         for (TestCase test : SleepInDarknessGameTests.TESTS) {
-            TestData<Holder<TestEnvironmentDefinition<?>>> data = new TestData<>(environment,
-                    SleepInDarknessGameTests.STRUCTURE, SleepInDarknessGameTests.MAX_TICKS, 0, true, Rotation.NONE,
+            TestData<Holder<TestEnvironmentDefinition<?>>> data = new TestData<>(test.day() ? day : usual,
+                    SleepInDarknessGameTests.STRUCTURE,
+                    test.day() ? SleepInDarknessGameTests.MAX_TICKS_BY_DAY : SleepInDarknessGameTests.MAX_TICKS, 0, true, Rotation.NONE,
                     false, 1, 1, test.skyAccess(), 0);
             ResourceKey<java.util.function.Consumer<net.minecraft.gametest.framework.GameTestHelper>> function =
                     ResourceKey.create(Registries.TEST_FUNCTION, SleepInDarkness.id(test.name()));
