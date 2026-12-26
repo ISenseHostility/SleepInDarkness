@@ -72,11 +72,11 @@ tasks.matching { it.name == 'runGameTestServer' }.configureEach {
     }
 }
 
-// Released jars run against the game's obfuscated (SRG) names, so the Forge mixins need a refmap. The mixins from common
-// don't get one: there are none, and reobfJar fails when the annotation processor has nothing to write. The jar lists its
+// Released jars run against the game's obfuscated (SRG) names, so the mixins need a refmap. The one made here covers the
+// mixins from common as well, since they're compiled along, so both mixin configs name the same file. The jar lists the
 // mixin configs in the manifest, through multiloader-common. The runs above need them listed here.
 mixin {
-    add(sourceSets.main, "${mod_id}.forge.refmap.json")
+    add(sourceSets.main, "${mod_id}.refmap.json")
     config("${mod_id}.mixins.json")
     config("${mod_id}.forge.mixins.json")
 }

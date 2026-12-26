@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import tech.jarno.sleep_in_darkness.SleepInDarkness;
+import tech.jarno.sleep_in_darkness.SleepInDarknessAdvancements;
 import tech.jarno.sleep_in_darkness.SleepInDarknessConfig;
 import tech.jarno.sleep_in_darkness.SleepInDarknessTexts;
 import tech.jarno.sleep_in_darkness.light.LightCheck;
@@ -22,13 +23,16 @@ public class GameEvents {
      */
     public static Player.BedSleepingProblem onAttemptSleep(Player player, BlockPos bedPos) {
         LightCheck.Result result = LightCheck.check(player, bedPos);
-        if (result.canSleep()) {
-            return null;
+        if (!result.canSleep()) {
+            // The problems in this version carry no message of their own, so show it here.
+            player.displayClientMessage(SleepInDarknessTexts.sleepProblem(result, SleepInDarkness.config()), true);
+            return Player.BedSleepingProblem.NOT_POSSIBLE_HERE;
         }
 
-        // The problems in this version carry no message of their own, so show it here.
-        player.displayClientMessage(SleepInDarknessTexts.sleepProblem(result, SleepInDarkness.config()), true);
-        return Player.BedSleepingProblem.NOT_POSSIBLE_HERE;
+        if (player instanceof ServerPlayer serverPlayer) {
+            DaySleep.goToBed(serverPlayer, bedPos, serverPlayer.level().getDayTime());
+        }
+        return null;
     }
 
     public static void onPlayerTick(ServerPlayer player) {
@@ -36,7 +40,10 @@ public class GameEvents {
             sleepUnderTheStars(player);
         }
         wakeInLight(player);
-        SleepQuality.tick(player, player.level().getDayTime());
+        long dayTime = player.level().getDayTime();
+        // First, so that a day in bed is over at nightfall before the night's rest would start.
+        DaySleep.tick(player, dayTime);
+        SleepQuality.tick(player, dayTime);
     }
 
     /**
@@ -46,7 +53,7 @@ public class GameEvents {
     private static void sleepUnderTheStars(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         Advancement advancement = level.getServer().getAdvancements().getAdvancement(UNDER_THE_STARS);
-        if (advancement != null && level.getMoonPhase() == NEW_MOON && level.canSeeSky(player.blockPosition())) {
+        if (advancement != null && level.isNight() && level.getMoonPhase() == NEW_MOON && level.canSeeSky(player.blockPosition())) {
             player.getAdvancements().award(advancement, "slept_under_a_new_moon");
         }
     }
@@ -67,6 +74,7 @@ public class GameEvents {
                 player.stopSleepInBed(false, true);
                 // After waking, which can put the number of sleeping players on the same spot of the screen.
                 player.displayClientMessage(SleepInDarknessTexts.wokenUp(result, config), true);
+                SleepInDarknessAdvancements.RUDE_AWAKENING.awardTo(player);
             }
         });
     }

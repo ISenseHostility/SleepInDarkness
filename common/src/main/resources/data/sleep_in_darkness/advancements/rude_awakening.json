@@ -1,0 +1,27 @@
+{
+  "parent": "minecraft:adventure/sleep_in_bed",
+  "criteria": {
+    "woken_up_by_light": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.sleep_in_darkness.rude_awakening.description",
+      "fallback": "Get woken up by a light"
+    },
+    "hidden": true,
+    "icon": {
+      "item": "minecraft:torch"
+    },
+    "title": {
+      "translate": "advancements.sleep_in_darkness.rude_awakening.title",
+      "fallback": "Rude Awakening"
+    }
+  },
+  "requirements": [
+    [
+      "woken_up_by_light"
+    ]
+  ]
+}

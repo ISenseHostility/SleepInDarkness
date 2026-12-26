@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:adventure/sleep_in_bed",
+  "criteria": {
+    "slept_through_the_day": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.sleep_in_darkness.night_shift.description",
+      "fallback": "Sleep through the day until nightfall"
+    },
+    "icon": {
+      "item": "minecraft:clock"
+    },
+    "title": {
+      "translate": "advancements.sleep_in_darkness.night_shift.title",
+      "fallback": "Night Shift"
+    }
+  },
+  "requirements": [
+    [
+      "slept_through_the_day"
+    ]
+  ]
+}
