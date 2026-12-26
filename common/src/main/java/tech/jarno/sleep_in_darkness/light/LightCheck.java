@@ -124,8 +124,9 @@ public final class LightCheck {
     public static Result preview(Level level, BlockPos bedPos, Sleeper sleeper, SleepInDarknessConfig config,
                                  boolean day, int skyDarken, int moonPhase) {
         Result now = check(level, bedPos, sleeper, config, skyDarken);
-        // By day the game doesn't let you sleep, so a sleep mask only helps if the bed is still too bright at night.
-        boolean canSleep = now.canSleep() && !(day && now.verdict() == Verdict.WEARING_SLEEP_MASK);
+        // If you can't sleep by day, a sleep mask only helps if the bed is still too bright at night.
+        boolean canSleep = now.canSleep()
+                && !(day && !config.sleepThroughTheDay && now.verdict() == Verdict.WEARING_SLEEP_MASK);
         if (canSleep || skyDarken >= NIGHT_SKY_DARKEN) {
             return now;
         }
@@ -150,10 +151,19 @@ public final class LightCheck {
         return level.getMaxLocalRawBrightness(bedPos, nightSkyDarken(moonPhase(level, bedPos), config));
     }
 
+    /** The light level at the bed at {@code bedPos} right now, whether or not it matters there. */
+    public static int currentLight(Level level, BlockPos bedPos, SleepInDarknessConfig config) {
+        return level.getMaxLocalRawBrightness(bedPos, skyDarken(level, bedPos, config));
+    }
+
     /** Whether the light can disturb this player in the bed at {@code bedPos}. A sleep mask keeps it out. */
     public static boolean lightMatters(Player player, BlockPos bedPos) {
-        Level level = player.level();
-        return !wearsSleepMask(player) && !level.dimensionTypeRegistration().is(SleepInDarkness.DIMENSION_IGNORES_LIGHT)
+        return !wearsSleepMask(player) && appliesTo(player.level(), bedPos);
+    }
+
+    /** Whether the bed at {@code bedPos} has to be dark: neither it nor its dimension is in an {@code ignores_light} tag. */
+    public static boolean appliesTo(Level level, BlockPos bedPos) {
+        return !level.dimensionTypeRegistration().is(SleepInDarkness.DIMENSION_IGNORES_LIGHT)
                 && !level.getBlockState(bedPos).is(SleepInDarkness.IGNORES_LIGHT);
     }
 
