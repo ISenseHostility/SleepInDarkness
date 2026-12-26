@@ -12,6 +12,7 @@ public class FabricSleepInDarknessGameTests implements ModInitializer {
 
     private static final String STRUCTURE = "sleep_in_darkness:empty";
     private static final int MAX_TICKS = SleepInDarknessGameTests.MAX_TICKS;
+    private static final int MAX_TICKS_BY_DAY = SleepInDarknessGameTests.MAX_TICKS_BY_DAY;
 
     @Override
     public void onInitialize() {
@@ -58,6 +59,36 @@ public class FabricSleepInDarknessGameTests implements ModInitializer {
     @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS)
     public void heldLightKeepsYouAwake(GameTestHelper helper) {
         SleepInDarknessGameTests.heldLightKeepsYouAwake(helper);
+    }
+
+    @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS)
+    public void darkRoomLetsYouSleepByDay(GameTestHelper helper) {
+        SleepInDarknessGameTests.darkRoomLetsYouSleepByDay(helper);
+    }
+
+    @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS, skyAccess = true)
+    public void daylightKeepsYouAwake(GameTestHelper helper) {
+        SleepInDarknessGameTests.daylightKeepsYouAwake(helper);
+    }
+
+    @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS)
+    public void monstersKeepYouAwakeByDay(GameTestHelper helper) {
+        SleepInDarknessGameTests.monstersKeepYouAwakeByDay(helper);
+    }
+
+    @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS)
+    public void gettingUpOnTime(GameTestHelper helper) {
+        SleepInDarknessGameTests.gettingUpOnTime(helper);
+    }
+
+    @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS)
+    public void restlessDayBringsPhantoms(GameTestHelper helper) {
+        SleepInDarknessGameTests.restlessDayBringsPhantoms(helper);
+    }
+
+    @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS_BY_DAY, environment = "sleep_in_darkness:day")
+    public void sleepsThroughTheDay(GameTestHelper helper) {
+        SleepInDarknessGameTests.sleepsThroughTheDay(helper);
     }
 
     @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS)

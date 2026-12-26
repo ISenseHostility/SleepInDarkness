@@ -17,6 +17,7 @@ public final class SleepInDarknessTexts {
     public static final String TOO_BRIGHT = "notification.sleep_in_darkness.too_bright";
     public static final String HOLDING_LIGHT = "notification.sleep_in_darkness.holding_light";
     public static final String WOKEN_UP = "notification.sleep_in_darkness.woken_up";
+    public static final String SKIPPING_DAY = "notification.sleep_in_darkness.skipping_day";
     public static final String TOOLTIP_DARK_ENOUGH = "tooltip.sleep_in_darkness.dark_enough";
     public static final String TOOLTIP_DARK_ENOUGH_AT_NIGHT = "tooltip.sleep_in_darkness.dark_enough_at_night";
     public static final String TOOLTIP_TOO_BRIGHT = "tooltip.sleep_in_darkness.too_bright";
@@ -33,6 +34,7 @@ public final class SleepInDarknessTexts {
             Map.entry(TOO_BRIGHT, "It's too bright to fall asleep here"),
             Map.entry(HOLDING_LIGHT, "Put your light away to fall asleep"),
             Map.entry(WOKEN_UP, "The light woke you up"),
+            Map.entry(SKIPPING_DAY, "Sleeping through this day"),
             Map.entry(TOOLTIP_DARK_ENOUGH, "Dark enough to sleep (%s/%s)"),
             Map.entry(TOOLTIP_DARK_ENOUGH_AT_NIGHT, "Dark enough at night (%s/%s)"),
             Map.entry(TOOLTIP_TOO_BRIGHT, "Too bright (%s/%s)"),
@@ -53,6 +55,11 @@ public final class SleepInDarknessTexts {
     /** The message a player gets when the light wakes them up. */
     public static Component wokenUp(LightCheck.Result result, SleepInDarknessConfig config) {
         return message(WOKEN_UP, result, config);
+    }
+
+    /** What the game shows everyone on a server once enough players are asleep, for sleeping by day. */
+    public static Component skippingDay() {
+        return text(SKIPPING_DAY);
     }
 
     /** A message in red, with the light level and the limit behind it, like " (11/7)", if the config asks for them. */

@@ -19,6 +19,15 @@
               "type": "minecraft:environment_attribute_check",
               "attribute": "minecraft:visual/moon_phase",
               "value": "new_moon"
+            },
+            {
+              "type": "minecraft:time_check",
+              "clock": "minecraft:overworld",
+              "period": 24000,
+              "value": {
+                "min": 12000,
+                "max": 23459
+              }
             }
           ]
         }
