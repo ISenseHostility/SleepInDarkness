@@ -22,6 +22,10 @@ public class SleepInDarknessConfig implements BalmConfigData {
     public int maxSkyLightLevel = 15;
 
     @Synced
+    @Comment("Whether you can also go to bed by day, if it's dark enough at your bed, like in a room without windows. You sleep until nightfall. The light limits are the same as at night.")
+    public boolean sleepThroughTheDay = true;
+
+    @Synced
     @Comment("Whether a light you hold in either hand, like a torch or a lantern, counts toward the light level at your bed, the way a dynamic lights mod lights up your surroundings.")
     public boolean heldLightKeepsYouAwake = false;
 

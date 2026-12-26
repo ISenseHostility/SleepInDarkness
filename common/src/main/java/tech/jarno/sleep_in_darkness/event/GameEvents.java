@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import tech.jarno.sleep_in_darkness.SleepInDarkness;
+import tech.jarno.sleep_in_darkness.SleepInDarknessAdvancements;
 import tech.jarno.sleep_in_darkness.SleepInDarknessConfig;
 import tech.jarno.sleep_in_darkness.SleepInDarknessTexts;
 import tech.jarno.sleep_in_darkness.light.LightCheck;
@@ -16,18 +17,24 @@ public class GameEvents {
      */
     public static Player.BedSleepingProblem onAttemptSleep(Player player, BlockPos bedPos) {
         LightCheck.Result result = LightCheck.check(player, bedPos);
-        if (result.canSleep()) {
-            return null;
+        if (!result.canSleep()) {
+            // The problems in this version carry no message of their own, so show it here.
+            player.displayClientMessage(SleepInDarknessTexts.sleepProblem(result, SleepInDarkness.config()), true);
+            return Player.BedSleepingProblem.NOT_POSSIBLE_HERE;
         }
 
-        // The problems in this version carry no message of their own, so show it here.
-        player.displayClientMessage(SleepInDarknessTexts.sleepProblem(result, SleepInDarkness.config()), true);
-        return Player.BedSleepingProblem.NOT_POSSIBLE_HERE;
+        if (player instanceof ServerPlayer serverPlayer) {
+            DaySleep.goToBed(serverPlayer, bedPos, serverPlayer.level().getDayTime());
+        }
+        return null;
     }
 
     public static void onPlayerTick(ServerPlayer player) {
         wakeInLight(player);
-        SleepQuality.tick(player, player.level().getDayTime());
+        long dayTime = player.level().getDayTime();
+        // First, so that a day in bed is over at nightfall before the night's rest would start.
+        DaySleep.tick(player, dayTime);
+        SleepQuality.tick(player, dayTime);
     }
 
     /** With lightWakesYouUp on, wakes a sleeping player once block light brightens their bed past the limits. */
@@ -46,6 +53,7 @@ public class GameEvents {
                 player.stopSleepInBed(false, true);
                 // After waking, which can put the number of sleeping players on the same spot of the screen.
                 player.displayClientMessage(SleepInDarknessTexts.wokenUp(result, config), true);
+                SleepInDarknessAdvancements.RUDE_AWAKENING.awardTo(player);
             }
         });
     }

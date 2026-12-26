@@ -27,6 +27,7 @@ public class ForgeSleepInDarknessGameTests {
     public static final String MOD_ID = "sleep_in_darkness_gametest";
     private static final String STRUCTURE = SleepInDarknessGameTests.STRUCTURE;
     private static final int MAX_TICKS = SleepInDarknessGameTests.MAX_TICKS;
+    private static final int MAX_TICKS_BY_DAY = SleepInDarknessGameTests.MAX_TICKS_BY_DAY;
 
     public ForgeSleepInDarknessGameTests(FMLJavaModLoadingContext context) {
         context.getModEventBus().addListener((RegisterGameTestsEvent event) -> event.register(ForgeSleepInDarknessGameTests.class));
@@ -81,6 +82,36 @@ public class ForgeSleepInDarknessGameTests {
     @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
     public static void heldLightKeepsYouAwake(GameTestHelper helper) {
         SleepInDarknessGameTests.heldLightKeepsYouAwake(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void darkRoomLetsYouSleepByDay(GameTestHelper helper) {
+        SleepInDarknessGameTests.darkRoomLetsYouSleepByDay(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS, skyAccess = true)
+    public static void daylightKeepsYouAwake(GameTestHelper helper) {
+        SleepInDarknessGameTests.daylightKeepsYouAwake(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void monstersKeepYouAwakeByDay(GameTestHelper helper) {
+        SleepInDarknessGameTests.monstersKeepYouAwakeByDay(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void gettingUpOnTime(GameTestHelper helper) {
+        SleepInDarknessGameTests.gettingUpOnTime(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void restlessDayBringsPhantoms(GameTestHelper helper) {
+        SleepInDarknessGameTests.restlessDayBringsPhantoms(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS_BY_DAY, batch = "day")
+    public static void sleepsThroughTheDay(GameTestHelper helper) {
+        SleepInDarknessGameTests.sleepsThroughTheDay(helper);
     }
 
     @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
