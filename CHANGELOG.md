@@ -2,6 +2,12 @@
 
 ---
 
+## 21.1.9
+
+- 😴 Sleep the day away: if your bed is dark enough, like in a room without windows, you can now go to bed by day and wake up at nightfall. The light limits are the same as at night, a sleep mask works by day too, and monsters nearby still keep you awake. It's on by default; the new option `sleepThroughTheDay` turns it off.
+- 💬 By day, a bed in the sun now tells you that it's too bright to fall asleep there, instead of that you can only sleep at night.
+- 🏆 Two new advancements: **Night Shift** for sleeping through a day, and **Rude Awakening** for getting woken up by a light, with `lightWakesYouUp` on.
+
 ## 21.1.8
 
 - 👻 New option `phantomsAfterRestlessNights`, off by default: a night in a bed that's only just dark enough doesn't count as rest. After three of them in a row, phantoms come for you, as if you'd stayed up. One good night's sleep starts the count again. It works with `restlessNights` on or off, and a sleep mask keeps the light out.
