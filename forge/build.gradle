@@ -2,7 +2,6 @@ plugins {
     id 'multiloader-loader'
     id 'net.neoforged.moddev.legacyforge'
     id 'net.darkhax.curseforgegradle'
-    id "com.modrinth.minotaur"
 }
 
 legacyForge {
@@ -109,21 +108,5 @@ task curseforge(type: net.darkhax.curseforgegradle.TaskPublishCurseForge) {
         mainFile.addModLoader("Forge")
         mainFile.releaseType = "release"
         project.findProperty("curseforge_environments")?.split(",")?.toList()?.each { mainFile.addEnvironment(it) }
-    }
-}
-
-modrinth {
-    token = project.findProperty("modrinth.token") ?: System.getenv("MODRINTH_TOKEN") ?: "none"
-    projectId = findProperty("modrinth_project_id")
-    versionName = "${mod_name} v${version} Forge"
-    versionType = "release"
-    versionNumber = project.version + "+forge-" + project.minecraft_version
-    uploadFile = reobfJar
-    changelog = rootProject.file("CHANGELOG.md").text
-    gameVersions = project.minecraft_versions.split(',').toList()
-    syncBodyFrom = rootProject.file("modpage.md").text
-    loaders = ['forge']
-    dependencies {
-        required.project "balm"
     }
 }
