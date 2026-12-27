@@ -3,13 +3,11 @@
 <img src="branding/banner.png" alt="Sleep in Darkness" width="100%">
 
 [![CurseForge downloads](https://img.shields.io/curseforge/dt/630952?style=for-the-badge&logo=curseforge&logoColor=white&label=CurseForge&labelColor=1a1642&color=f16436)](https://www.curseforge.com/minecraft/mc-mods/sleep-in-darkness)
-[![Modrinth downloads](https://img.shields.io/modrinth/dt/wldOCaX5?style=for-the-badge&logo=modrinth&logoColor=white&label=Modrinth&labelColor=1a1642&color=1bb35f)](https://modrinth.com/mod/sleep-in-darkness)
 [![Latest release](https://img.shields.io/github/v/tag/ISenseHostility/SleepInDarkness?style=for-the-badge&label=Release&labelColor=1a1642&color=8f80ff)](https://github.com/ISenseHostility/SleepInDarkness/tags)
 [![Minecraft LTS: 1.20.1, 1.21.1, 26.1.2, 26.4](https://img.shields.io/badge/Minecraft%20LTS-1.20.1%20%7C%201.21.1%20%7C%2026.1.2%20%7C%2026.4-8f80ff?style=for-the-badge&labelColor=1a1642)](#supported-versions)
 [![License: All Rights Reserved](https://img.shields.io/badge/License-All%20Rights%20Reserved-8f80ff?style=for-the-badge&labelColor=1a1642)](LICENSE)
 
 <a href="https://www.curseforge.com/minecraft/mc-mods/sleep-in-darkness"><img src="branding/badges/curseforge.png" alt="Download on CurseForge" height="40"></a>
-<a href="https://modrinth.com/mod/sleep-in-darkness"><img src="branding/badges/modrinth.png" alt="Download on Modrinth" height="40"></a>
 <br>
 <a href="https://fabricmc.net/use/"><img src="branding/badges/fabric.png" alt="Runs on Fabric" height="40"></a>
 <a href="https://files.minecraftforge.net/"><img src="branding/badges/forge.png" alt="Runs on Forge" height="40"></a>
@@ -70,7 +68,7 @@ The check only decides whether you fall asleep. Trying to sleep in a bright bed 
 <a name="installation"></a>
 <img src="branding/headers/installation.png" alt="Installation" width="100%">
 
-Download the mod from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/sleep-in-darkness) or [Modrinth](https://modrinth.com/mod/sleep-in-darkness) and put it in your `mods` folder together with its dependencies:
+Download the mod from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/sleep-in-darkness) and put it in your `mods` folder together with its dependencies:
 
 | Loader | Also needs |
 | --- | --- |

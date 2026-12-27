@@ -1,6 +1,6 @@
 name: publish-curseforge
 # Uploads the current version to CurseForge only, without bumping the version or tagging.
-# Use it when a release reached Modrinth but its CurseForge upload failed.
+# Use it when a release was tagged but its CurseForge upload failed.
 on:
   workflow_dispatch:
     inputs:
