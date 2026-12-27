@@ -1,6 +1,6 @@
 # Sleep in Darkness
 
-[![CurseForge](https://img.shields.io/curseforge/dt/630952?label=CurseForge)](https://www.curseforge.com/minecraft/mc-mods/sleep-in-darkness) [![Modrinth](https://img.shields.io/modrinth/dt/wldOCaX5?label=Modrinth)](https://modrinth.com/mod/sleep-in-darkness)
+[![CurseForge](https://img.shields.io/curseforge/dt/630952?label=CurseForge)](https://www.curseforge.com/minecraft/mc-mods/sleep-in-darkness)
 
 **Sleep in Darkness** is a Minecraft mod that introduces a new survival challenge: players must be in a dark enough environment to sleep. This adds a new strategic element to base building and night-time survival.
 
