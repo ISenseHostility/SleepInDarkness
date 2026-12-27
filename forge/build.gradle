@@ -3,7 +3,6 @@ plugins {
     id 'net.minecraftforge.gradle' version '[6.0.25,6.2)'
     id 'org.spongepowered.mixin' version '0.7-SNAPSHOT'
     id 'net.darkhax.curseforgegradle'
-    id "com.modrinth.minotaur"
 }
 
 mixin {
@@ -130,22 +129,6 @@ task curseforge(type: net.darkhax.curseforgegradle.TaskPublishCurseForge) {
         project.minecraft_versions.split(',').toList().each { mainFile.addGameVersion(it) }
         mainFile.releaseType = "release"
         project.findProperty("curseforge_environments")?.split(",")?.toList()?.each { mainFile.addEnvironment(it) }
-    }
-}
-
-modrinth {
-    token = project.findProperty("modrinth.token") ?: System.getenv("MODRINTH_TOKEN") ?: "none"
-    projectId = findProperty("modrinth_project_id")
-    versionName = "${mod_name} v${version} Forge"
-    versionType = "release"
-    versionNumber = project.version + "+forge-" + project.minecraft_version
-    uploadFile = jar
-    changelog = rootProject.file("CHANGELOG.md").text
-    gameVersions = project.minecraft_versions.split(',').toList()
-    syncBodyFrom = rootProject.file("modpage.md").text
-    loaders = ['forge']
-    dependencies {
-        required.project "balm"
     }
 }
 
