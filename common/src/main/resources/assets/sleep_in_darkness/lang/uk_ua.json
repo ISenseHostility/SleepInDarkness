@@ -1,5 +1,6 @@
 {
   "notification.sleep_in_darkness.too_bright": "Тут надто світло, щоб заснути",
+  "notification.sleep_in_darkness.too_bright_until_dark": "Тут надто світло, щоб заснути, доки не стемніє",
   "notification.sleep_in_darkness.holding_light": "Сховайте джерело світла, щоб заснути",
   "notification.sleep_in_darkness.woken_up": "Вас розбудило світло",
   "notification.sleep_in_darkness.skipping_day": "Ви проспите весь день",

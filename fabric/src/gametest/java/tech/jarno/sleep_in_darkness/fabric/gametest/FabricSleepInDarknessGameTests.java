@@ -71,6 +71,11 @@ public class FabricSleepInDarknessGameTests implements ModInitializer {
         SleepInDarknessGameTests.daylightKeepsYouAwake(helper);
     }
 
+    @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS, skyAccess = true)
+    public void daylightTellsYouToWait(GameTestHelper helper) {
+        SleepInDarknessGameTests.daylightTellsYouToWait(helper);
+    }
+
     @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS)
     public void monstersKeepYouAwakeByDay(GameTestHelper helper) {
         SleepInDarknessGameTests.monstersKeepYouAwakeByDay(helper);

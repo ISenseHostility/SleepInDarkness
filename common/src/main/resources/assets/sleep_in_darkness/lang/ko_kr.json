@@ -1,5 +1,6 @@
 {
   "notification.sleep_in_darkness.too_bright": "여기는 너무 밝아서 잠들 수 없습니다",
+  "notification.sleep_in_darkness.too_bright_until_dark": "어두워질 때까지 여기는 너무 밝아서 잠들 수 없습니다",
   "notification.sleep_in_darkness.holding_light": "잠들려면 들고 있는 광원을 치우세요",
   "notification.sleep_in_darkness.woken_up": "빛 때문에 잠에서 깼습니다",
   "notification.sleep_in_darkness.skipping_day": "잠을 자서 낮을 보냅니다",

@@ -1,5 +1,6 @@
 {
   "notification.sleep_in_darkness.too_bright": "Burası uyumak için fazla aydınlık",
+  "notification.sleep_in_darkness.too_bright_until_dark": "Hava kararana kadar burası uyumak için fazla aydınlık",
   "notification.sleep_in_darkness.holding_light": "Uyumak için ışığını kaldır",
   "notification.sleep_in_darkness.woken_up": "Işık seni uyandırdı",
   "notification.sleep_in_darkness.skipping_day": "Bu gün boyunca uyunuyor",
