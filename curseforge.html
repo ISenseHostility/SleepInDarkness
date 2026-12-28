@@ -17,7 +17,7 @@
 <ul>
 <li><strong>🌑 Darkness-based sleeping:</strong> the light level at your bed has to be at or below a limit (7 by default), otherwise you stay awake.</li>
 <li><strong>🔦 Every light counts:</strong> torches, lanterns, glowstone, lava and modded light sources all count, because the mod reads the game's real light level.</li>
-<li><strong>💬 Clear feedback:</strong> a red <em>"It's too bright to fall asleep here"</em> message tells you exactly why you can't sleep. If your bed is only too bright because the sun is still up, it adds <em>until it gets dark</em>, so you know to wait. Turn on <code>showLightLevelInMessage</code> to see the light level in it too.</li>
+<li><strong>💬 Clear feedback:</strong> a red <em>"It's too bright to fall asleep here"</em> message tells you exactly why you can't sleep. If a block lights up your bed, it names it too, like <em>Light source: Torch</em>, so you know what to take away. If your bed is only too bright because the sun is still up, it adds <em>until it gets dark</em>, so you know to wait. Turn on <code>showLightLevelInMessage</code> to see the light level in it too.</li>
 <li><strong>⚙️ Your rules:</strong> one light limit for everything, plus optional separate limits for block light and sky light, each from 0 (pitch black) to 15 (sleep anywhere).</li>
 <li><strong>😴 Sleep the day away:</strong> if your bed is dark enough, like in a room without windows, you can go to bed by day too, and wake up at nightfall. Turn off <code>sleepThroughTheDay</code> to keep sleeping for the night.</li>
 <li><strong>🔍 Bed tooltip:</strong> with Jade or WTHIT, look at a bed to see whether it's dark enough to sleep in, like <em>Dark enough to sleep (4/7)</em>. If it's only too bright because of the sun, it tells you whether the bed will be dark enough at night.</li>
@@ -44,6 +44,8 @@
 <p>With Jade or WTHIT installed, looking at a bed shows the same check: <em>Dark enough to sleep (4/7)</em> or <em>Too bright (11/7)</em>, with the light at the bed first and the limit second. By day, sunlight makes most beds near a window too bright, so until the sun is down the tooltip shows the light such a bed will have at night instead: <em>Dark enough at night (4/7)</em>. With <code>moonPhasesMatter</code> on, it also tells you when it's the moon that makes a bed too bright, like <em>Too bright under a full moon (10/7)</em>.</p>
 
 <p>By day, the sunlight that reaches your bed counts in full. If that makes it too bright, but the bed will be dark enough at night, the message says so: <em>It's too bright to fall asleep here until it gets dark</em>. If it's dark enough even by day, you can go to bed, and once enough players are asleep, the game skips to nightfall instead of the next morning. If the others stay up, you sleep on until nightfall, or until you get up. Going to bed at sunset or during a thunderstorm takes you to the morning, as usual.</p>
+<p>If a torch, lamp or other block is what makes your bed too bright, the message names the one that lights it up the most: <em>It's too bright to fall asleep here. Light source: Torch</em>. The message you get when a light wakes you up, with <code>lightWakesYouUp</code> on, does the same.</p>
+
 <p>The check only decides whether you fall asleep. Trying to sleep in a bright bed still makes it your respawn point.</p>
 
 <p style="text-align: center;"><img src="https://raw.githubusercontent.com/ISenseHostility/SleepInDarkness/latest/branding/light-levels.png" alt="Light levels 0 to 7 let you sleep, 8 to 15 are too bright" width="800" /></p>
@@ -174,7 +176,7 @@ showLightLevelInMessage = false</code></pre>
 
 <p style="text-align: center;"><img src="https://raw.githubusercontent.com/ISenseHostility/SleepInDarkness/latest/branding/headers/faq.png" alt="FAQ" width="800" /></p>
 
-<p><strong>Does this replace the vanilla sleeping rules?</strong><br />No. It still has to be night (or a thunderstorm) and there can't be monsters nearby. Sleep in Darkness only adds the light check on top.</p>
+<p><strong>Does this replace the vanilla sleeping rules?</strong><br />No. There still can't be monsters nearby, and enough players have to be asleep to skip the time. Sleep in Darkness adds the light check on top, and lets you sleep by day as well if it's dark enough at your bed. Turn off <code>sleepThroughTheDay</code> to only sleep at night and during thunderstorms.</p>
 
 <p><strong>Can I make it stricter, or turn it off?</strong><br />Yes. Set <code>maxLightLevel</code> to <code>0</code> to require pitch-black darkness, or to <code>15</code> to allow sleeping anywhere (as long as <code>maxBlockLightLevel</code> and <code>maxSkyLightLevel</code> are left at <code>15</code>).</p>
 

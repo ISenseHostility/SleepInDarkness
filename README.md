@@ -30,7 +30,7 @@ It's a light touch on survival that changes how you build. Your well-lit base su
 
 - **🌑 Darkness-based sleeping:** the light level at your bed has to be at or below a limit (7 by default), otherwise you stay awake.
 - **🔦 Every light counts:** torches, lanterns, glowstone, lava and modded light sources all count, because the mod reads the game's real light level.
-- **💬 Clear feedback:** a red *"It's too bright to fall asleep here"* message tells you exactly why you can't sleep. If your bed is only too bright because the sun is still up, it adds *until it gets dark*, so you know to wait. Turn on `showLightLevelInMessage` to see the light level in it too.
+- **💬 Clear feedback:** a red *"It's too bright to fall asleep here"* message tells you exactly why you can't sleep. If a block lights up your bed, it names it too, like *Light source: Torch*, so you know what to take away. If your bed is only too bright because the sun is still up, it adds *until it gets dark*, so you know to wait. Turn on `showLightLevelInMessage` to see the light level in it too.
 - **⚙️ Your rules:** one light limit for everything, plus optional separate limits for block light and sky light, each from 0 (pitch black) to 15 (sleep anywhere).
 - **😴 Sleep the day away:** if your bed is dark enough, like in a room without windows, you can go to bed by day too, and wake up at nightfall. Turn off `sleepThroughTheDay` to keep sleeping for the night.
 - **🔍 Bed tooltip:** with Jade or WTHIT, look at a bed to see whether it's dark enough to sleep in, like *Dark enough to sleep (4/7)*. If it's only too bright because of the sun, it tells you whether the bed will be dark enough at night.
@@ -57,6 +57,8 @@ When a player tries to sleep, the mod reads the light level at the bed: the brig
 With Jade or WTHIT installed, looking at a bed shows the same check: *Dark enough to sleep (4/7)* or *Too bright (11/7)*, with the light at the bed first and the limit second. The server sends its config to every player who has the mod, so the tooltip uses the server's limits. By day, sunlight makes most beds near a window too bright, so until the sun is down the tooltip shows the light such a bed will have at night instead: *Dark enough at night (4/7)*. With `moonPhasesMatter` on, it also tells you when it's the moon that makes a bed too bright, like *Too bright under a full moon (10/7)*.
 
 By day, the sunlight that reaches your bed counts in full. If that makes it too bright, but the bed will be dark enough at night, the message says so: *It's too bright to fall asleep here until it gets dark*. If it's dark enough even by day, you can go to bed, and once enough players are asleep, the game skips to nightfall instead of the next morning. If the others stay up, you sleep on until nightfall, or until you get up. Going to bed at sunset or during a thunderstorm takes you to the morning, as usual.
+
+If a torch, lamp or other block is what makes your bed too bright, the message names the one that lights it up the most: *It's too bright to fall asleep here. Light source: Torch*. The message you get when a light wakes you up, with `lightWakesYouUp` on, does the same.
 
 The check only decides whether you fall asleep. Trying to sleep in a bright bed still makes it your respawn point.
 

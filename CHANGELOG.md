@@ -2,6 +2,11 @@
 
 ---
 
+## 26.4.1.9
+
+- 🔦 The message that says it's too bright now names the light that keeps you awake, like *It's too bright to fall asleep here. Light source: Torch*. That saves you a search for the lamp you forgot, and it works with blocks from other mods too. If it's the sun or the moon that's too bright, the message stays as it was.
+- 💡 With `lightWakesYouUp` on, which is off by default, the message that a light woke you up names it as well: *The light woke you up. Light source: Torch*.
+
 ## 26.4.1.8
 
 - 💬 If your bed is only too bright because the sun is still up, the message now says so: *It's too bright to fall asleep here until it gets dark*. You see it by day and at dusk, so you know whether to wait or to move your torches. A bed that would be too bright at night as well keeps the usual message.
