@@ -75,6 +75,11 @@ public class NeoForgeSleepInDarknessGameTests {
         SleepInDarknessGameTests.daylightKeepsYouAwake(helper);
     }
 
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS, skyAccess = true)
+    public static void daylightTellsYouToWait(GameTestHelper helper) {
+        SleepInDarknessGameTests.daylightTellsYouToWait(helper);
+    }
+
     @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
     public static void monstersKeepYouAwakeByDay(GameTestHelper helper) {
         SleepInDarknessGameTests.monstersKeepYouAwakeByDay(helper);

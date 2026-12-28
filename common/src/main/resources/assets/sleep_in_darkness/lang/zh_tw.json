@@ -1,5 +1,6 @@
 {
   "notification.sleep_in_darkness.too_bright": "這裡太亮了，無法入睡",
+  "notification.sleep_in_darkness.too_bright_until_dark": "天黑之前，這裡太亮了，無法入睡",
   "notification.sleep_in_darkness.holding_light": "收起手中的光源才能入睡",
   "notification.sleep_in_darkness.woken_up": "光線把你弄醒了",
   "notification.sleep_in_darkness.skipping_day": "正在睡夢中度過今天白天",

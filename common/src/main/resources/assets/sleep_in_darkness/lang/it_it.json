@@ -1,5 +1,6 @@
 {
   "notification.sleep_in_darkness.too_bright": "C'è troppa luce per addormentarsi qui",
+  "notification.sleep_in_darkness.too_bright_until_dark": "C'è troppa luce per addormentarsi qui finché non fa buio",
   "notification.sleep_in_darkness.holding_light": "Metti via la tua luce per addormentarti",
   "notification.sleep_in_darkness.woken_up": "La luce ti ha svegliato",
   "notification.sleep_in_darkness.skipping_day": "Il giorno sta passando...",

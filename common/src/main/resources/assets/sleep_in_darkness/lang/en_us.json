@@ -1,5 +1,6 @@
 {
   "notification.sleep_in_darkness.too_bright": "It's too bright to fall asleep here",
+  "notification.sleep_in_darkness.too_bright_until_dark": "It's too bright to fall asleep here until it gets dark",
   "notification.sleep_in_darkness.holding_light": "Put your light away to fall asleep",
   "notification.sleep_in_darkness.woken_up": "The light woke you up",
   "notification.sleep_in_darkness.skipping_day": "Sleeping through this day",
