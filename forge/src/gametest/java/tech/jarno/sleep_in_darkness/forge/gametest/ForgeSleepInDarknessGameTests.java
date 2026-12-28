@@ -130,6 +130,11 @@ public class ForgeSleepInDarknessGameTests {
     }
 
     @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void messageNamesTheLightSource(GameTestHelper helper) {
+        SleepInDarknessGameTests.messageNamesTheLightSource(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
     public static void textsMatchTheTranslations(GameTestHelper helper) {
         SleepInDarknessGameTests.textsMatchTheTranslations(helper);
     }

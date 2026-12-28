@@ -1,6 +1,7 @@
 package tech.jarno.sleep_in_darkness.event;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import tech.jarno.sleep_in_darkness.SleepInDarkness;
@@ -8,6 +9,7 @@ import tech.jarno.sleep_in_darkness.SleepInDarknessAdvancements;
 import tech.jarno.sleep_in_darkness.SleepInDarknessConfig;
 import tech.jarno.sleep_in_darkness.SleepInDarknessTexts;
 import tech.jarno.sleep_in_darkness.light.LightCheck;
+import tech.jarno.sleep_in_darkness.light.LightSource;
 
 public class GameEvents {
 
@@ -18,8 +20,11 @@ public class GameEvents {
     public static Player.BedSleepingProblem onAttemptSleep(Player player, BlockPos bedPos) {
         LightCheck.Result result = LightCheck.attempt(player, bedPos);
         if (!result.canSleep()) {
+            SleepInDarknessConfig config = SleepInDarkness.config();
+            Component message = SleepInDarknessTexts.withLightSource(SleepInDarknessTexts.sleepProblem(result, config),
+                    LightSource.tooBrightAt(player.level(), bedPos, config));
             // The problems in this version carry no message of their own, so show it here.
-            player.displayClientMessage(SleepInDarknessTexts.sleepProblem(result, SleepInDarkness.config()), true);
+            player.displayClientMessage(message, true);
             return Player.BedSleepingProblem.NOT_POSSIBLE_HERE;
         }
 
@@ -52,7 +57,8 @@ public class GameEvents {
             if (!result.canSleep()) {
                 player.stopSleepInBed(false, true);
                 // After waking, which can put the number of sleeping players on the same spot of the screen.
-                player.displayClientMessage(SleepInDarknessTexts.wokenUp(result, config), true);
+                player.displayClientMessage(SleepInDarknessTexts.withLightSource(SleepInDarknessTexts.wokenUp(result, config),
+                        LightSource.tooBrightAt(player.level(), bedPos, config)), true);
                 SleepInDarknessAdvancements.RUDE_AWAKENING.awardTo(player);
             }
         });
