@@ -3,6 +3,7 @@
   "notification.sleep_in_darkness.too_bright_until_dark": "C'è troppa luce per addormentarsi qui finché non fa buio",
   "notification.sleep_in_darkness.holding_light": "Metti via la tua luce per addormentarti",
   "notification.sleep_in_darkness.woken_up": "La luce ti ha svegliato",
+  "notification.sleep_in_darkness.light_source": "%s. Fonte di luce: %s",
   "notification.sleep_in_darkness.skipping_day": "Il giorno sta passando...",
   "tooltip.sleep_in_darkness.dark_enough": "Abbastanza buio per dormire (%s/%s)",
   "tooltip.sleep_in_darkness.dark_enough_at_night": "Abbastanza buio di notte (%s/%s)",

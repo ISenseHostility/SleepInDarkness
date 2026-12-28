@@ -3,6 +3,7 @@
   "notification.sleep_in_darkness.too_bright_until_dark": "天黑之前，这里太亮了，无法入睡",
   "notification.sleep_in_darkness.holding_light": "收起手中的光源才能入睡",
   "notification.sleep_in_darkness.woken_up": "光亮把你弄醒了",
+  "notification.sleep_in_darkness.light_source": "%s。光源：%s",
   "notification.sleep_in_darkness.skipping_day": "今天白天将在睡梦中度过",
   "tooltip.sleep_in_darkness.dark_enough": "足够暗，可以入睡 (%s/%s)",
   "tooltip.sleep_in_darkness.dark_enough_at_night": "夜间足够暗 (%s/%s)",

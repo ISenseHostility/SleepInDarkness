@@ -3,6 +3,7 @@
   "notification.sleep_in_darkness.too_bright_until_dark": "Het is hier te licht om in slaap te vallen tot het donker wordt",
   "notification.sleep_in_darkness.holding_light": "Leg je licht weg om in slaap te vallen",
   "notification.sleep_in_darkness.woken_up": "Het licht heeft je wakker gemaakt",
+  "notification.sleep_in_darkness.light_source": "%s. Lichtbron: %s",
   "notification.sleep_in_darkness.skipping_day": "Door de dag slapen",
   "tooltip.sleep_in_darkness.dark_enough": "Donker genoeg om te slapen (%s/%s)",
   "tooltip.sleep_in_darkness.dark_enough_at_night": "'s Nachts donker genoeg (%s/%s)",
