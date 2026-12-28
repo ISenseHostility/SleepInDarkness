@@ -89,6 +89,8 @@ public final class SleepInDarknessGameTests {
     private static final int MIDNIGHT = 18000;
     private static final int NOON = 6000;
     private static final int SUNSET = 12000;
+    /** Late enough to go to bed, but the sky isn't as dark yet as it will be. */
+    private static final int DUSK = 12600;
     private static final int MORNING = 24000 + 1000;
     private static final int DAY_LENGTH = 24000;
 
@@ -305,6 +307,11 @@ public final class SleepInDarknessGameTests {
 
                     check(helper, !trySleep(helper, heldLight, holding(Items.STONE, Items.LANTERN)).slept(),
                             "a lantern in the off hand should keep you awake");
+                    Attempt lava = trySleep(helper, heldLight, holding(Items.LAVA_BUCKET, Items.AIR));
+                    check(helper, !lava.slept() && lava.verdict() == Verdict.HOLDING_LIGHT,
+                            "a lava bucket in hand should keep you awake, but it's " + lava.verdict());
+                    check(helper, trySleep(helper, heldLight, holding(Items.WATER_BUCKET, Items.BUCKET)).slept(),
+                            "other buckets shouldn't keep you awake");
                     check(helper, trySleep(helper, heldLight, holding(Items.STONE, Items.AIR)).slept(),
                             "a block that gives off no light shouldn't keep you awake");
                     check(helper, trySleep(helper, heldLight, holding(Items.REDSTONE_TORCH, Items.AIR)).slept(),
@@ -739,6 +746,54 @@ public final class SleepInDarknessGameTests {
                             "there are no stars at noon, even if the night will have a new moon");
                 }))
                 .thenSucceed();
+    }
+
+    /** The message for a bed that will be dark enough once the sun is down says so. Other beds get the usual message. */
+    public static void daylightTellsYouToWait(GameTestHelper helper) {
+        String wait = "It's too bright to fall asleep here until it gets dark";
+        String tooBright = "It's too bright to fall asleep here";
+        helper.setDayTime(MIDNIGHT);
+        helper.startSequence()
+                .thenWaitUntil(() -> openRoomIsReady(helper))
+                .thenExecute(() -> {
+                    int nightLight = light(helper);
+                    at(helper, NOON, () -> {
+                        checkMessage(helper, "at noon", wait, config -> {
+                        });
+                        checkMessage(helper, "at noon", wait + " (15/7)", config -> config.showLightLevelInMessage = true);
+                        checkMessage(helper, "at noon, too bright at night as well", tooBright,
+                                config -> config.maxLightLevel = nightLight - 1);
+                        checkMessage(helper, "at noon before a full moon", tooBright, config -> config.moonPhasesMatter = true);
+                    });
+                    at(helper, DUSK, () -> checkMessage(helper, "at dusk", wait, config -> {
+                    }));
+                    checkMessage(helper, "at night", tooBright, config -> config.maxLightLevel = nightLight - 1);
+                    checkMessage(helper, "under a full moon", tooBright, config -> config.moonPhasesMatter = true);
+                })
+                // The lamp keeps this bed too bright, whatever the sun does.
+                .thenWaitUntil(() -> roomIsReady(helper, Room.lit(15), 14))
+                .thenExecute(() -> at(helper, NOON, () -> checkMessage(helper, "next to a lamp", tooBright, config -> {
+                })))
+                .thenSucceed();
+    }
+
+    /** Has a player try to sleep with the default settings, changed by {@code settings}, and checks what the game tells them. */
+    private static void checkMessage(GameTestHelper helper, String when, String expected, Consumer<SleepInDarknessConfig> settings) {
+        SurvivalPlayer player = joinInSurvival(helper);
+        try {
+            withSettings(config -> {
+                copySettings(new SleepInDarknessConfig(), config);
+                settings.accept(config);
+            }, () -> {
+                player.messages.clear();
+                helper.useBlock(BED_HEAD, player);
+                return null;
+            });
+            check(helper, !player.isSleeping() && player.messages.equals(List.of(expected)),
+                    when + " it should say \"" + expected + "\", not " + player.messages);
+        } finally {
+            leave(helper, player);
+        }
     }
 
     /** Monsters nearby keep you awake by day, the same as at night. */
