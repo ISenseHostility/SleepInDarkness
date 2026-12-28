@@ -107,6 +107,11 @@ public class FabricSleepInDarknessGameTests implements ModInitializer {
     }
 
     @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS)
+    public void messageNamesTheLightSource(GameTestHelper helper) {
+        SleepInDarknessGameTests.messageNamesTheLightSource(helper);
+    }
+
+    @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS)
     public void textsMatchTheTranslations(GameTestHelper helper) {
         SleepInDarknessGameTests.textsMatchTheTranslations(helper);
     }
