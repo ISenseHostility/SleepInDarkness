@@ -2,6 +2,11 @@
 
 ---
 
+## 26.4.1.8
+
+- 💬 If your bed is only too bright because the sun is still up, the message now says so: *It's too bright to fall asleep here until it gets dark*. You see it by day and at dusk, so you know whether to wait or to move your torches. A bed that would be too bright at night as well keeps the usual message.
+- 🔦 With `heldLightKeepsYouAwake` on, which is off by default, a lava bucket in either hand now counts as a light too, as bright as lava itself.
+
 ## 26.4.1.7
 
 - 😴 Sleep the day away: if your bed is dark enough, like in a room without windows, you can now go to bed by day and wake up at nightfall. The light limits are the same as at night, a sleep mask works by day too, and monsters nearby still keep you awake. It's on by default; the new option `sleepThroughTheDay` turns it off.
