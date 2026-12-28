@@ -17,11 +17,14 @@ The mod is designed with maximum compatibility in mind, using Balm for seamless 
 - 😴 **Sleep the Day Away**  
   If your bed is dark enough, like in a room without windows, you can go to bed by day too, and wake up at nightfall. The light limits are the same as at night. It's on by default; set `sleepThroughTheDay = false` to only sleep at night.
 
+- 💬 **Clear Messages**  
+  If you can't fall asleep, a message tells you why. For a bed that's only too bright because the sun is still up, it says *It's too bright to fall asleep here until it gets dark*, so you know that waiting is enough.
+
 - 🔍 **Bed Tooltip in Jade and WTHIT**  
   Look at a bed to see whether it's dark enough to sleep in, like *Dark enough to sleep (4/7)* or *Too bright (11/7)*: the light at the bed, then the limit. If it's only too bright because of the sun, it shows the light the bed will have at night: *Dark enough at night (4/7)*. With `moonPhasesMatter` on, it also tells you when the moon is what makes it too bright.
 
 - 🔦 **Held Lights (optional)**  
-  With `heldLightKeepsYouAwake = true`, a torch, lantern or other light in either hand counts toward the light at your bed. It's off by default; turn it on to match a dynamic lights mod or shaders that light up a held torch.
+  With `heldLightKeepsYouAwake = true`, a torch, lantern, lava bucket or other light in either hand counts toward the light at your bed. It's off by default; turn it on to match a dynamic lights mod or shaders that light up a held torch.
 
 - 💡 **Light Wakes You Up (optional)**  
   With `lightWakesYouUp = true`, you wake up when a torch, lamp or other block light brightens your bed past the limits while you sleep. Sunlight and moonlight don't wake you. It's off by default.
