@@ -15,6 +15,7 @@ import java.util.Map;
 public final class SleepInDarknessTexts {
 
     public static final String TOO_BRIGHT = "notification.sleep_in_darkness.too_bright";
+    public static final String TOO_BRIGHT_UNTIL_DARK = "notification.sleep_in_darkness.too_bright_until_dark";
     public static final String HOLDING_LIGHT = "notification.sleep_in_darkness.holding_light";
     public static final String WOKEN_UP = "notification.sleep_in_darkness.woken_up";
     public static final String SKIPPING_DAY = "notification.sleep_in_darkness.skipping_day";
@@ -32,6 +33,7 @@ public final class SleepInDarknessTexts {
     /** The English text of every key above. */
     public static final Map<String, String> FALLBACKS = Map.ofEntries(
             Map.entry(TOO_BRIGHT, "It's too bright to fall asleep here"),
+            Map.entry(TOO_BRIGHT_UNTIL_DARK, "It's too bright to fall asleep here until it gets dark"),
             Map.entry(HOLDING_LIGHT, "Put your light away to fall asleep"),
             Map.entry(WOKEN_UP, "The light woke you up"),
             Map.entry(SKIPPING_DAY, "Sleeping through this day"),
@@ -48,7 +50,11 @@ public final class SleepInDarknessTexts {
 
     /** The message a player gets when the light keeps them awake. */
     public static Component sleepProblem(LightCheck.Result result, SleepInDarknessConfig config) {
-        String key = result.verdict() == LightCheck.Verdict.HOLDING_LIGHT ? HOLDING_LIGHT : TOO_BRIGHT;
+        String key = switch (result.verdict()) {
+            case HOLDING_LIGHT -> HOLDING_LIGHT;
+            case DARK_ENOUGH_AT_NIGHT -> TOO_BRIGHT_UNTIL_DARK;
+            default -> TOO_BRIGHT;
+        };
         return message(key, result, config);
     }
 

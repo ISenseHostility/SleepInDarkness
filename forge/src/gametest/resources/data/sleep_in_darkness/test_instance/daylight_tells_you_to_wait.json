@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "sleep_in_darkness:daylight_tells_you_to_wait",
+  "structure": "sleep_in_darkness:empty",
+  "max_ticks": 200,
+  "required": true,
+  "sky_access": true
+}

@@ -7,8 +7,10 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Blocks;
 import tech.jarno.sleep_in_darkness.SleepInDarkness;
 import tech.jarno.sleep_in_darkness.SleepInDarknessConfig;
 
@@ -40,7 +42,7 @@ public final class LightCheck {
         DARK_ENOUGH(true),
         /** Too bright, but the sleeper wears an item from the {@code sleep_masks} item tag. */
         WEARING_SLEEP_MASK(true),
-        /** Too bright now, but only because the sun is still up. Only {@link #preview} gives this one. */
+        /** Too bright now, but only because the sun is still up. {@link #preview} and {@link #attempt} give this one. */
         DARK_ENOUGH_AT_NIGHT(false),
         /** Too bright because of the full moon, with moonPhasesMatter on. Only {@link #preview} gives this one. */
         TOO_BRIGHT_UNDER_FULL_MOON(false),
@@ -95,6 +97,20 @@ public final class LightCheck {
         SleepInDarknessConfig config = SleepInDarkness.config();
         Level level = player.level();
         return check(level, bedPos, Sleeper.of(player, config), config, skyDarken(level, bedPos, config));
+    }
+
+    /**
+     * The check for a player who tries to sleep in the bed at {@code bedPos}. It's the same as {@link #check}, but if the
+     * bed will be dark enough once the sun is down, the verdict says so. The light is still the light there is now.
+     */
+    public static Result attempt(Player player, BlockPos bedPos) {
+        Result now = check(player, bedPos);
+        // Where the time stands still it never gets dark, so there's no use in waiting.
+        if (now.canSleep() || player.level().dimensionType().hasFixedTime()
+                || preview(player, bedPos).verdict() != Verdict.DARK_ENOUGH_AT_NIGHT) {
+            return now;
+        }
+        return new Result(Verdict.DARK_ENOUGH_AT_NIGHT, now.light(), now.limit());
     }
 
     /**
@@ -261,7 +277,7 @@ public final class LightCheck {
         return Math.max(0, Math.min(MAX_LIGHT, configuredLevel));
     }
 
-    /** The brightest light the player holds in either hand: the light the held block gives off when placed. */
+    /** The brightest light the player holds in either hand: the light the held block or lava gives off when placed. */
     public static int heldLight(Player player) {
         int light = 0;
         for (InteractionHand hand : InteractionHand.values()) {
@@ -277,6 +293,9 @@ public final class LightCheck {
     // Forge and NeoForge deprecate this in favour of a version that takes the block's position, but a held block has none.
     @SuppressWarnings("deprecation")
     private static int lightOf(ItemStack stack) {
+        if (stack.is(Items.LAVA_BUCKET)) {
+            return Blocks.LAVA.defaultBlockState().getLightEmission();
+        }
         return stack.getItem() instanceof BlockItem blockItem
                 ? blockItem.getBlock().defaultBlockState().getLightEmission()
                 : 0;
