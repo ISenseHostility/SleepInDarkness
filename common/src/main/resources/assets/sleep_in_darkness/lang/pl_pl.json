@@ -1,5 +1,6 @@
 {
   "notification.sleep_in_darkness.too_bright": "Jest tu zbyt jasno, by zasnąć",
+  "notification.sleep_in_darkness.too_bright_until_dark": "Jest tu zbyt jasno, by zasnąć, dopóki się nie ściemni",
   "notification.sleep_in_darkness.holding_light": "Odłóż źródło światła, aby zasnąć",
   "notification.sleep_in_darkness.woken_up": "Obudziło cię światło",
   "notification.sleep_in_darkness.skipping_day": "Przesypianie dnia",

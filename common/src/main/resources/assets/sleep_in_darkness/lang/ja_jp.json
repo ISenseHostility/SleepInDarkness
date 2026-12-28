@@ -1,5 +1,6 @@
 {
   "notification.sleep_in_darkness.too_bright": "ここは明るすぎて眠れません",
+  "notification.sleep_in_darkness.too_bright_until_dark": "暗くなるまで、ここは明るすぎて眠れません",
   "notification.sleep_in_darkness.holding_light": "明かりをしまうと眠れます",
   "notification.sleep_in_darkness.woken_up": "明かりで目が覚めました",
   "notification.sleep_in_darkness.skipping_day": "昼が過ごされます",

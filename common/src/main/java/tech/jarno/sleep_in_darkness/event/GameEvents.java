@@ -17,7 +17,7 @@ public class GameEvents {
      * respawn point, so a bright bed still counts for that. The game shows the problem's message to the player.
      */
     public static Player.@Nullable BedSleepingProblem onAttemptSleep(Player player, BlockPos bedPos) {
-        LightCheck.Result result = LightCheck.check(player, bedPos);
+        LightCheck.Result result = LightCheck.attempt(player, bedPos);
         if (!result.canSleep()) {
             return new Player.BedSleepingProblem(SleepInDarknessTexts.sleepProblem(result, SleepInDarkness.config()));
         }
