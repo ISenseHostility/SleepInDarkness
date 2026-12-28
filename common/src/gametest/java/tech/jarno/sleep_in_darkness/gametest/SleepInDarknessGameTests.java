@@ -34,6 +34,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.LightBlock;
@@ -124,6 +125,7 @@ public final class SleepInDarknessGameTests {
             new TestCase("bed_tooltip_by_day_shows_the_night", SleepInDarknessGameTests::bedTooltipByDayShowsTheNight, true),
             new TestCase("bed_tooltip_blames_the_moon", SleepInDarknessGameTests::bedTooltipBlamesTheMoon, true),
             new TestCase("message_shows_the_light_if_asked", SleepInDarknessGameTests::messageShowsTheLightIfAsked, false),
+            new TestCase("message_names_the_light_source", SleepInDarknessGameTests::messageNamesTheLightSource, false),
             new TestCase("texts_match_the_translations", SleepInDarknessGameTests::textsMatchTheTranslations, false),
             new TestCase("config_is_synced_to_players", SleepInDarknessGameTests::configIsSyncedToPlayers, false));
 
@@ -158,6 +160,7 @@ public final class SleepInDarknessGameTests {
     private static final BlockPos BED_FOOT = new BlockPos(2, 1, 2);
     private static final BlockPos LAMP = new BlockPos(3, 1, 1);
     private static final BlockPos PLAYER = new BlockPos(1, 1, 3);
+    private static final BlockPos CORNER = new BlockPos(3, 1, 3);
 
     /** The room a test needs: whether it has a ceiling, and the level of the light block next to the bed (0 for none). */
     private record Room(boolean roof, int lamp) {
@@ -1223,6 +1226,63 @@ public final class SleepInDarknessGameTests {
         helper.succeed();
     }
 
+    /** The messages name the block that lights up the bed, and only if it's a block that keeps you awake. */
+    public static void messageNamesTheLightSource(GameTestHelper helper) {
+        String tooBright = "It's too bright to fall asleep here";
+        AtomicReference<SurvivalPlayer> sleeper = new AtomicReference<>();
+        helper.setTime(MIDNIGHT);
+        helper.startSequence()
+                .thenWaitUntil(() -> roomIsLitBy(helper, Blocks.TORCH, Blocks.AIR, 13))
+                .thenExecute(() -> {
+                    checkMessage(helper, "next to a torch", tooBright + ". Light source: Torch", config -> {
+                    });
+                    checkMessage(helper, "next to a torch", tooBright + " (13/7). Light source: Torch",
+                            config -> config.showLightLevelInMessage = true);
+                    checkMessage(helper, "with a block light limit", tooBright + ". Light source: Torch", config -> {
+                        config.maxLightLevel = 15;
+                        config.maxBlockLightLevel = 12;
+                    });
+                    at(helper, NOON, () -> checkMessage(helper, "next to a torch at noon", tooBright + ". Light source: Torch",
+                            config -> {
+                            }));
+                })
+                // The redstone torch is closer to the bed, but the glowstone is what lights it up.
+                .thenWaitUntil(() -> roomIsLitBy(helper, Blocks.REDSTONE_TORCH, Blocks.GLOWSTONE, 12))
+                .thenExecute(() -> checkMessage(helper, "with two lights", tooBright + ". Light source: Glowstone", config -> {
+                }))
+                .thenWaitUntil(() -> roomIsReady(helper, Room.DARK, 0))
+                .thenExecute(() -> {
+                    sleeper.set(joinInSurvival(helper));
+                    helper.useBlock(BED_HEAD, sleeper.get());
+                    check(helper, sleeper.get().isSleeping(), "should fall asleep in the dark, but it says " + sleeper.get().messages);
+                })
+                .thenWaitUntil(() -> roomIsLitBy(helper, Blocks.TORCH, Blocks.AIR, 13))
+                .thenExecute(() -> {
+                    SurvivalPlayer player = sleeper.get();
+                    try {
+                        withSettings(config -> config.lightWakesYouUp = true, () -> {
+                            GameEvents.onPlayerTick(player);
+                            return null;
+                        });
+                        check(helper, !player.isSleeping() && player.messages.contains("The light woke you up. Light source: Torch"),
+                                "it should say that the torch woke you up, not " + player.messages);
+                    } finally {
+                        leave(helper, player);
+                    }
+                })
+                .thenSucceed();
+    }
+
+    /** Like {@link #roomIsReady}, for a room with these blocks next to the bed's head and in the corner on that side. */
+    private static void roomIsLitBy(GameTestHelper helper, Block nextToBed, Block inCorner, int expectedLight) {
+        build(helper, true, nextToBed.defaultBlockState());
+        place(helper, CORNER, inCorner.defaultBlockState());
+        waitForNight(helper);
+        check(helper, skyLight(helper) == 0, "waiting for the ceiling to keep the sky light out");
+        check(helper, blockLight(helper) == expectedLight,
+                "waiting for light level " + expectedLight + " at the bed, it's " + blockLight(helper));
+    }
+
     /**
      * The English fallback of every text matches en_us.json, and every translation is valid JSON with only known keys
      * and the same placeholders as the English text.
@@ -1290,10 +1350,21 @@ public final class SleepInDarknessGameTests {
     }
 
     private static void build(GameTestHelper helper, Room room) {
+        build(helper, room.roof(), room.lamp() == 0
+                ? Blocks.AIR.defaultBlockState()
+                : Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, room.lamp()));
+        place(helper, CORNER, Blocks.AIR.defaultBlockState());
+    }
+
+    /** Leaves the corner alone, since taking away a light and putting it back on every tick would keep the light from settling. */
+    private static void build(GameTestHelper helper, boolean roof, BlockState lamp) {
         for (int x = 0; x <= 4; x++) {
             for (int y = 0; y <= 3; y++) {
                 for (int z = 0; z <= 4; z++) {
-                    boolean wall = x == 0 || x == 4 || z == 0 || z == 4 || y == 0 || (y == 3 && room.roof());
+                    boolean wall = x == 0 || x == 4 || z == 0 || z == 4 || y == 0 || (y == 3 && roof);
+                    if (CORNER.equals(new BlockPos(x, y, z)) || LAMP.equals(new BlockPos(x, y, z))) {
+                        continue;
+                    }
                     place(helper, new BlockPos(x, y, z), (wall ? Blocks.STONE : Blocks.AIR).defaultBlockState());
                 }
             }
@@ -1301,9 +1372,7 @@ public final class SleepInDarknessGameTests {
         BlockState bed = Blocks.RED_BED.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH);
         place(helper, BED_FOOT, bed.setValue(BedBlock.PART, BedPart.FOOT));
         place(helper, BED_HEAD, bed.setValue(BedBlock.PART, BedPart.HEAD));
-        place(helper, LAMP, room.lamp() == 0
-                ? Blocks.AIR.defaultBlockState()
-                : Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, room.lamp()));
+        place(helper, LAMP, lamp);
     }
 
     private static void place(GameTestHelper helper, BlockPos pos, BlockState state) {

@@ -1,6 +1,7 @@
 package tech.jarno.sleep_in_darkness.event;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
@@ -9,6 +10,7 @@ import tech.jarno.sleep_in_darkness.SleepInDarknessAdvancements;
 import tech.jarno.sleep_in_darkness.SleepInDarknessConfig;
 import tech.jarno.sleep_in_darkness.SleepInDarknessTexts;
 import tech.jarno.sleep_in_darkness.light.LightCheck;
+import tech.jarno.sleep_in_darkness.light.LightSource;
 
 public class GameEvents {
 
@@ -19,7 +21,10 @@ public class GameEvents {
     public static Player.@Nullable BedSleepingProblem onAttemptSleep(Player player, BlockPos bedPos) {
         LightCheck.Result result = LightCheck.attempt(player, bedPos);
         if (!result.canSleep()) {
-            return new Player.BedSleepingProblem(SleepInDarknessTexts.sleepProblem(result, SleepInDarkness.config()));
+            SleepInDarknessConfig config = SleepInDarkness.config();
+            Component message = SleepInDarknessTexts.withLightSource(SleepInDarknessTexts.sleepProblem(result, config),
+                    LightSource.tooBrightAt(player.level(), bedPos, config));
+            return new Player.BedSleepingProblem(message);
         }
 
         if (player instanceof ServerPlayer serverPlayer) {
@@ -51,7 +56,8 @@ public class GameEvents {
             if (!result.canSleep()) {
                 player.stopSleepInBed(false, true);
                 // After waking, which can put the number of sleeping players on the same spot of the screen.
-                player.sendOverlayMessage(SleepInDarknessTexts.wokenUp(result, config));
+                player.sendOverlayMessage(SleepInDarknessTexts.withLightSource(SleepInDarknessTexts.wokenUp(result, config),
+                        LightSource.tooBrightAt(player.level(), bedPos, config)));
                 SleepInDarknessAdvancements.RUDE_AWAKENING.awardTo(player);
             }
         });
