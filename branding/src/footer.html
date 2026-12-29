@@ -27,32 +27,33 @@
   </div>
 </div>
 <script>
-  const { C, canvas, px, vGradient, glow, draw, S, frame, scaled, starfield, rng, ready } = PX;
+  const { C, px, vGradient, glow, draw, S, frame, starfield, snore, fallingStar, rng, sway, loop, show } = PX;
   const W = 200, H = 26, SCALE = 8;
-  const art = canvas(W, H);
-  const c = art.getContext('2d');
-  vGradient(c, 0, 0, W, H, [C.n1, C.n2, C.n3, C.n4]);
-  const inside = frame(c, W, H, 3, C.ink, null);
-  const inner = (x, y) => inside(x, y) && x > 0 && y > 0 && x < W - 1 && y < H - 1;
+  show(W, H, SCALE, (c) => {
+    vGradient(c, 0, 0, W, H, [C.n1, C.n2, C.n3, C.n4]);
+    const inside = frame(c, W, H, 3, C.ink, null);
+    const inner = (x, y) => inside(x, y) && x > 0 && y > 0 && x < W - 1 && y < H - 1;
 
-  starfield(c, 2, 2, W - 4, H - 8, 70, 99, (x) => x > 52 && x < 148);
-  glow(c, 20.5, 10.5, 10, [C.n2, C.n3], inner);
-  draw(c, S.moon(11), 14, 4);
+    starfield(c, 2, 2, W - 4, H - 8, 70, 99, (x) => x > 52 && x < 148);
+    fallingStar(c, 66, 2, 34, 15, 8, 10, inner);
+    glow(c, 20.5, 10.5, 10 + 0.9 * sway(0.5), [C.n2, C.n3], inner);
+    draw(c, S.moon(11), 14, 4);
 
-  // Rolling ground with a sleeping bed on the right.
-  const rand = rng(5);
-  let h = 22;
-  for (let x = 1; x < W - 1; x++) {
-    if (x % 6 === 0 && !(x > 160 && x < 192)) h = Math.max(21, Math.min(23, h + Math.round((rand() - 0.5) * 2)));
-    const g = x > 160 && x < 192 ? 22 : h;
-    for (let y = g; y < H - 1; y++) if (inner(x, y)) px(c, x, y, y === g ? C.n4 : C.n1);
-  }
-  draw(c, S.bed(), 164, 22 - 13);
-  draw(c, S.z1(), 167, 3);
+    // Rolling ground with a sleeping bed on the right.
+    const rand = rng(5);
+    let h = 22;
+    for (let x = 1; x < W - 1; x++) {
+      if (x % 6 === 0 && !(x > 160 && x < 192)) h = Math.max(21, Math.min(23, h + Math.round((rand() - 0.5) * 2)));
+      const g = x > 160 && x < 192 ? 22 : h;
+      for (let y = g; y < H - 1; y++) if (inner(x, y)) px(c, x, y, y === g ? C.n4 : C.n1);
+    }
+    const snores = [[166, 11, S.z1], [167, 3, S.z1], [169, -7, S.z2]], breath = loop(2);
+    snore(c, snores, 0, breath);
+    draw(c, S.bed(breath > 0.15 && breath < 0.58), 164, 22 - 13);
+    snore(c, snores, 1, breath);
 
-  frame(c, W, H, 3, C.ink, null);
-  document.getElementById('art').prepend(scaled(art, SCALE));
-  ready();
+    frame(c, W, H, 3, C.ink, null);
+  }, 48);
 </script>
 </body>
 </html>

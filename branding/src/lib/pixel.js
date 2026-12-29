@@ -86,6 +86,11 @@
     return c;
   }
 
+  /** Mixes `t` (0..1) of colour `b` into colour `a`. */
+  function mix(a, b, t) {
+    return '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+  }
+
   // ------------------------------------------------------------- dithering
   const BAYER4 = [
     [0, 8, 2, 10],
@@ -268,13 +273,13 @@
     '..a..',
   ], { a: C.n6, b: color, c: core });
 
-  S.torch = () => sprite([
-    '...a...',
-    '..aba..',
-    '.abcba.',
-    '.bcdcb.',
-    '.bcdcb.',
-    '..bcb..',
+  // The flame burns low (-1), as always (0) or high (1).
+  S.torch = (flame = 0) => sprite([
+    ...[
+      ['.......', '....a..', '..aba..', '.abcba.', '.bcdcb.', '..bcb..'],
+      ['...a...', '..aba..', '.abcba.', '.bcdcb.', '.bcdcb.', '..bcb..'],
+      ['..a....', '..aba..', '.abcba.', '.bcdcba', 'abcdcb.', '.abcba.'],
+    ][flame + 1],
     '..oeo..',
     '..ofo..',
     '..ofo..',
@@ -334,12 +339,12 @@
     '.....#.....',
   ], { fill: C.moon, light: C.moonLight, dark: C.moonDark, outline: C.ink });
 
-  S.gear = (d = 13) => {
+  S.gear = (d = 13, turned = 0) => {
     const c = d / 2;
     const inside = (x, y) => {
       const dx = x + 0.5 - c, dy = y + 0.5 - c;
       const r = Math.hypot(dx, dy);
-      const a = Math.atan2(dy, dx) + Math.PI / 8;
+      const a = Math.atan2(dy, dx) + Math.PI / 8 - turned;
       const tooth = ((a / (Math.PI / 4)) % 1 + 1) % 1 < 0.5;
       if (r < d * 0.16) return false;
       return r <= d * 0.36 || (r <= d * 0.5 && tooth);
@@ -366,7 +371,7 @@
     '############....',
   ], { fill: C.lilac, light: C.lilacLight, dark: C.lilacDark, outline: C.ink });
 
-  S.bubble = () => {
+  S.bubble = (typed = 3) => {
     const inside = (x, y) => {
       const X = x + 0.5, Y = y + 0.5;
       const inRect = (X >= 1 && X <= 14 && Y >= 0 && Y <= 9) && !(
@@ -374,7 +379,7 @@
       const tail = Y > 9 && Y <= 12 && X >= 3 && X <= 3 + (12 - Y) * 1.4 + 0.5;
       return inRect || tail;
     };
-    const dots = [[4, 4], [5, 4], [7, 4], [8, 4], [10, 4], [11, 4], [4, 5], [5, 5], [7, 5], [8, 5], [10, 5], [11, 5]];
+    const dots = [[4, 4], [5, 4], [4, 5], [5, 5], [7, 4], [8, 4], [7, 5], [8, 5], [10, 4], [11, 4], [10, 5], [11, 5]].slice(0, typed * 4);
     return bevel(15, 12, inside, {
       fill: C.mist, light: '#ffffff', dark: C.mistDim, outline: C.ink,
       paint: (x, y) => (dots.some(([a, b]) => a === x && b === y) ? C.n3 : null),
@@ -400,17 +405,86 @@
     return { w, h, data };
   };
 
-  /** Stars scattered over a region, avoiding `avoid(x, y)`. */
+  // ------------------------------------------------------------- movement
+  /** Where the loop is: frame `at` of `frames`. `show` sets it and everything that moves reads it. A PNG is frame 0. */
+  const clock = { at: 0, frames: 24 };
+
+  /** A sine wave from -1 to 1 that fits `times` whole periods into 24 frames. It is 0 on the first frame. */
+  function sway(times = 1) {
+    return Math.sin(2 * Math.PI * clock.at * times / 24);
+  }
+
+  /** How far (0..1) something is on its way that starts over `times` times per loop. It is `phase` on the first frame. */
+  function loop(times = 1, phase = 0) {
+    return ((clock.at * times / clock.frames + phase) % 1 + 1) % 1;
+  }
+
+  /** How far (0..1) something is that starts at frame `from` and takes `long` frames. */
+  function part(from, long) {
+    return Math.max(0, Math.min(1, (clock.at - from) / long));
+  }
+
+  /** A flame that breathes: -1 low, 0 as on the PNG, 1 high. */
+  function flicker() {
+    return Math.round(0.9 * sway() + 0.9 * sway(3));
+  }
+
+  /** A shine that sweeps over a sprite once per loop, from the top left. `t` is how far it is. */
+  function glint(spr, t = loop(), color = '#ffffff', keep = C.ink) {
+    const at = Math.round(t * 2.2 * (spr.w + spr.h)) - 3;
+    return { w: spr.w, h: spr.h, data: spr.data.map((row, y) => row.map((c, x) => (
+      c && c !== keep && at > 0 && x + y >= at && x + y < at + 3 ? mix(c, color, x + y === at + 1 ? 0.6 : 0.3) : c))) };
+  }
+
+  /** Paints the art `scale` times as big into `into`, and lets the renderer ask for every other frame of the loop. */
+  function show(w, h, scale, paint, frames = 1, into = document.getElementById('art')) {
+    const big = canvas(w * scale, h * scale), out = big.getContext('2d');
+    out.imageSmoothingEnabled = false;
+    into.prepend(big);
+    global.FRAMES = frames;
+    global.renderFrame = (at) => {
+      clock.at = at;
+      clock.frames = frames;
+      const art = canvas(w, h);
+      paint(art.getContext('2d', { willReadFrequently: true }));
+      out.clearRect(0, 0, big.width, big.height);
+      out.drawImage(art, 0, 0, big.width, big.height);
+    };
+    global.renderFrame(0);
+    ready();
+  }
+
+  // ------------------------------------------------------------- scenery
+  /** Stars scattered over a region, avoiding `avoid(x, y)`. Each of them goes dim for a moment, once per loop. */
   function starfield(ctx, x0, y0, w, h, count, seed, avoid) {
-    const rand = rng(seed);
+    const rand = rng(seed), when = rng(seed + 501);
     const colors = [C.n6, C.haze, C.mistDim, C.mist];
     for (let i = 0; i < count; i++) {
       const x = x0 + Math.floor(rand() * w);
       const y = y0 + Math.floor(rand() * h);
-      const k = rand();
+      const k = rand(), t = part(Math.floor(when() * (clock.frames - 6)), 7), dim = t > 0 && t < 1;
       if (avoid && avoid(x, y)) continue;
-      if (k > 0.94) draw(ctx, S.sparkle(), x - 2, y - 2);
-      else px(ctx, x, y, colors[Math.floor(k * k * colors.length)]);
+      if (k > 0.94) twinkle(ctx, S.sparkle(), x - 2, y - 2, 2.4 - 2.4 * Math.sin(Math.PI * t));
+      else px(ctx, x, y, colors[Math.floor(k * k * colors.length) - (dim ? 1 : 0)]);
+    }
+  }
+
+  /** Snore `k` of a row that drifts along `path` ([x, y, sprite]). While `t` goes to 1 it takes the place and the size of the next one. */
+  function snore(ctx, path, k, t) {
+    const [x, y] = [0, 1].map((i) => Math.round(path[k][i] + (path[k + 1][i] - path[k][i]) * t));
+    if (path[k + 1][2]) return draw(ctx, path[Math.round(k + t)][2](), x, y);
+    // The last one fades into the sky.
+    const spr = path[k][2](), step = Math.floor(t * 5), color = [C.mist, C.mistDim, C.haze, C.n6, C.n5][step];
+    return draw(ctx, { ...spr, data: spr.data.map((row) => row.map((c) => (c === C.ink ? step < 2 && c : c && color))) }, x, y);
+  }
+
+  /** A falling star that goes from (x0, y0) to (x1, y1), from frame `from` on, and takes `long` frames. */
+  function fallingStar(ctx, x0, y0, x1, y1, from, long, mask) {
+    const t = part(from, long), far = Math.hypot(x1 - x0, y1 - y0), TAIL = 16, colors = ['#ffffff', C.mist, C.mistDim, C.haze, C.n6];
+    if (t <= 0 || t >= 1) return;
+    for (let i = TAIL - 1; i >= 0; i--) {
+      const k = (t * (far + TAIL) - i) / far, x = Math.round(x0 + (x1 - x0) * k), y = Math.round(y0 + (y1 - y0) * k);
+      if (k >= 0 && k <= 1 && (!mask || mask(x, y))) px(ctx, x, y, colors[Math.floor(1.2 * Math.sqrt(i))]);
     }
   }
 
@@ -435,12 +509,11 @@
   /** The icon moves in icon.gif: this many frames, then it starts over. The first frame is icon.png. */
   const ICON_FRAMES = 24;
 
-  /** A sparkle that shrinks to its core and grows back. It is full on the first frame. */
-  function twinkle(ctx, spr, x, y, f, times = 1) {
-    const reach = Math.round(1 + 1.4 * Math.cos(2 * Math.PI * f * times / ICON_FRAMES));
+  /** Draws a sparkle, but only as far as `reach` pixels from its core. */
+  function twinkle(ctx, spr, x, y, reach) {
     const m = (spr.w - 1) / 2;
     for (let j = 0; j < spr.h; j++) for (let i = 0; i < spr.w; i++) {
-      if (Math.hypot(i - m, j - m) <= reach) px(ctx, x + i, y + j, spr.data[j][i]);
+      if (Math.hypot(i - m, j - m) <= Math.round(reach)) px(ctx, x + i, y + j, spr.data[j][i]);
     }
   }
 
@@ -458,7 +531,7 @@
     // A few stars, going out for a moment one after the other.
     [[3, 4, C.mistDim], [7, 2, C.haze], [2, 11, C.haze], [16, 15, C.haze], [29, 19, C.mistDim], [21, 17, C.haze]]
       .forEach(([x, y, col], i) => { if (f < 3 + i * 3 || f > 6 + i * 3) px(c, x, y, col); });
-    twinkle(c, S.sparkle(), 1, 5, f);
+    twinkle(c, S.sparkle(), 1, 5, 1 + 1.4 * Math.cos(2 * Math.PI * f / ICON_FRAMES));
 
     // Moon.
     draw(c, S.moon(13), 16, 1);
@@ -469,20 +542,15 @@
       px(c, x, 30, (x % 4 === 0) ? C.n1 : C.n2);
     }
 
-    // The bed, with its snores drifting up. Every loop each of them takes the place (and the size) of the next one.
-    const path = [[4, 18], [5, 12], [8, 7], [10, 1], [13, -7]], t = f / ICON_FRAMES;
-    const snore = (k) => {
-      const z = [S.z1, S.z1, S.z2, S.z3, S.z3][Math.round(k + t)];
-      draw(c, z(), ...[0, 1].map((i) => Math.round(path[k][i] + (path[k + 1][i] - path[k][i]) * t)));
-    };
-    snore(0);
+    // The bed, with its snores drifting up.
+    const path = [[4, 18, S.z1], [5, 12, S.z1], [8, 7, S.z2], [10, 1, S.z3], [13, -7, S.z3]], t = f / ICON_FRAMES;
+    snore(c, path, 0, t);
     draw(c, S.bed(f > 3 && f < 14), 3, 17);
-    [1, 2, 3].forEach(snore);
+    [1, 2, 3].forEach((k) => snore(c, path, k, t));
 
     frame(c, W, H, 3, C.ink, null);
     return sub;
   }
-
 
   /** Marks the page as finished once fonts are loaded (the renderer waits on this). */
   function ready() {
@@ -494,5 +562,8 @@
     return v === null ? fallback : v;
   }
 
-  global.PX = { C, rng, canvas, px, scaled, dither, vGradient, glow, sprite, bevel, mask, draw, spriteCanvas, S, starfield, frame, icon, ready, param };
+  global.PX = {
+    C, rng, canvas, px, scaled, mix, dither, vGradient, glow, sprite, bevel, mask, draw, spriteCanvas, S, starfield, snore, fallingStar, twinkle, frame, icon,
+    clock, sway, loop, part, flicker, glint, show, ready, param,
+  };
 })(window);
