@@ -11,6 +11,7 @@ Chromium, so they stay crisp and can be re-rendered when something changes.
 | File | Size | Used for |
 | --- | --- | --- |
 | [`icon.png`](icon.png) | 512 × 512 | Project avatar on CurseForge |
+| [`icon.gif`](icon.gif) | 512 × 512 | The same icon, animated. Its first frame is `icon.png` |
 | [`logo.png`](logo.png) | 1253 × 300 | Icon and wordmark, transparent background |
 | [`banner.png`](banner.png) | 1600 × 512 | Hero banner at the top of the README and the CurseForge page |
 | [`light-levels.png`](light-levels.png) | 1600 × 400 | "How it works" diagram |

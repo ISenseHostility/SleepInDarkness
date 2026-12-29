@@ -201,11 +201,11 @@
   // -------------------------------------------------------- sprite library
   const S = {};
 
-  // The bed: side view, pillow on the left, moonlit blanket.
-  S.bed = () => sprite([
-    '.oooooo...................',
-    'oxwwwwwo.oooooo...........',
-    'owwwwwwooRRRRRRoooooooooo.',
+  // The bed: side view, pillow on the left, moonlit blanket. The blanket rises when the sleeper breathes in.
+  S.bed = (inhale = false) => sprite([
+    inhale ? '.oooooo..oooooo...........' : '.oooooo...................',
+    inhale ? 'oxwwwwwooRRRRRRo..........' : 'oxwwwwwo.oooooo...........',
+    inhale ? 'owwwwwwoRrrrrrrRooooooooo.' : 'owwwwwwooRRRRRRoooooooooo.',
     'owwwwwvoRrrrrrrRRRRRRRRRRo',
     'ovvvvvvorrrrrrrrrrrrrrrrro',
     'ossssssdrrrrrrrrrrrrrrrrro',
@@ -432,8 +432,20 @@
     return inside;
   }
 
+  /** The icon moves in icon.gif: this many frames, then it starts over. The first frame is icon.png. */
+  const ICON_FRAMES = 24;
+
+  /** A sparkle that shrinks to its core and grows back. It is full on the first frame. */
+  function twinkle(ctx, spr, x, y, f, times = 1) {
+    const reach = Math.round(1 + 1.4 * Math.cos(2 * Math.PI * f * times / ICON_FRAMES));
+    const m = (spr.w - 1) / 2;
+    for (let j = 0; j < spr.h; j++) for (let i = 0; i < spr.w; i++) {
+      if (Math.hypot(i - m, j - m) <= reach) px(ctx, x + i, y + j, spr.data[j][i]);
+    }
+  }
+
   /** The 32×32 mod icon: a bed under the moon, far from any light. */
-  function icon() {
+  function icon(f = 0) {
     const W = 32, H = 32;
     const sub = canvas(W, H);
     const c = sub.getContext('2d');
@@ -443,10 +455,10 @@
     const inside = frame(c, W, H, 3, C.ink, null);
     glow(c, 22.5, 8.5, 11, [C.n4, C.n5, C.n6], (x, y) => inside(x, y) && x > 0 && y > 0 && x < W - 1);
 
-    // A few stars.
+    // A few stars, going out for a moment one after the other.
     [[3, 4, C.mistDim], [7, 2, C.haze], [2, 11, C.haze], [16, 15, C.haze], [29, 19, C.mistDim], [21, 17, C.haze]]
-      .forEach(([x, y, col]) => px(c, x, y, col));
-    draw(c, S.sparkle(), 1, 5);
+      .forEach(([x, y, col], i) => { if (f < 3 + i * 3 || f > 6 + i * 3) px(c, x, y, col); });
+    twinkle(c, S.sparkle(), 1, 5, f);
 
     // Moon.
     draw(c, S.moon(13), 16, 1);
@@ -457,11 +469,15 @@
       px(c, x, 30, (x % 4 === 0) ? C.n1 : C.n2);
     }
 
-    // The bed, with its snores drifting up.
-    draw(c, S.bed(), 3, 17);
-    draw(c, S.z1(), 5, 12);
-    draw(c, S.z2(), 8, 7);
-    draw(c, S.z3(), 10, 1);
+    // The bed, with its snores drifting up. Every loop each of them takes the place (and the size) of the next one.
+    const path = [[4, 18], [5, 12], [8, 7], [10, 1], [13, -7]], t = f / ICON_FRAMES;
+    const snore = (k) => {
+      const z = [S.z1, S.z1, S.z2, S.z3, S.z3][Math.round(k + t)];
+      draw(c, z(), ...[0, 1].map((i) => Math.round(path[k][i] + (path[k + 1][i] - path[k][i]) * t)));
+    };
+    snore(0);
+    draw(c, S.bed(f > 3 && f < 14), 3, 17);
+    [1, 2, 3].forEach(snore);
 
     frame(c, W, H, 3, C.ink, null);
     return sub;
