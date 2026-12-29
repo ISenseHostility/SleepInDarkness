@@ -32,26 +32,8 @@
   </div>
 </div>
 <script>
-  const { C, canvas, px, vGradient, glow, draw, S, frame, scaled, starfield, rng, ready } = PX;
+  const { C, px, vGradient, glow, draw, S, frame, starfield, snore, fallingStar, rng, clock, sway, loop, flicker, part, show } = PX;
   const W = 200, H = 64, SCALE = 8;
-  const art = canvas(W, H);
-  const c = art.getContext('2d');
-
-  // Sky: darkest overhead, a faint glow on the horizon.
-  vGradient(c, 0, 0, W, 50, [C.n1, C.n1, C.n2, C.n3, C.n4, C.n5, C.n6]);
-  c.fillStyle = C.n6; c.fillRect(0, 50, W, H - 50);
-  const inside = frame(c, W, H, 4, C.ink, null);
-  const inner = (x, y) => inside(x, y) && x > 0 && y > 0 && x < W - 1 && y < H - 1;
-
-  // Moon and its halo (top left).
-  const moon = { x: 8, y: 3, d: 20 };
-  glow(c, moon.x + 11, moon.y + 11, 19, [C.n2, C.n3, C.n4], inner);
-
-  // Stars, kept out of the moon and away from the text block.
-  starfield(c, 2, 2, W - 4, 44, 150, 7, (x, y) =>
-    Math.hypot(x - (moon.x + 11), y - (moon.y + 11)) < 13 ||
-    (x > 66 && x < 196 && y > 7 && y < 50 && (x * 7 + y * 13) % 5 !== 0));
-  draw(c, S.moon(moon.d), moon.x, moon.y);
 
   // Terrain heightmaps: blocky steps, flat where the bed and torch stand.
   function heights(seed, base, spread, step, flats) {
@@ -71,46 +53,71 @@
   const far = heights(11, 46, 3, 2, []);
   const near = heights(23, 56, 3, 2, [[27, 60, 55], [170, 186, 56]]);
 
-  // Torch light spills over the far hills.
-  const torch = { x: 176, y: 56 - 13 };
-  const warm = ['#2a2160', '#3b2a68', '#553366', '#7a4458'];
+  show(W, H, SCALE, (c) => {
+    // Sky: darkest overhead, a faint glow on the horizon.
+    vGradient(c, 0, 0, W, 50, [C.n1, C.n1, C.n2, C.n3, C.n4, C.n5, C.n6]);
+    c.fillStyle = C.n6; c.fillRect(0, 50, W, H - 50);
+    const inside = frame(c, W, H, 4, C.ink, null);
+    const inner = (x, y) => inside(x, y) && x > 0 && y > 0 && x < W - 1 && y < H - 1;
 
-  // Far hills with a few blocky trees.
-  function tree(x, ground, h, color) {
-    for (let j = 0; j < 4; j++) for (let i = -2; i <= 2; i++) {
-      if ((j === 0 || j === 3) && Math.abs(i) === 2) continue;
-      px(c, x + i, ground - h - j, color);
+    // Moon and its halo (top left).
+    const moon = { x: 8, y: 3, d: 20 };
+    glow(c, moon.x + 11, moon.y + 11, 19 + 1.2 * sway(0.5), [C.n2, C.n3, C.n4], inner);
+
+    // Stars, kept out of the moon and away from the text block.
+    starfield(c, 2, 2, W - 4, 44, 150, 7, (x, y) =>
+      Math.hypot(x - (moon.x + 11), y - (moon.y + 11)) < 13 ||
+      (x > 66 && x < 196 && y > 7 && y < 50 && (x * 7 + y * 13) % 5 !== 0));
+    fallingStar(c, 148, 2, 92, 11, 15, 12, inner);
+    draw(c, S.moon(moon.d), moon.x, moon.y);
+
+    // Torch light spills over the far hills.
+    const torch = { x: 176, y: 56 - 13 };
+    const warm = ['#2a2160', '#3b2a68', '#553366', '#7a4458'];
+
+    // Far hills with a few blocky trees.
+    function tree(x, ground, h, color) {
+      for (let j = 0; j < 4; j++) for (let i = -2; i <= 2; i++) {
+        if ((j === 0 || j === 3) && Math.abs(i) === 2) continue;
+        px(c, x + i, ground - h - j, color);
+      }
+      for (let j = 0; j < h; j++) px(c, x, ground - j - 1, color);
     }
-    for (let j = 0; j < h; j++) px(c, x, ground - j - 1, color);
-  }
-  for (let x = 1; x < W - 1; x++) for (let y = far[x]; y < H - 1; y++) if (inner(x, y)) px(c, x, y, C.n3);
-  [[74, 3], [83, 2], [118, 3], [131, 2], [150, 2], [159, 3]].forEach(([x, h]) => tree(x, far[x], h, C.n3));
-  glow(c, torch.x + 3.5, torch.y + 4, 18, warm, (x, y) => inner(x, y) && y < near[x]);
+    for (let x = 1; x < W - 1; x++) for (let y = far[x]; y < H - 1; y++) if (inner(x, y)) px(c, x, y, C.n3);
+    [[74, 3], [83, 2], [118, 3], [131, 2], [150, 2], [159, 3]].forEach(([x, h]) => tree(x, far[x], h, C.n3));
+    glow(c, torch.x + 3.5, torch.y + 4, 18 + 1.2 * flicker(), warm, (x, y) => inner(x, y) && y < near[x]);
 
-  // Near ground, rim-lit by the moon on the left and the torch on the right.
-  for (let x = 1; x < W - 1; x++) {
-    for (let y = near[x]; y < H - 1; y++) {
-      if (!inner(x, y)) continue;
-      let col = y === near[x] ? C.n4 : (y === near[x] + 1 ? C.n2 : (y === near[x] + 2 ? C.n1 : C.n0));
-      const d = Math.hypot(x - (torch.x + 3), y - (torch.y + 12));
-      if (y === near[x] && d < 14) col = d < 7 ? '#a4603e' : '#6a3f4a';
-      px(c, x, y, col);
+    // Near ground, rim-lit by the moon on the left and the torch on the right.
+    for (let x = 1; x < W - 1; x++) {
+      for (let y = near[x]; y < H - 1; y++) {
+        if (!inner(x, y)) continue;
+        let col = y === near[x] ? C.n4 : (y === near[x] + 1 ? C.n2 : (y === near[x] + 2 ? C.n1 : C.n0));
+        const d = Math.hypot(x - (torch.x + 3), y - (torch.y + 12)) - flicker();
+        if (y === near[x] && d < 14) col = d < 7 ? '#a4603e' : '#6a3f4a';
+        px(c, x, y, col);
+      }
     }
-  }
-  [[7, 3], [14, 2], [66, 2], [193, 3]].forEach(([x, h]) => tree(x, near[x], h, C.n1));
+    [[7, 3], [14, 2], [66, 2], [193, 3]].forEach(([x, h]) => tree(x, near[x], h, C.n1));
 
-  // The bed, deep in the dark, snoring towards the moon.
-  draw(c, S.bed(), 30, 55 - 13);
-  draw(c, S.z2(), 33, 34);
-  draw(c, S.z3(), 37, 26);
-  draw(c, S.z4(), 42, 17);
+    // Something is watching from the dark, far from the torch.
+    const lids = Math.min(part(26, 2), 1 - part(43, 2), Math.abs(clock.at - 36.5) < 1 ? 0 : 1);
+    if (lids > 0) [18, 21].forEach((x) => { px(c, x, 52, lids < 1 ? C.redDark : C.redLight); });
 
-  // A lone torch: much too bright to sleep near.
-  draw(c, S.torch(), torch.x, torch.y);
+    // The bed, deep in the dark, snoring towards the moon.
+    const snores = [[32, 43, S.z1], [33, 34, S.z2], [37, 26, S.z3], [42, 17, S.z4], [48, 7]], breath = loop(2);
+    snore(c, snores, 0, breath);
+    draw(c, S.bed(breath > 0.15 && breath < 0.58), 30, 55 - 13);
+    [1, 2, 3].forEach((k) => snore(c, snores, k, breath));
 
-  frame(c, W, H, 4, C.ink, null);
-  document.getElementById('art').prepend(scaled(art, SCALE));
-  ready();
+    // A lone torch: much too bright to sleep near.
+    draw(c, S.torch(flicker()), torch.x, torch.y);
+    [[2, 0.1, 11], [4, 0.35, 14], [3, 0.6, 12]].forEach(([x, from, high]) => {
+      const t = (loop() - from) / 0.3; // a spark
+      if (t > 0 && t < 1) px(c, torch.x + x + Math.round(Math.sin(t * 7 + x)), torch.y - Math.round(high * t), t < 0.4 ? C.flameHot : t < 0.75 ? C.flame : C.amberDark);
+    });
+
+    frame(c, W, H, 4, C.ink, null);
+  }, 48);
 </script>
 </body>
 </html>

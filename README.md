@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="branding/banner.png" alt="Sleep in Darkness" width="100%">
+<img src="branding/banner.gif" alt="Sleep in Darkness" width="100%">
 
 [![CurseForge downloads](https://img.shields.io/curseforge/dt/630952?style=for-the-badge&logo=curseforge&logoColor=white&label=CurseForge&labelColor=1a1642&color=f16436)](https://www.curseforge.com/minecraft/mc-mods/sleep-in-darkness)
 [![Latest release](https://img.shields.io/github/v/tag/ISenseHostility/SleepInDarkness?style=for-the-badge&label=Release&labelColor=1a1642&color=8f80ff)](https://github.com/ISenseHostility/SleepInDarkness/tags)
@@ -19,14 +19,14 @@
 </div>
 
 <a name="about"></a>
-<img src="branding/headers/about.png" alt="About" width="100%">
+<img src="branding/headers/about.gif" alt="About" width="100%">
 
 **Sleep in Darkness** is a small Minecraft mod with one rule: **you can only fall asleep where it's dark.** If the light level at your bed is above a configurable limit, you stay awake and get a message telling you it's too bright.
 
 It's a light touch on survival that changes how you build. Your well-lit base suddenly needs a proper bedroom, and that bed you dropped next to a torch on the road won't do any more.
 
 <a name="features"></a>
-<img src="branding/headers/features.png" alt="Features" width="100%">
+<img src="branding/headers/features.gif" alt="Features" width="100%">
 
 - **🌑 Darkness-based sleeping:** the light level at your bed has to be at or below a limit (7 by default), otherwise you stay awake.
 - **🔦 Every light counts:** torches, lanterns, glowstone, lava and modded light sources all count, because the mod reads the game's real light level.
@@ -50,7 +50,7 @@ It's a light touch on survival that changes how you build. Your well-lit base su
 - **🌐 Multi-loader:** one codebase for Fabric, Forge and NeoForge, built on [Balm](https://www.curseforge.com/minecraft/mc-mods/balm).
 
 <a name="how-it-works"></a>
-<img src="branding/headers/how-it-works.png" alt="How it works" width="100%">
+<img src="branding/headers/how-it-works.gif" alt="How it works" width="100%">
 
 When a player tries to sleep, the mod reads the light level at the bed: the brighter of the block light (torches, lamps, lava…) and the sky light at that spot. If it's above `maxLightLevel`, the attempt is cancelled with a message. Block light and sky light can also get limits of their own (`maxBlockLightLevel` and `maxSkyLightLevel`), so a server can, for example, allow moonlight but not torches.
 
@@ -62,13 +62,13 @@ If a torch, lamp or other block is what makes your bed too bright, the message n
 
 The check only decides whether you fall asleep. Trying to sleep in a bright bed still makes it your respawn point.
 
-<img src="branding/light-levels.png" alt="Light levels 0 to 7 let you sleep, 8 to 15 are too bright" width="100%">
+<img src="branding/light-levels.gif" alt="Light levels 0 to 7 let you sleep, 8 to 15 are too bright" width="100%">
 
 > [!TIP]
 > A torch gives off light level 14, and light drops by one for every block it travels. With the default limit, keep your bed at least **7 blocks** away from a torch (8 from a lantern or glowstone). The F3 debug screen shows the light level where you're standing.
 
 <a name="installation"></a>
-<img src="branding/headers/installation.png" alt="Installation" width="100%">
+<img src="branding/headers/installation.gif" alt="Installation" width="100%">
 
 Download the mod from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/sleep-in-darkness) and put it in your `mods` folder together with its dependencies:
 
@@ -81,7 +81,7 @@ Download the mod from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/
 For multiplayer, only the server needs it. Players without the mod can still join: the server does the light check, and they get its messages and the advancements in English. Players who install it as well get the Jade and WTHIT bed tooltip and the messages in their own language.
 
 <a name="supported-versions"></a>
-<img src="branding/headers/supported-versions.png" alt="Supported versions" width="100%">
+<img src="branding/headers/supported-versions.gif" alt="Supported versions" width="100%">
 
 The newest Minecraft version and the long-term support (**LTS**) versions all get new features and bug fixes.
 
@@ -96,7 +96,7 @@ The newest Minecraft version and the long-term support (**LTS**) versions all ge
 Files for other Minecraft versions stay available, but they don't get updates anymore.
 
 <a name="configuration"></a>
-<img src="branding/headers/configuration.png" alt="Configuration" width="100%">
+<img src="branding/headers/configuration.gif" alt="Configuration" width="100%">
 
 The config file is created the first time you start the game, at `config/sleep_in_darkness-common.toml`:
 
@@ -176,7 +176,7 @@ For example, to skip the check in a modded dimension whose dimension type is `ex
 ```
 
 <a name="compatibility"></a>
-<img src="branding/headers/compatibility.png" alt="Compatibility" width="100%">
+<img src="branding/headers/compatibility.gif" alt="Compatibility" width="100%">
 
 - **Lighting mods:** the mod uses the game's own light values, so blocks from other mods that give off light count automatically.
 - **Dimensions:** the light check works in any dimension where beds work. To turn it off in a dimension, add its dimension type to the `sleep_in_darkness:ignores_light` dimension type tag (see [Configuration](#configuration)).
@@ -193,7 +193,7 @@ For example, to skip the check in a modded dimension whose dimension type is `ex
 Found a mod that doesn't get along? Please [open an issue](https://github.com/ISenseHostility/SleepInDarkness/issues).
 
 <a name="building-from-source"></a>
-<img src="branding/headers/building.png" alt="Building from source" width="100%">
+<img src="branding/headers/building.gif" alt="Building from source" width="100%">
 
 You'll need the JDK version set as `java_version` in [`gradle.properties`](gradle.properties): 25 for 26.x, 21 for 1.21.1 and 17 for 1.20.1.
 
@@ -230,10 +230,10 @@ Swap `fabric` for `forge` or `neoforge`. The server starts, runs every test and 
 **Translations:** the texts are in [`common/src/main/resources/assets/sleep_in_darkness/lang`](common/src/main/resources/assets/sleep_in_darkness/lang). To add a language, copy `en_us.json` to the game's code for it (like `sv_se.json`), translate the values and open a pull request. Keep every `%s`: the first is the light at the bed, the second the limit. Native speakers haven't checked the current translations, so corrections are welcome too. On 1.20.1 and 1.21.1, the config screen keys start with `config.sleep_in_darkness.` instead of `sleep_in_darkness.configuration.`.
 
 <a name="support"></a>
-<img src="branding/headers/support.png" alt="Support" width="100%">
+<img src="branding/headers/support.gif" alt="Support" width="100%">
 
 Bugs, crashes and ideas go to the [issue tracker](https://github.com/ISenseHostility/SleepInDarkness/issues). The bug report form asks for what's needed, like your Minecraft version, mod loader and a log if something crashed.
 
 Sleep in Darkness is © 2025 ISenseHostility, under the [MIT License](LICENSE).
 
-<img src="branding/footer.png" alt="Sweet dreams" width="100%">
+<img src="branding/footer.gif" alt="Sweet dreams" width="100%">
