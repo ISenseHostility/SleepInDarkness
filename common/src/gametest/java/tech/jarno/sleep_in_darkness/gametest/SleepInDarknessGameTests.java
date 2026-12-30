@@ -44,6 +44,7 @@ import net.minecraft.world.phys.AABB;
 import tech.jarno.sleep_in_darkness.SleepInDarkness;
 import tech.jarno.sleep_in_darkness.SleepInDarknessConfig;
 import tech.jarno.sleep_in_darkness.SleepInDarknessTexts;
+import tech.jarno.sleep_in_darkness.client.BedTooltip;
 import tech.jarno.sleep_in_darkness.event.DaySleep;
 import tech.jarno.sleep_in_darkness.event.GameEvents;
 import tech.jarno.sleep_in_darkness.event.SleepQuality;
@@ -112,6 +113,7 @@ public final class SleepInDarknessGameTests {
     private static final BlockPos BED_HEAD = new BlockPos(2, 1, 1);
     private static final BlockPos BED_FOOT = new BlockPos(2, 1, 2);
     private static final BlockPos LAMP = new BlockPos(3, 1, 1);
+    private static final BlockPos BEHIND_LAMP = new BlockPos(4, 1, 1);
     private static final BlockPos PLAYER = new BlockPos(1, 1, 3);
     private static final BlockPos CORNER = new BlockPos(3, 1, 3);
 
@@ -1158,6 +1160,37 @@ public final class SleepInDarknessGameTests {
                 LightCheck.Sleeper.EMPTY_HANDED, config, day, skyDarken, moonPhase)), expected);
     }
 
+    /** If a block makes a bed too bright, the tooltip names it on a second line. */
+    public static void bedTooltipNamesTheLightSource(GameTestHelper helper) {
+        helper.setDayTime(MIDNIGHT);
+        helper.startSequence()
+                .thenWaitUntil(() -> roomIsLitBy(helper, Blocks.TORCH, Blocks.AIR, 13))
+                .thenExecute(() -> {
+                    checkTooltipLines(helper, 7, Items.AIR, List.of("Too bright (13/7)", "Light source: Torch"));
+                    checkTooltipLines(helper, 13, Items.AIR, List.of("Dark enough to sleep (13/13)"));
+                    checkTooltipLines(helper, 7, Items.CARVED_PUMPKIN, List.of("Your sleep mask keeps the light out"));
+                })
+                .thenSucceed();
+    }
+
+    /** Checks every line of the tooltip on both halves of the bed, for a player with this on their head. */
+    private static void checkTooltipLines(GameTestHelper helper, int maxLightLevel, Item helmet, List<String> expected) {
+        SurvivalPlayer player = joinInSurvival(helper);
+        try {
+            player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(helmet));
+            for (BlockPos half : List.of(BED_HEAD, BED_FOOT)) {
+                List<String> lines = withSettings(config -> {
+                    copySettings(new SleepInDarknessConfig(), config);
+                    config.maxLightLevel = maxLightLevel;
+                }, () -> BedTooltip.lines(player, helper.absolutePos(half), helper.getBlockState(half)).stream()
+                        .map(Component::getString).toList());
+                check(helper, lines.equals(expected), "the tooltip should say " + expected + ", not " + lines);
+            }
+        } finally {
+            leave(helper, player);
+        }
+    }
+
     /** The messages leave out the light level unless showLightLevelInMessage is on. */
     public static void messageShowsTheLightIfAsked(GameTestHelper helper) {
         LightCheck.Result tooBright = new LightCheck.Result(Verdict.TOO_BRIGHT, 11, 7);
@@ -1221,9 +1254,30 @@ public final class SleepInDarknessGameTests {
                 .thenSucceed();
     }
 
+    /** A solid block that glows keeps out a brighter light behind it, so that one isn't what lights up the bed. */
+    public static void lightBehindALampIsNotNamed(GameTestHelper helper) {
+        helper.setDayTime(MIDNIGHT);
+        helper.startSequence()
+                .thenWaitUntil(() -> {
+                    // The sculk catalyst is brighter than the magma block, but its light can't get into the room.
+                    roomIsLitBy(helper, Blocks.MAGMA_BLOCK, Blocks.SCULK_CATALYST, Blocks.AIR, 2);
+                    check(helper, helper.getLevel().getBrightness(LightLayer.BLOCK, helper.absolutePos(BEHIND_LAMP)) == 6,
+                            "waiting for the light behind the magma block");
+                })
+                .thenExecute(() -> checkMessage(helper, "next to a magma block",
+                        "It's too bright to fall asleep here. Light source: Magma Block", config -> config.maxLightLevel = 1))
+                .thenSucceed();
+    }
+
     /** Like {@link #roomIsReady}, for a room with these blocks next to the bed's head and in the corner on that side. */
     private static void roomIsLitBy(GameTestHelper helper, Block nextToBed, Block inCorner, int expectedLight) {
+        roomIsLitBy(helper, nextToBed, Blocks.STONE, inCorner, expectedLight);
+    }
+
+    /** The same, with this block in the wall behind the one next to the bed's head. */
+    private static void roomIsLitBy(GameTestHelper helper, Block nextToBed, Block behindIt, Block inCorner, int expectedLight) {
         build(helper, true, nextToBed.defaultBlockState());
+        place(helper, BEHIND_LAMP, behindIt.defaultBlockState());
         place(helper, CORNER, inCorner.defaultBlockState());
         waitForNight(helper);
         check(helper, skyLight(helper) == 0, "waiting for the ceiling to keep the sky light out");
@@ -1344,15 +1398,19 @@ public final class SleepInDarknessGameTests {
                 ? Blocks.AIR.defaultBlockState()
                 : Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, room.lamp()));
         place(helper, CORNER, Blocks.AIR.defaultBlockState());
+        place(helper, BEHIND_LAMP, Blocks.STONE.defaultBlockState());
     }
 
-    /** Leaves the corner alone, since taking away a light and putting it back on every tick would keep the light from settling. */
+    /**
+     * Leaves the corner and the wall behind the lamp alone, since taking away a light and putting it back on every tick
+     * would keep the light from settling.
+     */
     private static void build(GameTestHelper helper, boolean roof, BlockState lamp) {
         for (int x = 0; x <= 4; x++) {
             for (int y = 0; y <= 3; y++) {
                 for (int z = 0; z <= 4; z++) {
                     boolean wall = x == 0 || x == 4 || z == 0 || z == 4 || y == 0 || (y == 3 && roof);
-                    if (CORNER.equals(new BlockPos(x, y, z)) || LAMP.equals(new BlockPos(x, y, z))) {
+                    if (List.of(CORNER, LAMP, BEHIND_LAMP).contains(new BlockPos(x, y, z))) {
                         continue;
                     }
                     place(helper, new BlockPos(x, y, z), (wall ? Blocks.STONE : Blocks.AIR).defaultBlockState());

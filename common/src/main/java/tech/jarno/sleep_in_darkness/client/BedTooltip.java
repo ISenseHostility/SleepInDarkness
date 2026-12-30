@@ -4,7 +4,9 @@ import net.blay09.mods.balm.api.Balm;
 import net.blay09.mods.balm.api.compat.hudinfo.BlockInfoContext;
 import net.blay09.mods.balm.api.compat.hudinfo.HudInfoOutput;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
@@ -12,11 +14,15 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import tech.jarno.sleep_in_darkness.SleepInDarkness;
 import tech.jarno.sleep_in_darkness.SleepInDarknessTexts;
 import tech.jarno.sleep_in_darkness.light.LightCheck;
+import tech.jarno.sleep_in_darkness.light.LightSource;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Adds a line to the Jade and WTHIT tooltips of beds, saying whether the bed is dark enough to sleep in, like
- * "Dark enough to sleep (4/7)", or by day whether it will be tonight. Balm passes it on to whichever of the two is
- * installed.
+ * "Dark enough to sleep (4/7)", or by day whether it will be tonight. If a block makes it too bright, a second line names
+ * that block. Balm passes them on to whichever of the two is installed.
  */
 public final class BedTooltip {
 
@@ -27,8 +33,21 @@ public final class BedTooltip {
     private static void append(BlockInfoContext context, HudInfoOutput output) {
         BlockState state = context.state();
         if (isBed(state)) {
-            output.text(SleepInDarknessTexts.tooltip(LightCheck.preview(context.player(), headOf(context.pos(), state))));
+            lines(context.player(), context.pos(), state).forEach(output::text);
         }
+    }
+
+    /** The lines for the bed at {@code pos}, which can be either half of it. */
+    public static List<Component> lines(Player player, BlockPos pos, BlockState state) {
+        BlockPos bedPos = headOf(pos, state);
+        LightCheck.Result result = LightCheck.preview(player, bedPos);
+        List<Component> lines = new ArrayList<>();
+        lines.add(SleepInDarknessTexts.tooltip(result));
+        if (!result.canSleep()) {
+            LightSource.tooBrightAt(player.level(), bedPos, SleepInDarkness.config())
+                    .ifPresent(source -> lines.add(SleepInDarknessTexts.tooltipLightSource(source)));
+        }
+        return lines;
     }
 
     private static boolean isBed(BlockState state) {
