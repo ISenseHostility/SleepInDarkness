@@ -2,6 +2,11 @@
 
 ---
 
+## 20.1.13
+
+- 🔍 If a block makes a bed too bright, the Jade and WTHIT bed tooltip now names it on a line of its own, like *Light source: Torch*. Look at the bed and you know which lamp to take away, without trying to sleep first. It's always on, and like the rest of the tooltip it needs the mod on your side too.
+- 🐛 The *Light source* in the message no longer names the wrong block when a solid light, like a lit furnace or a magma block, has a brighter light right behind it. That light doesn't get through to your bed, so the message now names the furnace or the magma block.
+
 ## 20.1.12
 
 - 🔦 The message that says it's too bright now names the light that keeps you awake, like *It's too bright to fall asleep here. Light source: Torch*. That saves you a search for the lamp you forgot, and it works with blocks from other mods too. If it's the sun or the moon that's too bright, the message stays as it was.
