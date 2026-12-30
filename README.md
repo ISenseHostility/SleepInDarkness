@@ -33,7 +33,7 @@ It's a light touch on survival that changes how you build. Your well-lit base su
 - **💬 Clear feedback:** a red *"It's too bright to fall asleep here"* message tells you exactly why you can't sleep. If a block lights up your bed, it names it too, like *Light source: Torch*, so you know what to take away. If your bed is only too bright because the sun is still up, it adds *until it gets dark*, so you know to wait. Turn on `showLightLevelInMessage` to see the light level in it too.
 - **⚙️ Your rules:** one light limit for everything, plus optional separate limits for block light and sky light, each from 0 (pitch black) to 15 (sleep anywhere).
 - **😴 Sleep the day away:** if your bed is dark enough, like in a room without windows, you can go to bed by day too, and wake up at nightfall. Turn off `sleepThroughTheDay` to keep sleeping for the night.
-- **🔍 Bed tooltip:** with Jade or WTHIT, look at a bed to see whether it's dark enough to sleep in, like *Dark enough to sleep (4/7)*. If it's only too bright because of the sun, it tells you whether the bed will be dark enough at night.
+- **🔍 Bed tooltip:** with Jade or WTHIT, look at a bed to see whether it's dark enough to sleep in, like *Dark enough to sleep (4/7)*. If a block makes it too bright, it names that block. If it's only too bright because of the sun, it tells you whether the bed will be dark enough at night.
 - **🔦 Held lights (optional):** turn on `heldLightKeepsYouAwake` and a torch, lantern or lava bucket in your hand keeps you awake too, just like with a dynamic lights mod.
 - **💡 Light wakes you up (optional):** turn on `lightWakesYouUp` and a torch or lamp that lights up your bed while you sleep wakes you.
 - **🌕 Moon phases (optional):** turn on `moonPhasesMatter` and the moon decides how bright the night is. A full moon keeps you awake outdoors and right by a window, and under a new moon the open sky is completely dark.
@@ -58,7 +58,7 @@ With Jade or WTHIT installed, looking at a bed shows the same check: *Dark enoug
 
 By day, the sunlight that reaches your bed counts in full. If that makes it too bright, but the bed will be dark enough at night, the message says so: *It's too bright to fall asleep here until it gets dark*. If it's dark enough even by day, you can go to bed, and once enough players are asleep, the game skips to nightfall instead of the next morning. If the others stay up, you sleep on until nightfall, or until you get up. Going to bed at sunset or during a thunderstorm takes you to the morning, as usual.
 
-If a torch, lamp or other block is what makes your bed too bright, the message names the one that lights it up the most: *It's too bright to fall asleep here. Light source: Torch*. The message you get when a light wakes you up, with `lightWakesYouUp` on, does the same.
+If a torch, lamp or other block is what makes your bed too bright, the message names the one that lights it up the most: *It's too bright to fall asleep here. Light source: Torch*. The message you get when a light wakes you up, with `lightWakesYouUp` on, does the same, and so does the bed tooltip, on a second line.
 
 The check only decides whether you fall asleep. Trying to sleep in a bright bed still makes it your respawn point.
 
@@ -180,7 +180,7 @@ For example, to skip the check in a modded dimension whose dimension type is `ex
 
 - **Lighting mods:** the mod uses the game's own light values, so blocks from other mods that give off light count automatically.
 - **Dimensions:** the light check works in any dimension where beds work. To turn it off in a dimension, add its dimension type to the `sleep_in_darkness:ignores_light` dimension type tag (see [Configuration](#configuration)).
-- **Jade and WTHIT:** their tooltip on a bed shows whether it's dark enough to sleep in. So does The One Probe on Forge 1.20.1 and NeoForge 1.21.1. On Forge 1.21.1, Balm doesn't connect to Jade, so Jade doesn't show the line there.
+- **Jade and WTHIT:** their tooltip on a bed shows whether it's dark enough to sleep in, and which block makes it too bright. So does The One Probe on Forge 1.20.1 and NeoForge 1.21.1. On Forge 1.21.1, Balm doesn't connect to Jade, so Jade doesn't show the line there.
 - **Dynamic lights mods:** turn on `heldLightKeepsYouAwake` so the torch in your hand keeps you awake, the same way it lights up the room.
 - **Other sleep mods:** Sleep in Darkness only adds a check at the point where each loader lets other mods refuse sleep, and doesn't replace vanilla sleeping, so it generally gets along with mods that change what happens once you're asleep.
 - **Vampirism** (Forge 1.20.1, NeoForge 1.21.1 and 26.1.2): a closed coffin is dark inside, so coffins skip the light check and vampires can sleep in them by day.
