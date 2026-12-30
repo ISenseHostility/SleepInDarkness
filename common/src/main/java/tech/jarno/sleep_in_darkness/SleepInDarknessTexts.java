@@ -31,6 +31,7 @@ public final class SleepInDarknessTexts {
     public static final String TOOLTIP_HOLDING_LIGHT = "tooltip.sleep_in_darkness.holding_light";
     public static final String TOOLTIP_SLEEP_MASK = "tooltip.sleep_in_darkness.sleep_mask";
     public static final String TOOLTIP_ANY_LIGHT = "tooltip.sleep_in_darkness.any_light";
+    public static final String TOOLTIP_LIGHT_SOURCE = "tooltip.sleep_in_darkness.light_source";
 
     /** The English text of every key above. */
     public static final Map<String, String> FALLBACKS = Map.ofEntries(
@@ -49,7 +50,8 @@ public final class SleepInDarknessTexts {
             Map.entry(TOOLTIP_TOO_MUCH_SKY_LIGHT, "Too much sky light (%s/%s)"),
             Map.entry(TOOLTIP_HOLDING_LIGHT, "Too bright with a light in hand (%s/%s)"),
             Map.entry(TOOLTIP_SLEEP_MASK, "Your sleep mask keeps the light out"),
-            Map.entry(TOOLTIP_ANY_LIGHT, "Light doesn't matter here"));
+            Map.entry(TOOLTIP_ANY_LIGHT, "Light doesn't matter here"),
+            Map.entry(TOOLTIP_LIGHT_SOURCE, "Light source: %s"));
 
     /** The message a player gets when the light keeps them awake. */
     public static Component sleepProblem(LightCheck.Result result, SleepInDarknessConfig config) {
@@ -100,6 +102,12 @@ public final class SleepInDarknessTexts {
             case TOO_MUCH_SKY_LIGHT -> text(TOOLTIP_TOO_MUCH_SKY_LIGHT, result).withStyle(ChatFormatting.RED);
             case HOLDING_LIGHT -> text(TOOLTIP_HOLDING_LIGHT, result).withStyle(ChatFormatting.RED);
         };
+    }
+
+    /** The line below it that names the block the light comes from. */
+    public static Component tooltipLightSource(Component source) {
+        return Component.translatableWithFallback(TOOLTIP_LIGHT_SOURCE, FALLBACKS.get(TOOLTIP_LIGHT_SOURCE), source)
+                .withStyle(ChatFormatting.GRAY);
     }
 
     private static MutableComponent text(String key) {
