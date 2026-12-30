@@ -11,7 +11,10 @@ import tech.jarno.sleep_in_darkness.SleepInDarknessConfig;
 
 import java.util.Optional;
 
-/** Finds the block whose light makes a bed too bright, so the message can tell the player what to take away. */
+/**
+ * Finds the block whose light makes a bed too bright, so the message and the bed tooltip can tell the player what to take
+ * away.
+ */
 public final class LightSource {
 
     /**
@@ -29,15 +32,25 @@ public final class LightSource {
 
     /**
      * Follows the block light from {@code pos} to where it comes from. Light gets dimmer with every block, so the way
-     * back leads from each spot to a brighter one next to it, until there's none. That takes 14 steps at most.
+     * back leads from each spot to a brighter one next to it, until there's none. That takes 14 steps at most. It also ends
+     * at a block that gives off all the light it has by itself: a solid one, like a furnace, can have a brighter light behind
+     * it that doesn't get through.
      */
     private static BlockPos trace(Level level, BlockPos pos) {
         BlockPos next = pos;
         do {
             pos = next;
-            next = brighterNeighbor(level, pos);
+            next = isSource(level, pos) ? null : brighterNeighbor(level, pos);
         } while (next != null);
         return pos;
+    }
+
+    // Forge and NeoForge deprecate this in favour of a version that takes the block's position. For a light that only
+    // that one knows about, the way back ends where nothing next to it is brighter.
+    @SuppressWarnings("deprecation")
+    private static boolean isSource(Level level, BlockPos pos) {
+        int emission = level.getBlockState(pos).getLightEmission();
+        return emission > 0 && emission >= level.getBrightness(LightLayer.BLOCK, pos);
     }
 
     /**
