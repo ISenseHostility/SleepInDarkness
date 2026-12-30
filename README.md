@@ -21,7 +21,7 @@ The mod is designed with maximum compatibility in mind, using Balm for seamless 
   If you can't fall asleep, a message tells you why. For a bed that's only too bright because the sun is still up, it says *It's too bright to fall asleep here until it gets dark*, so you know that waiting is enough. If a torch, lamp or other block lights up your bed, it names the one that does so the most: *It's too bright to fall asleep here. Light source: Torch*.
 
 - 🔍 **Bed Tooltip in Jade and WTHIT**  
-  Look at a bed to see whether it's dark enough to sleep in, like *Dark enough to sleep (4/7)* or *Too bright (11/7)*: the light at the bed, then the limit. If it's only too bright because of the sun, it shows the light the bed will have at night: *Dark enough at night (4/7)*. With `moonPhasesMatter` on, it also tells you when the moon is what makes it too bright.
+  Look at a bed to see whether it's dark enough to sleep in, like *Dark enough to sleep (4/7)* or *Too bright (11/7)*: the light at the bed, then the limit. If a block makes it too bright, a second line names it, like *Light source: Torch*. If it's only too bright because of the sun, it shows the light the bed will have at night: *Dark enough at night (4/7)*. With `moonPhasesMatter` on, it also tells you when the moon is what makes it too bright.
 
 - 🔦 **Held Lights (optional)**  
   With `heldLightKeepsYouAwake = true`, a torch, lantern, lava bucket or other light in either hand counts toward the light at your bed. It's off by default; turn it on to match a dynamic lights mod or shaders that light up a held torch.
@@ -75,7 +75,7 @@ It is fully compatible with:
 - 🔗 **Balm** - Used as the multi-loader foundation.
 - 🔦 **Mods that adjust world lighting** - Sleep in Darkness reads actual in-game light levels and should not conflict.
 - 🌌 **Mods that add new dimensions** - Light level checks work in any dimension, as long as beds are functional. To turn the check off in a dimension, add its dimension type to the `sleep_in_darkness:ignores_light` dimension type tag with a data pack.
-- 🔍 **Jade and WTHIT** - Their tooltip on a bed shows whether it's dark enough to sleep in. So does The One Probe on Forge 1.20.1 and NeoForge 1.21.1. On Forge 1.21.1, Balm doesn't connect to Jade, so Jade doesn't show the line there.
+- 🔍 **Jade and WTHIT** - Their tooltip on a bed shows whether it's dark enough to sleep in, and which block makes it too bright. So does The One Probe on Forge 1.20.1 and NeoForge 1.21.1. On Forge 1.21.1, Balm doesn't connect to Jade, so Jade doesn't show the line there.
 - 🧛 **Vampirism** (Forge 1.20.1, NeoForge 1.21.1 and 26.1.2) - A closed coffin is dark inside, so coffins skip the light check and vampires can sleep in them by day.
 - 🔦 **Dynamic lights mods** - Turn on `heldLightKeepsYouAwake` so a torch in your hand keeps you awake, the way it lights up your surroundings.
 - 🛏️ **Comforts and Sleep Tight** - Their hammocks skip the light check, so you can nap in them during the day. The `sleep_in_darkness:ignores_light` block tag lists the beds that skip it, and data packs can change it.
