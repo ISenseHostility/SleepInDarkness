@@ -111,8 +111,18 @@ public class NeoForgeSleepInDarknessGameTests {
     }
 
     @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void bedTooltipNamesTheLightSource(GameTestHelper helper) {
+        SleepInDarknessGameTests.bedTooltipNamesTheLightSource(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
     public static void messageNamesTheLightSource(GameTestHelper helper) {
         SleepInDarknessGameTests.messageNamesTheLightSource(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void lightBehindALampIsNotNamed(GameTestHelper helper) {
+        SleepInDarknessGameTests.lightBehindALampIsNotNamed(helper);
     }
 
     @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)

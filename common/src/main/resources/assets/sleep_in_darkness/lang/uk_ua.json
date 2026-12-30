@@ -15,6 +15,7 @@
   "tooltip.sleep_in_darkness.holding_light": "Надто світло через світло в руці (%s/%s)",
   "tooltip.sleep_in_darkness.sleep_mask": "Маска для сну не пропускає світло",
   "tooltip.sleep_in_darkness.any_light": "Тут світло не має значення",
+  "tooltip.sleep_in_darkness.light_source": "Джерело світла: %s",
   "advancements.sleep_in_darkness.lights_out.title": "Відбій",
   "advancements.sleep_in_darkness.lights_out.description": "Засніть у цілковитій темряві",
   "advancements.sleep_in_darkness.beauty_sleep.title": "Сон для краси",
