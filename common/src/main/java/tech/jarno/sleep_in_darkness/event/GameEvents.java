@@ -12,6 +12,8 @@ import tech.jarno.sleep_in_darkness.SleepInDarknessTexts;
 import tech.jarno.sleep_in_darkness.light.LightCheck;
 import tech.jarno.sleep_in_darkness.light.LightSource;
 
+import java.util.Optional;
+
 public class GameEvents {
 
     /**
@@ -22,8 +24,7 @@ public class GameEvents {
         LightCheck.Result result = LightCheck.attempt(player, bedPos);
         if (!result.canSleep()) {
             SleepInDarknessConfig config = SleepInDarkness.config();
-            Component message = SleepInDarknessTexts.withLightSource(SleepInDarknessTexts.sleepProblem(result, config),
-                    LightSource.tooBrightAt(player.level(), bedPos, config));
+            Component message = blameLight(player, bedPos, SleepInDarknessTexts.sleepProblem(result, config));
             return new Player.BedSleepingProblem(message);
         }
 
@@ -56,10 +57,18 @@ public class GameEvents {
             if (!result.canSleep()) {
                 player.stopSleepInBed(false, true);
                 // After waking, which can put the number of sleeping players on the same spot of the screen.
-                player.sendOverlayMessage(SleepInDarknessTexts.withLightSource(SleepInDarknessTexts.wokenUp(result, config),
-                        LightSource.tooBrightAt(player.level(), bedPos, config)));
+                player.sendOverlayMessage(blameLight(player, bedPos, SleepInDarknessTexts.wokenUp(result, config)));
                 SleepInDarknessAdvancements.RUDE_AWAKENING.awardTo(player);
             }
         });
+    }
+
+    /** Adds the name of the block that lights up the bed to the message, if there is one, and shows the player where it is. */
+    private static Component blameLight(Player player, BlockPos bedPos, Component message) {
+        Optional<BlockPos> source = LightSource.find(player.level(), bedPos, SleepInDarkness.config());
+        if (player instanceof ServerPlayer serverPlayer) {
+            source.ifPresent(pos -> LightSource.sparkle(serverPlayer, pos));
+        }
+        return SleepInDarknessTexts.withLightSource(message, source.map(pos -> LightSource.nameAt(player.level(), pos)));
     }
 }

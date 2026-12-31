@@ -15,6 +15,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -129,6 +130,9 @@ public final class SleepInDarknessGameTests {
             new TestCase("message_shows_the_light_if_asked", SleepInDarknessGameTests::messageShowsTheLightIfAsked, false),
             new TestCase("message_names_the_light_source", SleepInDarknessGameTests::messageNamesTheLightSource, false),
             new TestCase("light_behind_a_lamp_is_not_named", SleepInDarknessGameTests::lightBehindALampIsNotNamed, false),
+            new TestCase("light_source_sparkles", SleepInDarknessGameTests::lightSourceSparkles, false),
+            new TestCase("no_bed_tooltip_where_beds_blow_up", SleepInDarknessGameTests::noBedTooltipWhereBedsBlowUp, false),
+            new TestCase("rain_hides_the_moon_all_night", SleepInDarknessGameTests::rainHidesTheMoonAllNight, true),
             new TestCase("texts_match_the_translations", SleepInDarknessGameTests::textsMatchTheTranslations, false),
             new TestCase("config_is_synced_to_players", SleepInDarknessGameTests::configIsSyncedToPlayers, false));
 
@@ -1087,7 +1091,7 @@ public final class SleepInDarknessGameTests {
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "survival-player"), false);
         SurvivalPlayer player = new SurvivalPlayer(helper.getLevel(), cookie);
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
-        new EmbeddedChannel(connection);
+        player.channel = new EmbeddedChannel(connection);
         helper.getLevel().getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
         player.setGameMode(GameType.SURVIVAL);
         BlockPos spot = helper.absolutePos(PLAYER);
@@ -1098,6 +1102,8 @@ public final class SleepInDarknessGameTests {
     /** A mock player like the game's own, but in survival mode, who remembers what it says above their hotbar. */
     private static final class SurvivalPlayer extends ServerPlayer {
         final List<String> messages = new ArrayList<>();
+        /** Everything the server sends to this player ends up in here. */
+        EmbeddedChannel channel;
 
         private SurvivalPlayer(ServerLevel level, CommonListenerCookie cookie) {
             super(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation());
@@ -1107,6 +1113,19 @@ public final class SleepInDarknessGameTests {
         public void sendOverlayMessage(Component message) {
             messages.add(message.getString());
             super.sendOverlayMessage(message);
+        }
+
+        /** The blocks that sparkled for this player since the last time. */
+        List<BlockPos> sparkles() {
+            List<BlockPos> blocks = new ArrayList<>();
+            // The server holds packets back until the end of its tick.
+            channel.flush();
+            for (Object packet = channel.readOutbound(); packet != null; packet = channel.readOutbound()) {
+                if (packet instanceof ClientboundLevelParticlesPacket particle) {
+                    blocks.add(BlockPos.containing(particle.x(), particle.y(), particle.z()));
+                }
+            }
+            return blocks;
         }
     }
 
@@ -1320,6 +1339,103 @@ public final class SleepInDarknessGameTests {
                 })
                 .thenExecute(() -> checkMessage(helper, "next to a magma block",
                         "It's too bright to fall asleep here. Light source: Magma Block", config -> config.maxLightLevel = 1))
+                .thenSucceed();
+    }
+
+    /** The block that keeps you awake sparkles, for you alone, and nothing does if it isn't a block's fault. */
+    public static void lightSourceSparkles(GameTestHelper helper) {
+        AtomicReference<SurvivalPlayer> sleeper = new AtomicReference<>();
+        helper.setTime(MIDNIGHT);
+        helper.startSequence()
+                .thenWaitUntil(() -> roomIsLitBy(helper, Blocks.TORCH, Blocks.AIR, 13))
+                .thenExecute(() -> {
+                    checkSparkles(helper, "next to a torch", Items.AIR, List.of(helper.absolutePos(LAMP)));
+                    checkSparkles(helper, "with a sleep mask on", Items.CARVED_PUMPKIN, List.of());
+                })
+                .thenWaitUntil(() -> roomIsLitBy(helper, Blocks.REDSTONE_TORCH, Blocks.GLOWSTONE, 12))
+                .thenExecute(() -> checkSparkles(helper, "with two lights", Items.AIR, List.of(helper.absolutePos(CORNER))))
+                .thenWaitUntil(() -> roomIsReady(helper, Room.DARK, 0))
+                .thenExecute(() -> {
+                    checkSparkles(helper, "in the dark", Items.AIR, List.of());
+                    sleeper.set(joinInSurvival(helper));
+                    helper.useBlock(BED_HEAD, sleeper.get());
+                    check(helper, sleeper.get().isSleeping(), "should fall asleep in the dark, but it says " + sleeper.get().messages);
+                })
+                .thenWaitUntil(() -> roomIsLitBy(helper, Blocks.TORCH, Blocks.AIR, 13))
+                .thenExecute(() -> {
+                    SurvivalPlayer player = sleeper.get();
+                    try {
+                        // Another test may have turned lightWakesYouUp on for a moment and woken them already.
+                        withSettings(config -> config.lightWakesYouUp = true, () -> {
+                            GameEvents.onPlayerTick(player);
+                            return null;
+                        });
+                        List<BlockPos> sparkles = player.sparkles();
+                        check(helper, !player.isSleeping() && sparkles.equals(List.of(helper.absolutePos(LAMP))),
+                                "the torch that wakes you up should sparkle, not " + sparkles);
+                    } finally {
+                        leave(helper, player);
+                    }
+                })
+                .thenSucceed();
+    }
+
+    /** Checks which blocks sparkle for a player who tries to sleep with this on their head, and that nobody else sees it. */
+    private static void checkSparkles(GameTestHelper helper, String when, Item helmet, List<BlockPos> expected) {
+        SurvivalPlayer player = joinInSurvival(helper);
+        SurvivalPlayer bystander = joinInSurvival(helper);
+        try {
+            player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(helmet));
+            player.sparkles();
+            bystander.sparkles();
+            withSettings(config -> copySettings(new SleepInDarknessConfig(), config), () -> {
+                helper.useBlock(BED_HEAD, player);
+                return null;
+            });
+            List<BlockPos> sparkles = player.sparkles();
+            check(helper, sparkles.equals(expected), when + " " + expected + " should sparkle, not " + sparkles);
+            check(helper, bystander.sparkles().isEmpty(), when + " nothing should sparkle for someone else");
+        } finally {
+            leave(helper, player);
+            leave(helper, bystander);
+        }
+    }
+
+    /** In the Nether and the End beds blow up, so the tooltip shouldn't say it's dark enough to sleep in one. */
+    public static void noBedTooltipWhereBedsBlowUp(GameTestHelper helper) {
+        BlockState bed = Blocks.BED.red().defaultBlockState();
+        for (ServerLevel level : List.of(helper.getLevel().getServer().getLevel(Level.NETHER), helper.getLevel().getServer().getLevel(Level.END))) {
+            SurvivalPlayer player = new SurvivalPlayer(level, CommonListenerCookie.createInitial(
+                    new GameProfile(UUID.randomUUID(), "survival-player"), false));
+            List<String> lines = BedTooltip.lines(player, BlockPos.ZERO, bed).stream().map(Component::getString).toList();
+            check(helper, lines.isEmpty(), "a bed that blows up shouldn't have a tooltip, but it says " + lines);
+        }
+        helper.succeed();
+    }
+
+    /** While it rains, the full moon doesn't make a night under the open sky any more restless than a usual one. */
+    public static void rainHidesTheMoonAllNight(GameTestHelper helper) {
+        Consumer<SleepInDarknessConfig> settings = config -> {
+            config.moonPhasesMatter = true;
+            config.restlessNights = true;
+            config.restlessNightsLightLevel = 5;
+        };
+        helper.setTime(MIDNIGHT);
+        helper.startSequence()
+                .thenWaitUntil(() -> openRoomIsReady(helper))
+                .thenExecute(() -> {
+                    check(helper, effectsInTheMorning(helper, settings, Items.AIR, DAY_LENGTH).containsKey(MobEffects.SLOWNESS),
+                            "a full moon, light level 10, should make the night restless");
+                    // Back within the same tick, because every running test shares the weather.
+                    float rain = helper.getLevel().getRainLevel(1);
+                    helper.getLevel().setRainLevel(1);
+                    try {
+                        check(helper, !effectsInTheMorning(helper, settings, Items.AIR, DAY_LENGTH).containsKey(MobEffects.SLOWNESS),
+                                "with the moon behind rain clouds, light level 4, the night shouldn't be restless");
+                    } finally {
+                        helper.getLevel().setRainLevel(rain);
+                    }
+                })
                 .thenSucceed();
     }
 
