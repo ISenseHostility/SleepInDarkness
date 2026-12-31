@@ -2,6 +2,12 @@
 
 ---
 
+## 26.4.0.14
+
+- ✨ The light that keeps you awake now sparkles for a moment when you try to sleep, so you can see which of your torches the *Light source* in the message means. With `lightWakesYouUp` on, which is off by default, the light that woke you up sparkles too. It's always on, only you see it, and only the server needs the mod.
+- 🌧️ With `moonPhasesMatter` on, which is off by default, a full moon behind rain clouds no longer makes your night restless or spoils `wellRested`. The rain already hid the moon when you went to bed, but the rest of the night still counted as moonlit.
+- 🐛 The Jade and WTHIT bed tooltip no longer says *Dark enough to sleep* in the Nether and the End, where beds blow up.
+
 ## 26.4.0.13
 
 - 🔍 If a block makes a bed too bright, the Jade and WTHIT bed tooltip now names it on a line of its own, like *Light source: Torch*. Look at the bed and you know which lamp to take away, without trying to sleep first. It's always on, and like the rest of the tooltip it needs the mod on your side too.
