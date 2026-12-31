@@ -218,4 +218,19 @@ public class ForgeSleepInDarknessGameTests {
     public static void bedTooltipBlamesTheMoon(GameTestHelper helper) {
         SleepInDarknessGameTests.bedTooltipBlamesTheMoon(helper);
     }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void lightSourceSparkles(GameTestHelper helper) {
+        SleepInDarknessGameTests.lightSourceSparkles(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void noBedTooltipWhereBedsBlowUp(GameTestHelper helper) {
+        SleepInDarknessGameTests.noBedTooltipWhereBedsBlowUp(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS, skyAccess = true)
+    public static void rainHidesTheMoonAllNight(GameTestHelper helper) {
+        SleepInDarknessGameTests.rainHidesTheMoonAllNight(helper);
+    }
 }

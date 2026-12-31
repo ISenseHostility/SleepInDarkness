@@ -2,11 +2,14 @@ package tech.jarno.sleep_in_darkness.light;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import tech.jarno.sleep_in_darkness.SleepInDarknessConfig;
 
 import java.util.Optional;
@@ -18,16 +21,29 @@ import java.util.Optional;
 public final class LightSource {
 
     /**
-     * The name of the block that lights up the bed at {@code bedPos}. Empty if the block light there is within the limits,
+     * Where the block is that lights up the bed at {@code bedPos}. Empty if the block light there is within the limits,
      * so it's the sky or a held light that's too bright, or if the light comes from something without a useful name.
      */
-    public static Optional<Component> tooBrightAt(Level level, BlockPos bedPos, SleepInDarknessConfig config) {
+    public static Optional<BlockPos> find(Level level, BlockPos bedPos, SleepInDarknessConfig config) {
         if (LightCheck.checkAsleep(level, bedPos, false, config).canSleep()) {
             return Optional.empty();
         }
-        BlockState source = level.getBlockState(trace(level, bedPos));
+        BlockPos pos = trace(level, bedPos);
+        BlockState source = level.getBlockState(pos);
         // Some mods put the game's invisible light block next to things that glow.
-        return source.isAir() || source.is(Blocks.LIGHT) ? Optional.empty() : Optional.of(source.getBlock().getName());
+        return source.isAir() || source.is(Blocks.LIGHT) ? Optional.empty() : Optional.of(pos);
+    }
+
+    /** The name of the block that {@link #find} found. */
+    public static Component nameAt(Level level, BlockPos pos) {
+        return level.getBlockState(pos).getBlock().getName();
+    }
+
+    /** Makes the block at {@code pos} sparkle, so this player sees which one it is. Nobody else sees it. */
+    public static void sparkle(ServerPlayer player, BlockPos pos) {
+        Vec3 center = Vec3.atCenterOf(pos);
+        // Spread out a little wider than the block, so that a solid one doesn't hide them.
+        player.serverLevel().sendParticles(player, ParticleTypes.END_ROD, false, center.x, center.y, center.z, 20, 0.4, 0.4, 0.4, 0.02);
     }
 
     /**

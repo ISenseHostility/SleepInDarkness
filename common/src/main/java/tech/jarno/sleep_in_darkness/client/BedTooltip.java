@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
@@ -37,17 +38,26 @@ public final class BedTooltip {
         }
     }
 
-    /** The lines for the bed at {@code pos}, which can be either half of it. */
+    /** The lines for the bed at {@code pos}, which can be either half of it. None where beds don't work. */
     public static List<Component> lines(Player player, BlockPos pos, BlockState state) {
+        if (!bedsWork(player.level())) {
+            return List.of();
+        }
         BlockPos bedPos = headOf(pos, state);
         LightCheck.Result result = LightCheck.preview(player, bedPos);
         List<Component> lines = new ArrayList<>();
         lines.add(SleepInDarknessTexts.tooltip(result));
         if (!result.canSleep()) {
-            LightSource.tooBrightAt(player.level(), bedPos, SleepInDarkness.config())
-                    .ifPresent(source -> lines.add(SleepInDarknessTexts.tooltipLightSource(source)));
+            LightSource.find(player.level(), bedPos, SleepInDarkness.config())
+                    .map(source -> LightSource.nameAt(player.level(), source))
+                    .ifPresent(name -> lines.add(SleepInDarknessTexts.tooltipLightSource(name)));
         }
         return lines;
+    }
+
+    /** Whether beds are for sleeping in this dimension. In the Nether and the End they blow up instead. */
+    private static boolean bedsWork(Level level) {
+        return level.dimensionType().bedWorks();
     }
 
     private static boolean isBed(BlockState state) {
