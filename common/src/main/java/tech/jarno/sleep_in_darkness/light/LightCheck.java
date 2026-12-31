@@ -147,7 +147,7 @@ public final class LightCheck {
             return now;
         }
 
-        int nightSkyDarken = nightSkyDarken(moonPhase, config);
+        int nightSkyDarken = nightSkyDarken(moonPhase, false, config);
         Result tonight = check(level, bedPos, sleeper, config, nightSkyDarken);
         if (tonight.verdict() == Verdict.DARK_ENOUGH) {
             return new Result(Verdict.DARK_ENOUGH_AT_NIGHT, tonight.light(), tonight.limit());
@@ -162,9 +162,12 @@ public final class LightCheck {
         return tonight;
     }
 
-    /** The light level at the bed at {@code bedPos} on a clear night, whether or not it matters there. */
+    /**
+     * The light level at the bed at {@code bedPos} at night, whether or not it matters there. That's as bright as a clear
+     * night gets, or while it rains, one with the moon behind the clouds.
+     */
     public static int nightLight(Level level, BlockPos bedPos, SleepInDarknessConfig config) {
-        return level.getMaxLocalRawBrightness(bedPos, nightSkyDarken(moonPhase(level, bedPos), config));
+        return level.getMaxLocalRawBrightness(bedPos, nightSkyDarken(moonPhase(level, bedPos), level.isRaining(), config));
     }
 
     /** The light level at the bed at {@code bedPos} right now, whether or not it matters there. */
@@ -249,9 +252,9 @@ public final class LightCheck {
         return config.moonPhasesMatter ? withMoon(skyDarken, moonPhase(level, bedPos), level.isRaining(), config) : skyDarken;
     }
 
-    /** How much the sky light is dimmed on a clear night, tonight's if it's day. */
-    private static int nightSkyDarken(int moonPhase, SleepInDarknessConfig config) {
-        return config.moonPhasesMatter ? withMoon(NIGHT_SKY_DARKEN, moonPhase, false, config) : NIGHT_SKY_DARKEN;
+    /** How much the sky light is dimmed once the sun is all the way down, tonight if it's day. */
+    private static int nightSkyDarken(int moonPhase, boolean raining, SleepInDarknessConfig config) {
+        return config.moonPhasesMatter ? withMoon(NIGHT_SKY_DARKEN, moonPhase, raining, config) : NIGHT_SKY_DARKEN;
     }
 
     /**

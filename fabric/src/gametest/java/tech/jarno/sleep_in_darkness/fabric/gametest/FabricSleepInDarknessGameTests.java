@@ -190,4 +190,19 @@ public class FabricSleepInDarknessGameTests implements ModInitializer {
     public void bedTooltipBlamesTheMoon(GameTestHelper helper) {
         SleepInDarknessGameTests.bedTooltipBlamesTheMoon(helper);
     }
+
+    @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS)
+    public void lightSourceSparkles(GameTestHelper helper) {
+        SleepInDarknessGameTests.lightSourceSparkles(helper);
+    }
+
+    @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS)
+    public void noBedTooltipWhereBedsBlowUp(GameTestHelper helper) {
+        SleepInDarknessGameTests.noBedTooltipWhereBedsBlowUp(helper);
+    }
+
+    @GameTest(structure = STRUCTURE, maxTicks = MAX_TICKS, skyAccess = true)
+    public void rainHidesTheMoonAllNight(GameTestHelper helper) {
+        SleepInDarknessGameTests.rainHidesTheMoonAllNight(helper);
+    }
 }
