@@ -2,6 +2,11 @@
 
 ---
 
+## 26.4.1.12
+
+- 💡 If more than one light is too bright for your bed, the message now says how many others there are, like *Light source: Torch, and 2 more*, and they all sparkle. So you can take them away in one go, instead of finding the next one each time you try to sleep. Lights behind a wall or too far away to keep you awake don't count. It works the same when a light wakes you up with `lightWakesYouUp` on, which is off by default. It's always on, and only the server needs the mod.
+- 🐛 On a server that stopped the time with a game rule or paused its clock, the message no longer tells you that it's too bright to fall asleep *until it gets dark*, since it never does.
+
 ## 26.4.1.11
 
 - ✨ The light that keeps you awake now sparkles for a moment when you try to sleep, so you can see which of your torches the *Light source* in the message means. With `lightWakesYouUp` on, which is off by default, the light that woke you up sparkles too. It's always on, only you see it, and only the server needs the mod.
