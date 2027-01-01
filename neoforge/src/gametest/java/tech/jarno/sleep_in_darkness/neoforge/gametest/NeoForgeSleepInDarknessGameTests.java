@@ -222,4 +222,14 @@ public class NeoForgeSleepInDarknessGameTests {
     public static void rainHidesTheMoonAllNight(GameTestHelper helper) {
         SleepInDarknessGameTests.rainHidesTheMoonAllNight(helper);
     }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public static void messageCountsTheOtherLights(GameTestHelper helper) {
+        SleepInDarknessGameTests.messageCountsTheOtherLights(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS, skyAccess = true)
+    public static void stoppedTimeNeverGetsDark(GameTestHelper helper) {
+        SleepInDarknessGameTests.stoppedTimeNeverGetsDark(helper);
+    }
 }

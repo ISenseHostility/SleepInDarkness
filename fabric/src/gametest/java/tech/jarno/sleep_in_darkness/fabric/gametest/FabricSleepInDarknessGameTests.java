@@ -210,4 +210,14 @@ public class FabricSleepInDarknessGameTests implements ModInitializer {
     public void rainHidesTheMoonAllNight(GameTestHelper helper) {
         SleepInDarknessGameTests.rainHidesTheMoonAllNight(helper);
     }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS)
+    public void messageCountsTheOtherLights(GameTestHelper helper) {
+        SleepInDarknessGameTests.messageCountsTheOtherLights(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS, skyAccess = true)
+    public void stoppedTimeNeverGetsDark(GameTestHelper helper) {
+        SleepInDarknessGameTests.stoppedTimeNeverGetsDark(helper);
+    }
 }
