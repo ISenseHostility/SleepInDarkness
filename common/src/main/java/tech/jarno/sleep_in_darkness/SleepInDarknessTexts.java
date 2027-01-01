@@ -6,7 +6,6 @@ import net.minecraft.network.chat.MutableComponent;
 import tech.jarno.sleep_in_darkness.light.LightCheck;
 
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * The texts the mod shows to players. Each one carries its English text as a fallback, so a player whose game doesn't
@@ -20,6 +19,7 @@ public final class SleepInDarknessTexts {
     public static final String HOLDING_LIGHT = "notification.sleep_in_darkness.holding_light";
     public static final String WOKEN_UP = "notification.sleep_in_darkness.woken_up";
     public static final String LIGHT_SOURCE = "notification.sleep_in_darkness.light_source";
+    public static final String LIGHT_SOURCES = "notification.sleep_in_darkness.light_sources";
     public static final String SKIPPING_DAY = "notification.sleep_in_darkness.skipping_day";
     public static final String TOOLTIP_DARK_ENOUGH = "tooltip.sleep_in_darkness.dark_enough";
     public static final String TOOLTIP_DARK_ENOUGH_AT_NIGHT = "tooltip.sleep_in_darkness.dark_enough_at_night";
@@ -40,6 +40,7 @@ public final class SleepInDarknessTexts {
             Map.entry(HOLDING_LIGHT, "Put your light away to fall asleep"),
             Map.entry(WOKEN_UP, "The light woke you up"),
             Map.entry(LIGHT_SOURCE, "%s. Light source: %s"),
+            Map.entry(LIGHT_SOURCES, "%s. Light source: %s, and %s more"),
             Map.entry(SKIPPING_DAY, "Sleeping through this day"),
             Map.entry(TOOLTIP_DARK_ENOUGH, "Dark enough to sleep (%s/%s)"),
             Map.entry(TOOLTIP_DARK_ENOUGH_AT_NIGHT, "Dark enough at night (%s/%s)"),
@@ -68,10 +69,15 @@ public final class SleepInDarknessTexts {
         return message(WOKEN_UP, result, config);
     }
 
-    /** One of the messages above, followed by the name of the block the light comes from, if there is one. */
-    public static Component withLightSource(Component message, Optional<Component> source) {
-        return source.<Component>map(name -> Component.translatableWithFallback(LIGHT_SOURCE, FALLBACKS.get(LIGHT_SOURCE), message, name)
-                .withStyle(ChatFormatting.RED)).orElse(message);
+    /**
+     * One of the messages above, followed by the name of the block the light comes from, and how many others there are that
+     * are too bright as well.
+     */
+    public static Component withLightSource(Component message, Component source, int others) {
+        MutableComponent text = others == 0
+                ? Component.translatableWithFallback(LIGHT_SOURCE, FALLBACKS.get(LIGHT_SOURCE), message, source)
+                : Component.translatableWithFallback(LIGHT_SOURCES, FALLBACKS.get(LIGHT_SOURCES), message, source, others);
+        return text.withStyle(ChatFormatting.RED);
     }
 
     /** What the game shows everyone on a server once enough players are asleep, for sleeping by day. */

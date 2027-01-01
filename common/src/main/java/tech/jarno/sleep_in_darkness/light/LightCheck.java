@@ -1,8 +1,10 @@
 package tech.jarno.sleep_in_darkness.light;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.clock.ClockState;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -11,6 +13,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.gamerules.GameRules;
 import tech.jarno.sleep_in_darkness.SleepInDarkness;
 import tech.jarno.sleep_in_darkness.SleepInDarknessConfig;
 
@@ -105,12 +108,22 @@ public final class LightCheck {
      */
     public static Result attempt(Player player, BlockPos bedPos) {
         Result now = check(player, bedPos);
-        // Where the time stands still it never gets dark, so there's no use in waiting.
-        if (now.canSleep() || player.level().dimensionType().hasFixedTime()
+        if (now.canSleep() || timeStandsStill(player.level())
                 || preview(player, bedPos).verdict() != Verdict.DARK_ENOUGH_AT_NIGHT) {
             return now;
         }
         return new Result(Verdict.DARK_ENOUGH_AT_NIGHT, now.light(), now.limit());
+    }
+
+    /** Whether it's always the same time of day here, so that it never gets dark and there's no use in waiting. */
+    private static boolean timeStandsStill(Level level) {
+        if (level.dimensionType().hasFixedTime()) {
+            return true;
+        }
+        return level instanceof ServerLevel serverLevel && (!serverLevel.getGameRules().get(GameRules.ADVANCE_TIME)
+                || level.dimensionType().defaultClock()
+                        .map(clock -> serverLevel.getServer().clockManager().packState().clocks().get(clock))
+                        .filter(ClockState::paused).isPresent());
     }
 
     /**
