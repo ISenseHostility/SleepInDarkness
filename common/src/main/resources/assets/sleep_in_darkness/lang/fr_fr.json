@@ -4,6 +4,7 @@
   "notification.sleep_in_darkness.holding_light": "Rangez votre lumière pour vous endormir",
   "notification.sleep_in_darkness.woken_up": "La lumière vous a réveillé",
   "notification.sleep_in_darkness.light_source": "%s. Source de lumière : %s",
+  "notification.sleep_in_darkness.light_sources": "%s. Source de lumière : %s et %s de plus",
   "notification.sleep_in_darkness.skipping_day": "Vous passez la journée à dormir",
   "tooltip.sleep_in_darkness.dark_enough": "Assez sombre pour dormir (%s/%s)",
   "tooltip.sleep_in_darkness.dark_enough_at_night": "Assez sombre la nuit (%s/%s)",
