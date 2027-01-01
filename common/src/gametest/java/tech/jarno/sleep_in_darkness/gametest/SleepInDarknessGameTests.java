@@ -39,8 +39,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.LightBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.AABB;
 import tech.jarno.sleep_in_darkness.SleepInDarkness;
 import tech.jarno.sleep_in_darkness.SleepInDarknessConfig;
@@ -116,6 +118,8 @@ public final class SleepInDarknessGameTests {
     private static final BlockPos LAMP = new BlockPos(3, 1, 1);
     private static final BlockPos BEHIND_LAMP = new BlockPos(4, 1, 1);
     private static final BlockPos PLAYER = new BlockPos(1, 1, 3);
+    private static final BlockPos ABOVE_BED = BED_HEAD.above();
+    private static final BlockPos CEILING = BED_HEAD.above(2);
     private static final BlockPos CORNER = new BlockPos(3, 1, 3);
 
     /** The room a test needs: whether it has a ceiling, and the level of the light block next to the bed (0 for none). */
@@ -1341,6 +1345,81 @@ public final class SleepInDarknessGameTests {
         } finally {
             leave(helper, player);
             leave(helper, bystander);
+        }
+    }
+
+    /**
+     * If several lights are too bright for the bed, the message counts the others and they all sparkle. Lights that are too
+     * far away or behind something don't count, since the player can leave them where they are.
+     */
+    public static void messageCountsTheOtherLights(GameTestHelper helper) {
+        String torch = "It's too bright to fall asleep here. Light source: Torch";
+        helper.setDayTime(MIDNIGHT);
+        helper.startSequence()
+                // At the bed, the torch is at light level 13 and the glowstone at 12.
+                .thenWaitUntil(() -> roomIsLitBy(helper, Blocks.TORCH, Blocks.GLOWSTONE, 13))
+                .thenExecute(() -> {
+                    checkMessage(helper, "with two lights", torch + ", and 1 more", config -> {
+                    });
+                    checkMessage(helper, "with one light within the limit", torch, config -> config.maxLightLevel = 12);
+                    checkMessage(helper, "with one light within the block light limit", torch, config -> {
+                        config.maxLightLevel = 15;
+                        config.maxBlockLightLevel = 12;
+                    });
+                    checkSparkles(helper, "with two lights", Items.AIR,
+                            List.of(helper.absolutePos(LAMP), helper.absolutePos(CORNER)));
+                })
+                .thenWaitUntil(() -> roomIsLitBy(helper, Blocks.TORCH, Blocks.AIR, 13))
+                // A glowstone in the ceiling above the bed, with a slab below it that keeps the light in.
+                .thenExecute(() -> {
+                    place(helper, ABOVE_BED, Blocks.STONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
+                    place(helper, CEILING, Blocks.GLOWSTONE.defaultBlockState());
+                })
+                .thenWaitUntil(() -> {
+                    check(helper, blockLightAt(helper, CEILING) == 15, "waiting for the glowstone to light up");
+                    check(helper, blockLightAt(helper, ABOVE_BED) == 12, "waiting for the slab to keep the light out");
+                })
+                .thenExecute(() -> checkMessage(helper, "with a light behind a slab", torch, config -> {
+                }))
+                .thenExecute(() -> place(helper, ABOVE_BED, Blocks.AIR.defaultBlockState()))
+                .thenWaitUntil(() -> check(helper, blockLightAt(helper, ABOVE_BED) == 14, "waiting for the glowstone to light the room"))
+                // Now both are at light level 13 at the bed, and the one above it is found first.
+                .thenExecute(() -> checkMessage(helper, "without the slab",
+                        "It's too bright to fall asleep here. Light source: Glowstone, and 1 more", config -> {
+                        }))
+                .thenSucceed();
+    }
+
+    private static int blockLightAt(GameTestHelper helper, BlockPos pos) {
+        return helper.getLevel().getBrightness(LightLayer.BLOCK, helper.absolutePos(pos));
+    }
+
+    /** Where the time of day doesn't change, the message doesn't tell you to wait until it gets dark. */
+    public static void stoppedTimeNeverGetsDark(GameTestHelper helper) {
+        String tooBright = "It's too bright to fall asleep here";
+        helper.setDayTime(MIDNIGHT);
+        helper.startSequence()
+                .thenWaitUntil(() -> openRoomIsReady(helper))
+                .thenExecute(() -> at(helper, NOON, () -> {
+                    whileTimeAdvances(helper, true, () -> {
+                        checkMessage(helper, "while time advances", tooBright + " until it gets dark", config -> {
+                        });
+                    });
+                    whileTimeAdvances(helper, false, () -> checkMessage(helper, "while time stands still", tooBright, config -> {
+                    }));
+                }))
+                .thenSucceed();
+    }
+
+    /** Runs something with the game rule for the passing of time on or off, and puts it back right after. */
+    private static void whileTimeAdvances(GameTestHelper helper, boolean advances, Runnable action) {
+        GameRules.BooleanValue rule = helper.getLevel().getGameRules().getRule(GameRules.RULE_DAYLIGHT);
+        boolean before = rule.get();
+        try {
+            rule.set(advances, helper.getLevel().getServer());
+            action.run();
+        } finally {
+            rule.set(before, helper.getLevel().getServer());
         }
     }
 

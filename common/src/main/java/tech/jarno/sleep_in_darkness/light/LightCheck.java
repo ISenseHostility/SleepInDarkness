@@ -8,6 +8,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
@@ -105,12 +106,16 @@ public final class LightCheck {
      */
     public static Result attempt(Player player, BlockPos bedPos) {
         Result now = check(player, bedPos);
-        // Where the time stands still it never gets dark, so there's no use in waiting.
-        if (now.canSleep() || player.level().dimensionType().hasFixedTime()
+        if (now.canSleep() || timeStandsStill(player.level())
                 || preview(player, bedPos).verdict() != Verdict.DARK_ENOUGH_AT_NIGHT) {
             return now;
         }
         return new Result(Verdict.DARK_ENOUGH_AT_NIGHT, now.light(), now.limit());
+    }
+
+    /** Whether it's always the same time of day here, so that it never gets dark and there's no use in waiting. */
+    private static boolean timeStandsStill(Level level) {
+        return level.dimensionType().hasFixedTime() || !level.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT);
     }
 
     /**
