@@ -4,6 +4,7 @@
   "notification.sleep_in_darkness.holding_light": "Uyumak için ışığını kaldır",
   "notification.sleep_in_darkness.woken_up": "Işık seni uyandırdı",
   "notification.sleep_in_darkness.light_source": "%s. Işık kaynağı: %s",
+  "notification.sleep_in_darkness.light_sources": "%s. Işık kaynağı: %s ve %s tane daha",
   "notification.sleep_in_darkness.skipping_day": "Bu gün boyunca uyunuyor",
   "tooltip.sleep_in_darkness.dark_enough": "Uyumak için yeterince karanlık (%s/%s)",
   "tooltip.sleep_in_darkness.dark_enough_at_night": "Geceleri yeterince karanlık (%s/%s)",

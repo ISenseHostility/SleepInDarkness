@@ -9,13 +9,21 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.lighting.LightEngine;
 import net.minecraft.world.phys.Vec3;
 import tech.jarno.sleep_in_darkness.SleepInDarknessConfig;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.PriorityQueue;
+import java.util.stream.Collectors;
 
 /**
- * Finds the block whose light makes a bed too bright, so the message and the bed tooltip can tell the player what to take
+ * Finds the blocks whose light makes a bed too bright, so the message and the bed tooltip can tell the player what to take
  * away.
  */
 public final class LightSource {
@@ -29,12 +37,28 @@ public final class LightSource {
             return Optional.empty();
         }
         BlockPos pos = trace(level, bedPos);
-        BlockState source = level.getBlockState(pos);
-        // Some mods put the game's invisible light block next to things that glow.
-        return source.isAir() || source.is(Blocks.LIGHT) ? Optional.empty() : Optional.of(pos);
+        return hasNoName(level.getBlockState(pos)) ? Optional.empty() : Optional.of(pos);
     }
 
-    /** The name of the block that {@link #find} found. */
+    /**
+     * Where all the blocks are that are bright enough by themselves to keep the bed at {@code bedPos} too bright, so all
+     * the player has to take away. The one that {@link #find} finds comes first, then the others from bright to dim, as
+     * seen from the bed. Empty in the same cases, but if only the brightest light has no useful name, the others do count.
+     */
+    public static List<BlockPos> findAll(Level level, BlockPos bedPos, SleepInDarknessConfig config) {
+        if (LightCheck.checkAsleep(level, bedPos, false, config).canSleep()) {
+            return List.of();
+        }
+        List<BlockPos> sources = tooBright(level, bedPos,
+                Math.min(LightCheck.limit(config.maxLightLevel), LightCheck.limit(config.maxBlockLightLevel)));
+        find(level, bedPos, config).ifPresent(brightest -> {
+            sources.remove(brightest);
+            sources.add(0, brightest);
+        });
+        return sources;
+    }
+
+    /** The name of the block at {@code pos}, which {@link #find} or {@link #findAll} found. */
     public static Component nameAt(Level level, BlockPos pos) {
         return level.getBlockState(pos).getBlock().getName();
     }
@@ -44,6 +68,60 @@ public final class LightSource {
         Vec3 center = Vec3.atCenterOf(pos);
         // Spread out a little wider than the block, so that a solid one doesn't hide them.
         player.level().sendParticles(player, ParticleTypes.END_ROD, false, false, center.x, center.y, center.z, 20, 0.4, 0.4, 0.4, 0.02);
+    }
+
+    /**
+     * Goes from the bed against the direction of the light, and keeps track of how much light gets lost on the way from
+     * each spot to the bed, the way the game's light engine counts it. A block that gives off more than that and the limit
+     * together is too bright.
+     */
+    @SuppressWarnings("deprecation")
+    private static List<BlockPos> tooBright(Level level, BlockPos bedPos, int limit) {
+        Map<BlockPos, Integer> losses = new HashMap<>();
+        Map<BlockPos, Integer> sources = new HashMap<>();
+        PriorityQueue<Spot> queue = new PriorityQueue<>(Comparator.comparingInt(Spot::loss));
+        queue.add(new Spot(bedPos.immutable(), 0));
+        while (!queue.isEmpty()) {
+            Spot spot = queue.remove();
+            BlockPos pos = spot.pos();
+            // Where it's too dark already, no light passes that is still too bright at the bed. That also keeps this away from
+            // chunks that aren't loaded.
+            if (level.getBrightness(LightLayer.BLOCK, pos) <= limit + spot.loss() || losses.putIfAbsent(pos, spot.loss()) != null) {
+                continue;
+            }
+            BlockState state = level.getBlockState(pos);
+            int light = state.getLightEmission() - spot.loss();
+            if (light > limit && !hasNoName(state)) {
+                sources.put(pos, light);
+            }
+            for (Direction direction : Direction.values()) {
+                BlockPos neighbor = pos.relative(direction);
+                if (!losses.containsKey(neighbor)) {
+                    int loss = lossBetween(level.getBlockState(neighbor), state, direction.getOpposite());
+                    queue.add(new Spot(neighbor, spot.loss() + loss));
+                }
+            }
+        }
+        return sources.entrySet().stream()
+                .sorted(Map.Entry.<BlockPos, Integer>comparingByValue().reversed()
+                        .thenComparing(source -> source.getKey().distSqr(bedPos))
+                        .thenComparing(Map.Entry.comparingByKey()))
+                .map(Map.Entry::getKey)
+                .collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    /** A spot, and how much light gets lost between there and the bed. */
+    private record Spot(BlockPos pos, int loss) {
+    }
+
+    /** How much dimmer light gets on its way from one block into the one next to it. */
+    private static int lossBetween(BlockState from, BlockState to, Direction direction) {
+        return Math.max(1, LightEngine.getLightDampeningInto(from, to, direction, to.getLightDampening()));
+    }
+
+    /** Whether it's nothing the player can see. Some mods put the game's invisible light block next to things that glow. */
+    private static boolean hasNoName(BlockState state) {
+        return state.isAir() || state.is(Blocks.LIGHT);
     }
 
     /**

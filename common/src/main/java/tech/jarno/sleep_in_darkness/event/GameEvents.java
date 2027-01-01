@@ -12,9 +12,12 @@ import tech.jarno.sleep_in_darkness.SleepInDarknessTexts;
 import tech.jarno.sleep_in_darkness.light.LightCheck;
 import tech.jarno.sleep_in_darkness.light.LightSource;
 
-import java.util.Optional;
+import java.util.List;
 
 public class GameEvents {
+
+    /** How many lights sparkle at once at most. A lake of lava next to a bed has a lot more. */
+    private static final int MAX_SPARKLES = 16;
 
     /**
      * Runs once vanilla and other mods have allowed a sleep attempt. By then vanilla has made the bed the player's
@@ -63,12 +66,18 @@ public class GameEvents {
         });
     }
 
-    /** Adds the name of the block that lights up the bed to the message, if there is one, and shows the player where it is. */
+    /**
+     * Adds the name of the block that lights up the bed to the message, if there is one, and how many others are too bright
+     * as well. It also shows the player where they all are.
+     */
     private static Component blameLight(Player player, BlockPos bedPos, Component message) {
-        Optional<BlockPos> source = LightSource.find(player.level(), bedPos, SleepInDarkness.config());
-        if (player instanceof ServerPlayer serverPlayer) {
-            source.ifPresent(pos -> LightSource.sparkle(serverPlayer, pos));
+        List<BlockPos> sources = LightSource.findAll(player.level(), bedPos, SleepInDarkness.config());
+        if (sources.isEmpty()) {
+            return message;
         }
-        return SleepInDarknessTexts.withLightSource(message, source.map(pos -> LightSource.nameAt(player.level(), pos)));
+        if (player instanceof ServerPlayer serverPlayer) {
+            sources.stream().limit(MAX_SPARKLES).forEach(pos -> LightSource.sparkle(serverPlayer, pos));
+        }
+        return SleepInDarknessTexts.withLightSource(message, LightSource.nameAt(player.level(), sources.get(0)), sources.size() - 1);
     }
 }
