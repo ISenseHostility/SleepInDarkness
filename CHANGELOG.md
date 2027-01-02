@@ -2,6 +2,11 @@
 
 ---
 
+## 20.1.16
+
+- 🌕 If it's the sky that keeps you awake, and not a lamp, the message now says so: *It's too bright to fall asleep here. Light source: Full moon*. It says *Full moon* or *Moon* with `moonPhasesMatter` on, which is off by default, and *Sky* in all other cases, like a bed by a window while `maxSkyLightLevel` is low. So you know that your bed needs a roof, and you don't go looking for a torch. It's always on, and only the server needs the mod. The Jade and WTHIT bed tooltip names the sky as well.
+- 🐛 On a server that stopped the time by turning off the daylight cycle, the Jade and WTHIT bed tooltip no longer says *Dark enough at night* by day, since the night never comes. It now shows how bright the bed is, like *Too bright (15/7)*.
+
 ## 20.1.15
 
 - 💡 If more than one light is too bright for your bed, the message now says how many others there are, like *Light source: Torch, and 2 more*, and they all sparkle. So you can take them away in one go, instead of finding the next one each time you try to sleep. Lights behind a wall or too far away to keep you awake don't count. It works the same when a light wakes you up with `lightWakesYouUp` on, which is off by default. It's always on, and only the server needs the mod.
