@@ -243,4 +243,14 @@ public class ForgeSleepInDarknessGameTests {
     public static void stoppedTimeNeverGetsDark(GameTestHelper helper) {
         SleepInDarknessGameTests.stoppedTimeNeverGetsDark(helper);
     }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS, skyAccess = true)
+    public static void stoppedTimeBedTooltip(GameTestHelper helper) {
+        SleepInDarknessGameTests.stoppedTimeBedTooltip(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS, skyAccess = true)
+    public static void messageNamesTheSky(GameTestHelper helper) {
+        SleepInDarknessGameTests.messageNamesTheSky(helper);
+    }
 }

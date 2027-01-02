@@ -220,4 +220,14 @@ public class FabricSleepInDarknessGameTests implements ModInitializer {
     public void stoppedTimeNeverGetsDark(GameTestHelper helper) {
         SleepInDarknessGameTests.stoppedTimeNeverGetsDark(helper);
     }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS, skyAccess = true)
+    public void stoppedTimeBedTooltip(GameTestHelper helper) {
+        SleepInDarknessGameTests.stoppedTimeBedTooltip(helper);
+    }
+
+    @GameTest(template = STRUCTURE, timeoutTicks = MAX_TICKS, skyAccess = true)
+    public void messageNamesTheSky(GameTestHelper helper) {
+        SleepInDarknessGameTests.messageNamesTheSky(helper);
+    }
 }

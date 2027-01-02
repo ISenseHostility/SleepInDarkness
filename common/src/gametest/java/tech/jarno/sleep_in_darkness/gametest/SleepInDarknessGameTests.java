@@ -772,14 +772,17 @@ public final class SleepInDarknessGameTests {
                         checkMessage(helper, "at noon", wait, config -> {
                         });
                         checkMessage(helper, "at noon", wait + " (15/7)", config -> config.showLightLevelInMessage = true);
-                        checkMessage(helper, "at noon, too bright at night as well", tooBright,
+                        checkMessage(helper, "at noon, too bright at night as well", tooBright + ". Light source: Sky",
                                 config -> config.maxLightLevel = nightLight - 1);
-                        checkMessage(helper, "at noon before a full moon", tooBright, config -> config.moonPhasesMatter = true);
+                        checkMessage(helper, "at noon before a full moon", tooBright + ". Light source: Sky",
+                                config -> config.moonPhasesMatter = true);
                     });
                     at(helper, DUSK, () -> checkMessage(helper, "at dusk", wait, config -> {
                     }));
-                    checkMessage(helper, "at night", tooBright, config -> config.maxLightLevel = nightLight - 1);
-                    checkMessage(helper, "under a full moon", tooBright, config -> config.moonPhasesMatter = true);
+                    checkMessage(helper, "at night", tooBright + ". Light source: Sky",
+                            config -> config.maxLightLevel = nightLight - 1);
+                    checkMessage(helper, "under a full moon", tooBright + ". Light source: Full moon",
+                            config -> config.moonPhasesMatter = true);
                 })
                 // The lamp keeps this bed too bright, whatever the sun does.
                 .thenWaitUntil(() -> roomIsReady(helper, Room.lit(15), 14))
@@ -1198,13 +1201,17 @@ public final class SleepInDarknessGameTests {
 
     /** Checks every line of the tooltip on both halves of the bed, for a player with this on their head. */
     private static void checkTooltipLines(GameTestHelper helper, int maxLightLevel, Item helmet, List<String> expected) {
+        checkTooltipLines(helper, config -> config.maxLightLevel = maxLightLevel, helmet, expected);
+    }
+
+    private static void checkTooltipLines(GameTestHelper helper, Consumer<SleepInDarknessConfig> settings, Item helmet, List<String> expected) {
         SurvivalPlayer player = joinInSurvival(helper);
         try {
             player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(helmet));
             for (BlockPos half : List.of(BED_HEAD, BED_FOOT)) {
                 List<String> lines = withSettings(config -> {
                     copySettings(new SleepInDarknessConfig(), config);
-                    config.maxLightLevel = maxLightLevel;
+                    settings.accept(config);
                 }, () -> BedTooltip.lines(player, helper.absolutePos(half), helper.getBlockState(half)).stream()
                         .map(Component::getString).toList());
                 check(helper, lines.equals(expected), "the tooltip should say " + expected + ", not " + lines);
@@ -1400,6 +1407,7 @@ public final class SleepInDarknessGameTests {
     /** Where the time of day doesn't change, the message doesn't tell you to wait until it gets dark. */
     public static void stoppedTimeNeverGetsDark(GameTestHelper helper) {
         String tooBright = "It's too bright to fall asleep here";
+        String sky = ". Light source: Sky";
         helper.setDayTime(MIDNIGHT);
         helper.startSequence()
                 .thenWaitUntil(() -> openRoomIsReady(helper))
@@ -1408,9 +1416,87 @@ public final class SleepInDarknessGameTests {
                         checkMessage(helper, "while time advances", tooBright + " until it gets dark", config -> {
                         });
                     });
-                    whileTimeAdvances(helper, false, () -> checkMessage(helper, "while time stands still", tooBright, config -> {
+                    whileTimeAdvances(helper, false, () -> checkMessage(helper, "while time stands still", tooBright + sky, config -> {
                     }));
                 }))
+                .thenSucceed();
+    }
+
+    /** Where the time of day doesn't change, the tooltip doesn't promise that the bed will be dark enough at night either. */
+    public static void stoppedTimeBedTooltip(GameTestHelper helper) {
+        List<String> tooBright = List.of("Too bright (15/7)", "Light source: Sky");
+        helper.setDayTime(MIDNIGHT);
+        helper.startSequence()
+                .thenWaitUntil(() -> openRoomIsReady(helper))
+                .thenExecute(() -> {
+                    String moonlight = "(" + light(helper) + "/7)";
+                    at(helper, NOON, () -> {
+                        whileTimeAdvances(helper, true, () -> {
+                            checkTooltipLines(helper, 7, Items.AIR, List.of("Dark enough at night " + moonlight));
+                        });
+                        whileTimeAdvances(helper, false, () -> checkTooltipLines(helper, 7, Items.AIR, tooBright));
+                    });
+                    // If it's always night, the bed is as dark as it gets, and the moon stays where it is.
+                    whileTimeAdvances(helper, false, () -> {
+                        checkTooltipLines(helper, 7, Items.AIR, List.of("Dark enough to sleep " + moonlight));
+                        checkTooltipLines(helper, config -> config.moonPhasesMatter = true, Items.AIR,
+                                List.of("Too bright under a full moon (10/7)"));
+                    });
+                })
+                .thenSucceed();
+    }
+
+    /** If it's the sky that makes a bed too bright, and not a block, the message and the tooltip say that. */
+    public static void messageNamesTheSky(GameTestHelper helper) {
+        String tooBright = "It's too bright to fall asleep here";
+        Consumer<SleepInDarknessConfig> noSkyLight = config -> {
+            config.maxLightLevel = 15;
+            config.maxSkyLightLevel = 0;
+        };
+        Consumer<SleepInDarknessConfig> moon = config -> config.moonPhasesMatter = true;
+        helper.setDayTime(MIDNIGHT);
+        helper.startSequence()
+                .thenWaitUntil(() -> openRoomIsReady(helper))
+                .thenExecute(() -> {
+                    int night = light(helper);
+                    checkMessage(helper, "with a sky light limit", tooBright + ". Light source: Sky", noSkyLight);
+                    checkMessage(helper, "with a sky light limit", tooBright + " (" + night + "/0). Light source: Sky",
+                            noSkyLight.andThen(config -> config.showLightLevelInMessage = true));
+                    checkMessage(helper, "under a full moon", tooBright + ". Light source: Full moon", moon);
+                    checkMessage(helper, "under a full moon with a sky light limit", tooBright + ". Light source: Full moon",
+                            noSkyLight.andThen(moon));
+                    checkTooltipLines(helper, 3, Items.AIR, List.of("Too bright (" + night + "/3)", "Light source: Sky"));
+                    // The first lines say it already.
+                    checkTooltipLines(helper, noSkyLight, Items.AIR, List.of("Too much sky light (" + night + "/0)"));
+                    checkTooltipLines(helper, moon, Items.AIR, List.of("Too bright under a full moon (10/7)"));
+
+                    // Back within the same tick, because every running test shares the time and the weather.
+                    helper.setDayTime(MIDNIGHT + DAY_LENGTH);
+                    try {
+                        checkMessage(helper, "the night after a full moon", tooBright + ". Light source: Moon", moon);
+                    } finally {
+                        helper.setDayTime(MIDNIGHT);
+                    }
+                    float rain = helper.getLevel().getRainLevel(1);
+                    helper.getLevel().setRainLevel(1);
+                    try {
+                        checkMessage(helper, "with the moon behind rain clouds", tooBright + ". Light source: Sky",
+                                moon.andThen(noSkyLight));
+                    } finally {
+                        helper.getLevel().setRainLevel(rain);
+                    }
+                })
+                // With a lamp by the bed as well, it's the lamp you can do something about.
+                .thenWaitUntil(() -> {
+                    build(helper, false, Blocks.TORCH.defaultBlockState());
+                    waitForNight(helper);
+                    check(helper, blockLight(helper) == 13 && skyLight(helper) == 15, "waiting for the torch and the sky");
+                })
+                .thenExecute(() -> {
+                    checkMessage(helper, "next to a torch", tooBright + ". Light source: Torch", moon);
+                    checkTooltipLines(helper, 7, Items.AIR, List.of("Too bright (13/7)", "Light source: Torch"));
+                    checkMessage(helper, "next to a torch that isn't too bright", tooBright + ". Light source: Sky", noSkyLight);
+                })
                 .thenSucceed();
     }
 
