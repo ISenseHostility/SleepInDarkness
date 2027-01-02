@@ -27,7 +27,7 @@ public class GameEvents {
         LightCheck.Result result = LightCheck.attempt(player, bedPos);
         if (!result.canSleep()) {
             SleepInDarknessConfig config = SleepInDarkness.config();
-            Component message = blameLight(player, bedPos, SleepInDarknessTexts.sleepProblem(result, config));
+            Component message = blameLight(player, bedPos, result, SleepInDarknessTexts.sleepProblem(result, config));
             return new Player.BedSleepingProblem(message);
         }
 
@@ -60,7 +60,7 @@ public class GameEvents {
             if (!result.canSleep()) {
                 player.stopSleepInBed(false, true);
                 // After waking, which can put the number of sleeping players on the same spot of the screen.
-                player.sendOverlayMessage(blameLight(player, bedPos, SleepInDarknessTexts.wokenUp(result, config)));
+                player.sendOverlayMessage(blameLight(player, bedPos, result, SleepInDarknessTexts.wokenUp(result, config)));
                 SleepInDarknessAdvancements.RUDE_AWAKENING.awardTo(player);
             }
         });
@@ -68,12 +68,14 @@ public class GameEvents {
 
     /**
      * Adds the name of the block that lights up the bed to the message, if there is one, and how many others are too bright
-     * as well. It also shows the player where they all are.
+     * as well. It also shows the player where they all are. If it's the sky that's too bright, it names that instead.
      */
-    private static Component blameLight(Player player, BlockPos bedPos, Component message) {
+    private static Component blameLight(Player player, BlockPos bedPos, LightCheck.Result result, Component message) {
         List<BlockPos> sources = LightSource.findAll(player.level(), bedPos, SleepInDarkness.config());
         if (sources.isEmpty()) {
-            return message;
+            return LightCheck.brightSky(player.level(), bedPos, result, SleepInDarkness.config())
+                    .map(sky -> SleepInDarknessTexts.withLightSource(message, SleepInDarknessTexts.sky(sky), 0))
+                    .orElse(message);
         }
         if (player instanceof ServerPlayer serverPlayer) {
             sources.stream().limit(MAX_SPARKLES).forEach(pos -> LightSource.sparkle(serverPlayer, pos));
