@@ -20,6 +20,9 @@ public final class SleepInDarknessTexts {
     public static final String WOKEN_UP = "notification.sleep_in_darkness.woken_up";
     public static final String LIGHT_SOURCE = "notification.sleep_in_darkness.light_source";
     public static final String LIGHT_SOURCES = "notification.sleep_in_darkness.light_sources";
+    public static final String SKY = "notification.sleep_in_darkness.light_source.sky";
+    public static final String MOON = "notification.sleep_in_darkness.light_source.moon";
+    public static final String FULL_MOON = "notification.sleep_in_darkness.light_source.full_moon";
     public static final String SKIPPING_DAY = "notification.sleep_in_darkness.skipping_day";
     public static final String TOOLTIP_DARK_ENOUGH = "tooltip.sleep_in_darkness.dark_enough";
     public static final String TOOLTIP_DARK_ENOUGH_AT_NIGHT = "tooltip.sleep_in_darkness.dark_enough_at_night";
@@ -41,6 +44,9 @@ public final class SleepInDarknessTexts {
             Map.entry(WOKEN_UP, "The light woke you up"),
             Map.entry(LIGHT_SOURCE, "%s. Light source: %s"),
             Map.entry(LIGHT_SOURCES, "%s. Light source: %s, and %s more"),
+            Map.entry(SKY, "Sky"),
+            Map.entry(MOON, "Moon"),
+            Map.entry(FULL_MOON, "Full moon"),
             Map.entry(SKIPPING_DAY, "Sleeping through this day"),
             Map.entry(TOOLTIP_DARK_ENOUGH, "Dark enough to sleep (%s/%s)"),
             Map.entry(TOOLTIP_DARK_ENOUGH_AT_NIGHT, "Dark enough at night (%s/%s)"),
@@ -70,7 +76,7 @@ public final class SleepInDarknessTexts {
     }
 
     /**
-     * One of the messages above, followed by the name of the block the light comes from, and how many others there are that
+     * One of the messages above, followed by the name of what the light comes from, and how many others there are that
      * are too bright as well.
      */
     public static Component withLightSource(Component message, Component source, int others) {
@@ -78,6 +84,15 @@ public final class SleepInDarknessTexts {
                 ? Component.translatableWithFallback(LIGHT_SOURCE, FALLBACKS.get(LIGHT_SOURCE), message, source)
                 : Component.translatableWithFallback(LIGHT_SOURCES, FALLBACKS.get(LIGHT_SOURCES), message, source, others);
         return text.withStyle(ChatFormatting.RED);
+    }
+
+    /** The name of a light source that isn't a block, for the messages and the bed tooltip. */
+    public static Component sky(LightCheck.Sky sky) {
+        return text(switch (sky) {
+            case SKY -> SKY;
+            case MOON -> MOON;
+            case FULL_MOON -> FULL_MOON;
+        });
     }
 
     /** What the game shows everyone on a server once enough players are asleep, for sleeping by day. */
@@ -110,7 +125,7 @@ public final class SleepInDarknessTexts {
         };
     }
 
-    /** The line below it that names the block the light comes from. */
+    /** The line below it that names what the light comes from. */
     public static Component tooltipLightSource(Component source) {
         return Component.translatableWithFallback(TOOLTIP_LIGHT_SOURCE, FALLBACKS.get(TOOLTIP_LIGHT_SOURCE), source)
                 .withStyle(ChatFormatting.GRAY);

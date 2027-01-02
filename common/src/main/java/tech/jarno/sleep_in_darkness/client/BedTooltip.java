@@ -19,11 +19,12 @@ import tech.jarno.sleep_in_darkness.light.LightSource;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Adds a line to the Jade and WTHIT tooltips of beds, saying whether the bed is dark enough to sleep in, like
- * "Dark enough to sleep (4/7)", or by day whether it will be tonight. If a block makes it too bright, a second line names
- * that block. Balm passes them on to whichever of the two is installed.
+ * "Dark enough to sleep (4/7)", or by day whether it will be tonight. If a block or the sky makes it too bright, a second
+ * line names it. Balm passes them on to whichever of the two is installed.
  */
 public final class BedTooltip {
 
@@ -50,9 +51,17 @@ public final class BedTooltip {
         if (!result.canSleep()) {
             LightSource.find(player.level(), bedPos, SleepInDarkness.config())
                     .map(source -> LightSource.nameAt(player.level(), source))
+                    .or(() -> nameOfSky(player.level(), bedPos, result))
                     .ifPresent(name -> lines.add(SleepInDarknessTexts.tooltipLightSource(name)));
         }
         return lines;
+    }
+
+    /** The sky, if that's what makes the bed too bright and the first line doesn't say so yet. */
+    private static Optional<Component> nameOfSky(Level level, BlockPos bedPos, LightCheck.Result result) {
+        return result.verdict() == LightCheck.Verdict.TOO_BRIGHT
+                ? LightCheck.brightSky(level, bedPos, result, SleepInDarkness.config()).map(SleepInDarknessTexts::sky)
+                : Optional.empty();
     }
 
     /** Whether beds are for sleeping in this dimension. In the Nether and the End they blow up instead. */
