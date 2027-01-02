@@ -16,6 +16,8 @@ import net.minecraft.world.level.gamerules.GameRules;
 import tech.jarno.sleep_in_darkness.SleepInDarkness;
 import tech.jarno.sleep_in_darkness.SleepInDarknessConfig;
 
+import java.util.Optional;
+
 /**
  * The light rule: whether a bed is dark enough to fall asleep in. The server runs it when a player tries to sleep and,
  * with lightWakesYouUp on, while they sleep. The player's game runs it for the bed tooltip, with the limits the server
@@ -70,6 +72,14 @@ public final class LightCheck {
         }
     }
 
+    /** What in the sky makes a bed too bright. */
+    public enum Sky {
+        SKY,
+        /** With moonPhasesMatter on, a moon that makes the night brighter. */
+        MOON,
+        FULL_MOON
+    }
+
     /**
      * The verdict, with the light level it's based on and the limit it was held against. For a bed that's dark enough
      * these are the light and limit with the least room between them. Both are 0 when the light doesn't matter.
@@ -107,8 +117,7 @@ public final class LightCheck {
      */
     public static Result attempt(Player player, BlockPos bedPos) {
         Result now = check(player, bedPos);
-        if (now.canSleep() || timeStandsStill(player.level())
-                || preview(player, bedPos).verdict() != Verdict.DARK_ENOUGH_AT_NIGHT) {
+        if (now.canSleep() || preview(player, bedPos).verdict() != Verdict.DARK_ENOUGH_AT_NIGHT) {
             return now;
         }
         return new Result(Verdict.DARK_ENOUGH_AT_NIGHT, now.light(), now.limit());
@@ -119,9 +128,10 @@ public final class LightCheck {
         if (level.dimensionType().hasFixedTime()) {
             return true;
         }
-        return level instanceof ServerLevel serverLevel && (!serverLevel.getGameRules().get(GameRules.ADVANCE_TIME)
+        // The player's game doesn't know the game rule, but there it pauses the clock as well.
+        return level instanceof ServerLevel serverLevel && !serverLevel.getGameRules().get(GameRules.ADVANCE_TIME)
                 || level.dimensionType().defaultClock()
-                        .filter(clock -> serverLevel.getServer().clockManager().getInstance(clock).isPaused()).isPresent());
+                        .filter(clock -> level.clockManager().getInstance(clock).isPaused()).isPresent();
     }
 
     /**
@@ -139,11 +149,15 @@ public final class LightCheck {
 
     /**
      * The check for the bed tooltip. Until the sun is all the way down, a bed that's too bright is checked again with the
-     * sky as dark as it will be at night. If the moon is what makes it too bright, the verdict says so.
+     * sky as dark as it will be at night, unless the night never comes. If the moon is what makes it too bright, the
+     * verdict says so.
      */
     public static Result preview(Player player, BlockPos bedPos) {
         SleepInDarknessConfig config = SleepInDarkness.config();
         Level level = player.level();
+        if (level.getSkyDarken() < NIGHT_SKY_DARKEN && timeStandsStill(level)) {
+            return check(player, bedPos);
+        }
         return preview(level, bedPos, Sleeper.of(player, config), config, level.isBrightOutside(),
                 skyDarken(level, bedPos, config), moonPhase(level, bedPos));
     }
@@ -171,6 +185,22 @@ public final class LightCheck {
             return new Result(moon, tonight.light(), tonight.limit());
         }
         return tonight;
+    }
+
+    /**
+     * What in the sky keeps the player awake who got this {@code result} for the bed at {@code bedPos}. Empty if it's
+     * something else, like a lamp, or if the bed only has to wait for the night.
+     */
+    public static Optional<Sky> brightSky(Level level, BlockPos bedPos, Result result, SleepInDarknessConfig config) {
+        boolean tooBright = result.verdict() == Verdict.TOO_BRIGHT || result.verdict() == Verdict.TOO_MUCH_SKY_LIGHT;
+        if (!tooBright || !checkAsleep(level, bedPos, false, config).canSleep()) {
+            return Optional.empty();
+        }
+        // Until the sun is all the way down, it's not the moon.
+        if (level.getSkyDarken() < NIGHT_SKY_DARKEN || skyDarken(level, bedPos, config) >= NIGHT_SKY_DARKEN) {
+            return Optional.of(Sky.SKY);
+        }
+        return Optional.of(moonPhase(level, bedPos) == FULL_MOON ? Sky.FULL_MOON : Sky.MOON);
     }
 
     /**
